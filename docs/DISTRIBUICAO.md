@@ -67,8 +67,10 @@ progresso. Ficam de fora modelos do Hugging Face (`hf.co/...`), de nuvem e criad
    ```
 
 O mesmo zip serve ao Linux: o `instalar.sh` da `main` (`curl ... | bash`) lê a última release, baixa o
-`Nous-X.Y.Z.zip`, confere o SHA256 e instala. Por isso o comando do README só funciona depois que a primeira
-release com a pasta `linux/` for publicada. Versões fixadas do Linux: uv no `instalar.sh`, `llama.cpp` em
+`Nous-X.Y.Z.zip`, confere o SHA256 e instala. Sem nenhuma release, ele baixa o ramo.
+**Ao juntar o `feat/linux` à `main`, troque `feat/linux` por `main`** no `instalar.sh` e nos dois READMEs.
+No Windows o README leva ao zip e ao `instalar.bat`: um comando para colar no PowerShell foi descartado porque o
+Microsoft Defender o confunde com o golpe "ClickFix". Versões fixadas do Linux: uv no `instalar.sh`, `llama.cpp` em
 `motor/LLAMA_VERSAO.json` (chave `linux`), Node em `linux/pecas.py` e voz em `linux/voz.py`, todas com SHA256.
 
 Formato que o atualizador exige: tag `vX.Y.Z` (sem sufixo de pré-lançamento), asset `Nous-X.Y.Z.zip` e

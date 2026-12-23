@@ -114,8 +114,9 @@ Sem placa de vídeo dedicada, o Nous funciona na CPU e as respostas só demoram 
 
 ### Windows
 
-1. Em **Code → Download ZIP**, no topo desta página, baixe o projeto e descompacte onde quiser.
-2. Dê **clique duplo em `instalar.bat`**. Se o Windows avisar, escolha **Mais informações → Executar assim mesmo**.
+1. [**Baixe o Nous para Windows**](https://github.com/Guilhermecmt/Nous-Webui/archive/refs/heads/feat/linux.zip).
+2. Clique com o botão direito no arquivo baixado e escolha **Extrair tudo**.
+3. Na pasta extraída, dê **clique duplo em `instalar.bat`**. Se o Windows avisar, escolha **Mais informações → Executar assim mesmo**.
 
 O instalador:
 - confere o hardware;
@@ -128,11 +129,13 @@ No fim, o Nous abre sozinho no navegador. Ele fica em `%LOCALAPPDATA%\Programs\N
 
 ### Linux
 
+Abra o terminal, cole esta linha e aperte Enter:
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Guilhermecmt/Nous-Webui/main/instalar.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Guilhermecmt/Nous-Webui/feat/linux/instalar.sh | bash
 ```
 
-Ou baixe o pacote na [página de versões](https://github.com/Guilhermecmt/Nous-Webui/releases), descompacte e rode `bash instalar.sh` dentro da pasta. Não use `sudo`: tudo fica na sua pasta (`~/.local/share/nous`) e nada do sistema muda.
+Ou [baixe o projeto](https://github.com/Guilhermecmt/Nous-Webui/archive/refs/heads/feat/linux.zip), descompacte e rode `bash instalar.sh` dentro da pasta. Não use `sudo`: tudo fica na sua pasta (`~/.local/share/nous`) e nada do sistema muda.
 
 No fim, abra o **Nous** pelo menu de aplicativos. Ele abre em janela própria se você tiver Chrome, Chromium, Edge, Brave ou Vivaldi; senão, no navegador padrão. No terminal:
 

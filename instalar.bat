@@ -12,7 +12,7 @@ echo             Instalador do Nous
 echo ============================================
 echo.
 echo Isto instala tudo que o Nous precisa:
-echo   - Ollama (motor dos modelos de IA)
+echo   - o motor dos modelos de IA
 echo   - Python + Open WebUI (a interface)
 echo   - a identidade Nous (tema, logo, memoria)
 echo.

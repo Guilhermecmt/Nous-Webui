@@ -2,7 +2,7 @@
 # Nous no Linux - instalador. Nao pede senha de administrador; tudo fica na sua pasta.
 #   ./instalar.sh                 na pasta do Nous baixada
 #   ./instalar.sh --help          opcoes
-# Tambem funciona por  curl -fsSL .../instalar.sh | bash  (ai' baixa a ultima versao publicada).
+# Tambem funciona por  curl -fsSL .../instalar.sh | bash  (ai' baixa a ultima versao publicada; sem nenhuma, o RAMO).
 # Aqui so' se prepara o Python portatil; o resto e' do linux/instalar.py.
 set -euo pipefail
 
@@ -10,6 +10,7 @@ UV_VERSAO=0.14.0
 UV_SHA_x86_64=5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
 UV_SHA_aarch64=8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef
 RELEASES=https://github.com/Guilhermecmt/Nous-Webui/releases
+RAMO=feat/linux     # de onde vem o Nous enquanto nao ha' versao publicada
 
 erro() { printf '\nerro: %s\n' "$*" >&2; exit 1; }
 
@@ -61,14 +62,21 @@ principal() {
     echo "Baixando a última versão do Nous..."
     # /releases/latest leva para /releases/tag/vX.Y.Z: dali sai o nome do pacote
     versao=$("$rt/python3" -I -c 'import sys,urllib.request as u; print(u.urlopen(sys.argv[1], timeout=30).url.rsplit("/v", 1)[-1])' "$RELEASES/latest" 2>/dev/null || true)
-    [[ "$versao" =~ ^[0-9]+(\.[0-9]+)+$ ]] || erro "não achei uma versão publicada do Nous. Veja a internet, ou baixe o pacote em $RELEASES"
-    baixar "$RELEASES/download/v$versao/Nous-$versao.zip" "$tmp/Nous.zip" \
-      && baixar "$RELEASES/download/v$versao/Nous-$versao.zip.sha256" "$tmp/Nous.zip.sha256" \
-      || erro "não consegui baixar o Nous. Veja a internet e tente de novo."
-    echo "$(grep -oiE '[0-9a-f]{64}' "$tmp/Nous.zip.sha256" | head -1)  $tmp/Nous.zip" | sha256sum -c --status \
-      || erro "o pacote baixado não confere com o SHA256 publicado; descartado."
+    if [[ "$versao" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+      baixar "$RELEASES/download/v$versao/Nous-$versao.zip" "$tmp/Nous.zip" \
+        && baixar "$RELEASES/download/v$versao/Nous-$versao.zip.sha256" "$tmp/Nous.zip.sha256" \
+        || erro "não consegui baixar o Nous. Veja a internet e tente de novo."
+      echo "$(grep -oiE '[0-9a-f]{64}' "$tmp/Nous.zip.sha256" | head -1)  $tmp/Nous.zip" | sha256sum -c --status \
+        || erro "o pacote baixado não confere com o SHA256 publicado; descartado."
+    else
+      baixar "${RELEASES%/releases}/archive/refs/heads/$RAMO.zip" "$tmp/Nous.zip" \
+        || erro "não consegui baixar o Nous. Veja a internet e tente de novo."
+    fi
     "$rt/python3" -I -m zipfile -e "$tmp/Nous.zip" "$tmp/nous"
     aqui=$tmp/nous
+    # o zip do ramo vem dentro de uma pasta
+    [ -f "$aqui/linux/nous.py" ] || { aqui=$(echo "$tmp"/nous/*/); aqui=${aqui%/}; }
+    [ -f "$aqui/linux/nous.py" ] || erro "o pacote baixado está incompleto."
   fi
   "$rt/python3" "$aqui/linux/nous.py" instalar "$@"
 }

@@ -1,3 +1,8 @@
 # Scripts de Linux com CRLF nao rodam ("bad interpreter"), nem quando o pacote e' gerado no Windows
 *.sh      text eol=lf
 linux/**  text eol=lf
+# O ZIP que o GitHub gera sai como esta' no repositorio (LF): sem isto o cmd.exe se perde nos rotulos do .bat
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+*.vbs     text eol=crlf
+*.ps1     text eol=crlf
