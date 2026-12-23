@@ -213,15 +213,9 @@ html:not(.dark) #main-content :is(.text-gray-300, .text-gray-400, .text-gray-500
 [data-nous-paleta="cyberpunk"] #chat-pane .flex.flex-row.justify-center.max-w-xl:has(img.rounded-2xl) {
     filter: drop-shadow(0 0 5px rgb(255 120 210 / .75)) drop-shadow(0 0 22px rgb(190 90 255 / .7));
 }
-/* sugestoes: cada uma na sua pilula de vidro (sem isto, letra miuda em cima da paisagem) */
-#chat-pane .waterfall {
-    background: var(--nous-folha) !important;
-    border-radius: 14px;
-}
-#chat-pane .h-36:has(.waterfall) { height: auto; }
-#chat-pane :has(> .waterfall) { max-height: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-#chat-pane .waterfall:nth-child(n + 5) { display: none; }
-#chat-pane .mb-1.text-xs:has(+ .h-36) { display: none; }
+/* sem as sugestoes prontas embaixo do campo: o Open WebUI as filtra a cada letra, e o
+   campo de texto pulava de lugar enquanto a pessoa escrevia */
+#chat-pane .max-w-2xl:has(> .mx-5 > .h-36) { display: none; }
 
 /* ===== Tela de entrada: a marca no topo ===== */
 body:has(#auth-page)::after {

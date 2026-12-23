@@ -152,7 +152,7 @@
 			'.nous-pp-card .ic{font-size:20px;line-height:1.2}.nous-pp-card b{display:block;font-size:14px;font-weight:600;color:var(--nous-txt)}' +
 			'.nous-pp-card span.d{display:block;font-size:13px;color:var(--nous-txt)}' +
 			'#nous-pp-cartoes.escolheu .grade,#nous-pp-cartoes.escolheu .tit{display:none}' +
-			'body.nous-pp-cartoes .nous-ini-dica,body.nous-pp-cartoes .nous-pp-sug{display:none!important}' +
+			'body.nous-pp-cartoes .nous-ini-dica{display:none!important}' +
 			/* avisos que acompanham a primeira conversa (acima da caixa de mensagem) */
 			'#nous-pp-coach{max-width:560px;padding:11px 14px;border-radius:12px;background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);' +
 			'border:1px solid ' + g + '.6);color:var(--nd-txt);font:13px/1.5 var(--nous-letra);box-shadow:0 12px 32px var(--nd-sombra);box-sizing:border-box;text-align:left}' +
@@ -381,18 +381,9 @@
 		else { document.execCommand('selectAll', false, null); document.execCommand('insertText', false, texto); }
 		return true;
 	}
-	function escondeSugestoes(sim) {
-		var bs = document.querySelectorAll('button.waterfall');
-		[].forEach.call(bs, function (b) {
-			var c = b.closest('.max-w-2xl');
-			if (c) c.classList.toggle('nous-pp-sug', sim);
-		});
-		if (!sim) [].forEach.call(document.querySelectorAll('.nous-pp-sug'), function (c) { c.classList.remove('nous-pp-sug'); });
-	}
 	function tirarCartoes() {
 		if (cartoesEl) { cartoesEl.remove(); cartoesEl = null; }
 		document.body.classList.remove('nous-pp-cartoes');
-		escondeSugestoes(false);
 	}
 	function sobreTela() {   /* algo por cima da tela inicial? */
 		return ['nous-wiz-ov', 'nous-pp-ov', 'nous-ag-ov', 'nous-em-ov', 'nous-sk-ov', 'nous-rp-ov', 'nous-pdf-ov', 'nous-ed-ov', 'nous-store-ov',
@@ -425,7 +416,6 @@
 			}).join('') + '</div>';
 		ini.insertAdjacentElement('afterend', cartoesEl);
 		document.body.classList.add('nous-pp-cartoes');
-		escondeSugestoes(true);
 		cartoesEl.querySelector('[data-x=x]').addEventListener('click', function () {
 			forcarCartoes = false;
 			if (P()) P().marcar('cartoes');

@@ -140,3 +140,21 @@ test('nada sai para a internet ao abrir', async ({ page }) => {
   expect(fora).toEqual([]);
   expect(await page.evaluate(() => document.fonts.check('16px "Instrument Sans"'))).toBe(true);
 });
+
+/* O Open WebUI filtrava sugestoes prontas a cada letra, e o campo pulava de lugar. */
+test('escrever na tela inicial nao move o campo nem mostra sugestoes', async ({ page }) => {
+  await entrar(page, CLARO, {});
+  await page.evaluate(() => window.NousProgresso.setVeterano(true));
+  await expect(page.locator('#nous-pp-cartoes')).toHaveCount(0);
+  const campo = page.locator('#message-input-container');
+  const topo = async () => Math.round((await campo.boundingBox()).y);
+  await expect(page.locator('#nous-ini')).toBeVisible();
+  await page.waitForTimeout(800);
+  const antes = await topo();
+  for (const t of ['P', 'Pode c', 'Explicar', 'xqzw']) {
+    await page.locator('#chat-input').fill(t);
+    await page.waitForTimeout(500);
+    expect(await topo(), t).toBe(antes);
+    expect(await page.locator('.waterfall:visible').count(), t).toBe(0);
+  }
+});

@@ -48,6 +48,8 @@
     usava 6%), sem diferença sensível na velocidade do modelo.
   - As páginas do Open WebUI (Espaço de Trabalho, Notas, Administração, Calendário)
     também ficam em vidro e não passam mais por baixo do painel "Seu Nous".
+  - As sugestões prontas embaixo do campo de texto saíram: mudavam a cada letra e
+    faziam o campo pular de lugar.
   - Substitui as sete paletas de cores. Quem tinha uma escolhida começa na Serra e
     recebe um aviso de onde trocar.
   - As imagens foram desenhadas por código (`branding/fundos/gerar`). As cores saem de
