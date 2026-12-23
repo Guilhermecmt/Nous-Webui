@@ -221,7 +221,7 @@ class Gerente:
     async def _subir(self, m, ctx):
         porta = _porta_livre()
         proc = await self.iniciar(self._argv(m, ctx, porta))
-        p = _Proc(modelo=m, ctx=ctx, proc=proc, url="http://127.0.0.1:%d" % porta, usado_em=time.monotonic())
+        p = _Proc(modelo=m, ctx=ctx, proc=proc, url="http://127.0.0.1:%d" % porta, usado_em=time.perf_counter())
         if getattr(proc, "stderr", None) is not None:
             p.leitor = asyncio.ensure_future(self._ler_stderr(p))
         try:
@@ -286,7 +286,7 @@ class Gerente:
                 await self._encerrar(p)
                 p = None
             if p and (p.ctx >= alvo or not ctx):
-                p.usado_em = time.monotonic()
+                p.usado_em = time.perf_counter()
                 return p
             if p:
                 await self._esperar_livre(p)
@@ -323,7 +323,7 @@ class Gerente:
             async def __aexit__(self, *exc):
                 p = self.p
                 p.em_uso -= 1
-                p.usado_em = time.monotonic()
+                p.usado_em = time.perf_counter()
                 seg = keep_alive_segundos(keep_alive, gerente.keep_padrao)
                 p.expira_em = None if seg is None else time.time() + seg
                 await gerente._avisar()
