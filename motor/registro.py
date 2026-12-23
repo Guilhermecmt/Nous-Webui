@@ -94,6 +94,7 @@ class Modelo:
     gguf: dict
     modificado: float = 0.0
     manifesto: str = ""
+    adaptador: "str | None" = None  # LoRA aplicada por cima do modelo (camada "adapter" do Ollama)
 
 
 _NOME_OK = re.compile(r"^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*){0,3}:[a-z0-9][a-z0-9._-]*$")
@@ -168,13 +169,17 @@ def _carregar(pasta, caminho_man, nome):
     if "projector" in camadas:
         p = _blob_caminho(pasta, camadas["projector"]["digest"])
         projetor = p if os.path.isfile(p) else None
+    adaptador = None
+    if "adapter" in camadas:
+        p = _blob_caminho(pasta, camadas["adapter"]["digest"])
+        adaptador = p if os.path.isfile(p) else None
     gguf = ler_gguf(blob)
     return Modelo(
         nome=nome, blob=blob, tamanho=sum(int(c.get("size", 0)) for c in man.get("layers", [])),
         digest=hashlib.sha256(bruto).hexdigest(),
         familia=cfg.get("model_family") or gguf["arquitetura"], tamanho_param=cfg.get("model_type", ""),
         quantizacao=cfg.get("file_type", ""), params=params, projetor=projetor, template_ollama=template,
-        gguf=gguf, modificado=os.path.getmtime(caminho_man), manifesto=caminho_man)
+        gguf=gguf, modificado=os.path.getmtime(caminho_man), manifesto=caminho_man, adaptador=adaptador)
 
 
 def _manifestos(pasta):

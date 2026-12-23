@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 ### Adicionado
+- **Modelo com LoRA junto (camada `adapter`)** (`motor/`). Um modelo instalado
+  pode trazer um adaptador LoRA ao lado dos pesos, como ja' acontecia com o
+  projetor de imagem: o `nous-motor` passa o arquivo em `--lora` ao subir o
+  `llama-server`. E' o que o Qwen4-35B-A3B Uncensored usa na "Repair LoRA", que o
+  autor publica separada dos pesos.
 - **`nous` no terminal sem escolher pasta, com a cara do Nous.**
   - Como no Claude Code, o agente enxerga o computador inteiro a partir de onde
     você está, e pede antes de mudar qualquer coisa no modo padrão. Antes, a
@@ -219,6 +224,15 @@
   `history/nous_history.py`).
 
 ### Corrigido
+- **Gerador de Imagem Local respondia "404 Not Found"** (`images/`). Um prompt
+  pronto, colado como `Prompt: ... Negative: ...`, não era reconhecido como pedido
+  de imagem e ia para o modelo de texto. Agora vira imagem, com o negativo separado
+  do prompt. E, quando o `gemma4:12b` não está instalado, a conversa nesse modelo usa
+  um que esteja, de preferência o que já está na memória.
+- **Gerador de Imagem Local só desenhava com palavras certas** (`images/`). "Faça
+  uma banana" virava conversa. Agora, nesse modelo, o padrão é desenhar; só vai para
+  o modelo de conversa o que é claramente conversa (pergunta, saudação, pedido de
+  texto). O título automático da conversa nunca vira imagem.
 - O ícone da bandeja aparecia como pixels coloridos aleatórios. O `nous.ico`
   guardava os tamanhos pequenos em PNG, e a bandeja (PowerShell 5.1) não lê PNG
   nesses tamanhos. Agora eles vão em BMP (`branding/gerar_icone.py`).

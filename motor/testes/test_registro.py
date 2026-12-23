@@ -69,6 +69,13 @@ class TestRegistro(unittest.TestCase):
         self.assertIsNotNone(m.projetor)
         self.assertIn("vision", registro.capacidades(m))
 
+    def test_adaptador_lora(self):
+        self.assertIsNone(registro.achar(self.p, "qwen3:4b").adaptador)
+        falsos.pasta_falsa(self.p, {"lora:1b": {"gguf": falsos.GGUF_QWEN, "adaptador": True}})
+        m = registro.achar(self.p, "lora:1b")
+        with open(m.adaptador, "rb") as f:
+            self.assertEqual(f.read(), b"adaptador-lora:1b")
+
     def test_normalizar_nome(self):
         self.assertEqual(registro.normalizar_nome("qwen3"), "qwen3:latest")
         self.assertEqual(registro.normalizar_nome("registry.ollama.ai/library/QWEN3:4b"), "qwen3:4b")

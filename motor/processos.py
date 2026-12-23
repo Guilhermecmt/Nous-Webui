@@ -161,6 +161,8 @@ class Gerente:
             a += ["--embeddings", "-b", str(ctx), "-ub", str(ctx)]
         if m.projetor:
             a += ["--mmproj", m.projetor]
+        if m.adaptador:
+            a += ["--lora", m.adaptador]
         return a
 
     def _gravar_pids(self):

@@ -2,18 +2,18 @@
 """
 title: Gerador de Imagem Local
 author: Guilherme (Nous)
-version: 0.2.0
+version: 0.3.0
 required_open_webui_version: 0.5.0
 license: MIT
 description: >
-  Um "modelo" do Open WebUI que detecta automaticamente quando o usuario quer
-  GERAR UMA IMAGEM e roteia para o ComfyUI (Flux). Para qualquer outra coisa,
-  encaminha ao Ollama (gemma4:12b). 100% assincrono (nao trava o servidor) e
+  Um "modelo" do Open WebUI que transforma o pedido em IMAGEM no ComfyUI (Flux).
+  O que e' claramente conversa (pergunta, saudacao, pedido de texto) ele
+  encaminha a um modelo de conversa instalado. 100% assincrono (nao trava o servidor) e
   entrega a imagem como ARQUIVO nativo do Open WebUI (aparece inline no chat).
 
 Arquitetura:
   Chat -> (este Pipe) -> intencao de imagem? -> ComfyUI/Flux -> arquivo -> inline
-                       \-> senao -------------> Ollama/gemma4:12b -> texto
+                       \-> senao -------------> modelo de conversa -> texto
 """
 import re
 import os
@@ -90,6 +90,40 @@ _STRONG_RE = re.compile(
 _PREFIX_RE = re.compile(r"^\s*(?:/(?:img|image|imagem)\b|imagine\b)", re.IGNORECASE)
 # "uma foto de X", "uma imagem de X" sem verbo explícito
 _NOUN_LEAD_RE = re.compile(rf"\b(?:uma?|the|an?)\s+(?:{_NOUNS})\b", re.IGNORECASE)
+# Prompt pronto, colado de outro chat: "Prompt: ... Negative: ...". Nao tem verbo
+# nem "uma imagem de", entao caia no modelo de texto.
+_LABEL_RE = re.compile(r"^[\s*`#]*(?:positive\s+prompt|prompt(?:\s+positivo)?)[\s*]*:[\s*]*",
+                       re.IGNORECASE)
+_NEGATIVE_RE = re.compile(r"^[\s*`#]*(?:negative(?:\s+prompt)?|(?:prompt\s+)?negativo)[\s*]*:[\s*]*",
+                          re.IGNORECASE | re.MULTILINE)
+# Quem escolheu o Gerador de Imagem quer imagem: "faca uma banana" ou so' "banana"
+# ja' basta. Vai para o modelo de texto so' o que e' claramente conversa: saudacao,
+# pergunta, pedido de texto ou outro comando com barra.
+_COURTESY = (r"(?:(?:por\s+favor|pode(?:ria)?|consegue|voc[eê]|quero\s+que\s+voc[eê]|agora|me|"
+             r"please|can\s+you|could\s+you)[\s,]+)*")
+_TEXT_RE = re.compile(
+    rf"^\s*(?:/|{_COURTESY}(?:"
+    # saudacao, agradecimento e comentario sobre a imagem anterior
+    r"oi+|ol[aá]|bom\s+dia|boa\s+(?:tarde|noite)|tchau|valeu|obrigad[oa]|ok|"
+    r"(?:ficou|gostei|adorei|amei|n[aã]o\s+gostei)|hi|hello|hey|thanks?|thank\s+you|"
+    # pergunta
+    r"o\s+qu[eê]|qual|quais|quem|quando|onde|como|por\s*qu[eê]|quant[oa]s?|"
+    r"what|who|when|where|why|how|which|"
+    # tarefa de texto
+    r"expli(?:que|ca|car)|resum[aeo]|resumir|tradu(?:z|za|zir)|escrev[ae]|escrever|"
+    r"corri(?:ja|ge|gir)|revis[ae]|revisar|list(?:e|ar)|calcul(?:e|ar)|compar(?:e|ar)|"
+    r"analis(?:e|ar)|respond(?:a|er)|dig[ao]|dizer|fal[ae]|falar|ajud[ae]|ajudar|"
+    r"cont(?:e|ar)|pesquis(?:e|ar)|lembr(?:e|ar)|defin(?:a|ir)|"
+    r"explain|summari[sz]e|translate|write|list|tell|help|"
+    # "crie uma lista", "faca um resumo"
+    r"(?:cri[ae]|criar|fa[cç]a|fazer|ger[ae]|gerar|mont[ae]|montar|make|create|generate)\s+"
+    r"(?:(?:um|uma|o|a|os|as|me|an?|the)\s+)*"
+    r"(?:textos?|resumos?|listas?|tabelas?|c[oó]digos?|scripts?|e-?mails?|mensage(?:m|ns)|poemas?|"
+    r"roteiros?|planilhas?|cartas?|relat[oó]rios?|planos?|contratos?|legendas?|"
+    r"text|summary|table|code|message|poem|letter|report|plan)"
+    r")\b)", re.IGNORECASE)
+# Modelos que nao conversam (so' geram vetores).
+_EMBED = ("embed", "nomic", "minilm", "bge-", "e5-", "gte-")
 
 
 def _last_user_text(messages):
@@ -150,6 +184,16 @@ def _clean_image_prompt(text):
     return _PREFIX_RE.sub("", text).strip(" :,-").strip() or text
 
 
+def _split_prompt(text):
+    """Texto do usuario -> (prompt, negativo). Num prompt rotulado, tira os rotulos
+    e separa o negativo: junto do prompt, o Flux desenharia o que ele pede para evitar."""
+    if not _LABEL_RE.search(text):
+        return _clean_image_prompt(text), ""
+    partes = _NEGATIVE_RE.split(_LABEL_RE.sub("", text, count=1), maxsplit=1)
+    pos, neg = (" ".join(p.strip(" `\n").split()) for p in (partes + [""])[:2])
+    return pos or text, neg
+
+
 class Pipe:
     class Valves(BaseModel):
         COMFYUI_URL: str = Field(default="http://localhost:8188")
@@ -184,14 +228,15 @@ class Pipe:
     # ----------------------------------------------------------- roteador (async)
     async def pipe(self, body: dict, __user__: Optional[dict] = None,
                    __request__=None, __metadata__: Optional[dict] = None,
-                   __event_emitter__=None):
+                   __event_emitter__=None, __task__: Optional[str] = None):
         messages = body.get("messages", [])
         user_text = _last_user_text(messages)
         # Imagem ANEXADA pelo usuario => pergunta de VISAO (nao gerar nova imagem).
-        if (not _last_user_has_image(messages)
+        # __task__ => o Open WebUI pedindo titulo, tags etc. da conversa: sempre texto.
+        if (not __task__ and not _last_user_has_image(messages)
                 and user_text and self._is_image_request(user_text)):
             async for chunk in self._image_flow(
-                _clean_image_prompt(user_text), __request__, __user__,
+                *_split_prompt(user_text), __request__, __user__,
                 __metadata__, __event_emitter__):
                 yield chunk
             return
@@ -201,8 +246,15 @@ class Pipe:
 
     # ----------------------------------------------------------- deteccao
     def _is_image_request(self, text: str) -> bool:
-        return bool(_PREFIX_RE.search(text) or _STRONG_RE.search(text)
-                    or _INTENT_RE.search(text) or _NOUN_LEAD_RE.search(text))
+        if not text.strip():
+            return False
+        if _PREFIX_RE.search(text) or _LABEL_RE.search(text) or _STRONG_RE.search(text):
+            return True
+        if _TEXT_RE.search(text):
+            return False
+        # Pergunta so' vira imagem se pedir uma ("pode gerar uma imagem de...?").
+        return not text.rstrip().endswith("?") or bool(
+            _INTENT_RE.search(text) or _NOUN_LEAD_RE.search(text))
 
     # ----------------------------------------------------------- imagem (ComfyUI)
     def _load_workflow(self):
@@ -215,7 +267,7 @@ class Pipe:
                 pass
         return json.loads(json.dumps(FLUX_SCHNELL_WORKFLOW))
 
-    def _apply_params(self, graph, prompt):
+    def _apply_params(self, graph, prompt, negative=""):
         v = self.valves
         for node in graph.values():
             ct = node.get("class_type")
@@ -223,6 +275,8 @@ class Pipe:
             ins = node.get("inputs", {})
             if meta.get("title") == "Positive Prompt":
                 ins["text"] = prompt
+            elif meta.get("title") == "Negative Prompt" and negative:
+                ins["text"] = negative
             elif ct == "KSampler":
                 ins["seed"] = uuid.uuid4().int % (2 ** 32)
                 ins["steps"] = v.STEPS
@@ -307,10 +361,10 @@ class Pipe:
         except Exception:
             pass
 
-    async def _comfy_generate(self, prompt) -> Optional[bytes]:
+    async def _comfy_generate(self, prompt, negative="") -> Optional[bytes]:
         base = self.valves.COMFYUI_URL.rstrip("/")
         graph = self._load_workflow()
-        self._apply_params(graph, prompt)
+        self._apply_params(graph, prompt, negative)
         timeout = aiohttp.ClientTimeout(total=60)
         async with aiohttp.ClientSession(timeout=timeout) as s:
             # Retry no /prompt: o ComfyUI pode aceitar /system_stats mas ainda
@@ -378,7 +432,7 @@ class Pipe:
             except Exception:
                 pass
 
-    async def _image_flow(self, prompt, request, user, metadata, emit):
+    async def _image_flow(self, prompt, negative, request, user, metadata, emit):
         await self._emit(emit, "🎨 Verificando ComfyUI…", False)
         ok = await self._ensure_comfyui()
         if not ok:
@@ -388,7 +442,7 @@ class Pipe:
         await self._make_room()
         await self._emit(emit, "🎨 Gerando imagem com Flux…", False)
         try:
-            data = await self._comfy_generate(prompt)
+            data = await self._comfy_generate(prompt, negative)
         except Exception as e:
             await self._emit(emit, "Falha na geração", True)
             yield f"*(Falha ao gerar imagem via ComfyUI em {self.valves.COMFYUI_URL}: {e})*"
@@ -406,8 +460,30 @@ class Pipe:
         yield f"![{prompt}]({url}){aviso}"
 
     # ----------------------------------------------------------- texto (Ollama)
+    async def _text_model(self):
+        """O modelo da valve se estiver instalado; senao um de conversa que esteja,
+        de preferencia o que ja ocupa a memoria (o gemma4:12b nem sempre foi baixado
+        e o chat respondia so' um erro 404)."""
+        pref = self.valves.TEXT_MODEL
+        base = self.valves.OLLAMA_URL.rstrip("/")
+        try:
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8)) as s:
+                listas = []
+                for rota in ("tags", "ps"):
+                    async with s.get(f"{base}/api/{rota}") as r:
+                        listas.append([m.get("name") or m.get("model") or ""
+                                       for m in (await r.json()).get("models", [])])
+        except Exception:
+            return pref
+        instalados, carregados = listas
+        if pref in instalados or f"{pref}:latest" in instalados:
+            return pref
+        # Modelo de programacao conversa pior: so' se nao houver outro.
+        return next((n for n in sorted(carregados + instalados, key=lambda n: "coder" in n.lower())
+                     if n and "/" not in n and not any(p in n.lower() for p in _EMBED)), pref)
+
     async def _text_flow(self, body, messages):
-        payload = {"model": self.valves.TEXT_MODEL,
+        payload = {"model": await self._text_model(),
                    "messages": _ollama_messages(messages), "stream": True,
                    "keep_alive": self.valves.KEEP_ALIVE,
                    "tools": []}  # garante que o Gemma não use tool-calling

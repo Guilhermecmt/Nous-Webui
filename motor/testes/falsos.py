@@ -94,6 +94,9 @@ def pasta_falsa(tmp, modelos=None):
         if m.get("projetor"):
             dig, tam = _blob(tmp, b"projetor-" + nome.encode())
             camadas.append({"mediaType": "application/vnd.ollama.image.projector", "digest": dig, "size": tam})
+        if m.get("adaptador"):
+            dig, tam = _blob(tmp, b"adaptador-" + nome.encode())
+            camadas.append({"mediaType": "application/vnd.ollama.image.adapter", "digest": dig, "size": tam})
         cfg = dict(m.get("config", {}))
         cfg.setdefault("model_format", "gguf")
         cdig, ctam = _blob(tmp, json.dumps(cfg).encode("utf-8"))

@@ -1,13 +1,13 @@
 # Nous · Geração de imagens (ComfyUI + Flux) — RX 9070 XT, 100% local
 
 Geração de imagens **local**, integrada ao chat do Nous (Open WebUI), com
-**detecção automática de intenção**: *"crie uma logo dourada de uma coruja"* gera
+o modelo **Gerador de Imagem Local**: *"faça uma coruja dourada"* gera
 a imagem no **Flux** via **ComfyUI** e mostra **dentro da conversa**; qualquer
-outra pergunta vai normalmente para o **Gemma**.
+coisa que seja claramente conversa (pergunta, saudação, pedido de texto) vai para um modelo de conversa instalado (o `gemma4:12b`, se houver).
 
 ```
-Chat (modelo "Nous") ─▶ Pipe ─▶ intenção de imagem? ─▶ ComfyUI ─▶ Flux ─▶ imagem inline
-                              \▶ senão ───────────────▶ Ollama (gemma4:12b) ─▶ texto
+Chat (modelo "Nous") ─▶ Pipe ─▶ é conversa? não ────▶ ComfyUI ─▶ Flux ─▶ imagem inline
+                              \▶ sim ──────▶ modelo de conversa ─▶ texto
 ```
 
 ## ✅ Status (testado em 25/10/2026, Windows 11, RX 9070 XT 16 GB)
@@ -81,8 +81,8 @@ O fork `ComfyUI-Zluda`, se já estiver em `%USERPROFILE%`, continua sendo reconh
 
 ## O Pipe (integração com o chat)
 `nous_image_pipe.py` é um **Pipe** do Open WebUI (já registrado aqui como função
-"Nous"). Ele detecta intenção de imagem (PT/EN), gera no ComfyUI e devolve a
-imagem inline; o resto encaminha ao `gemma4:12b`.
+"Nous"). Ele gera no ComfyUI o que não for claramente conversa (PT/EN) e devolve a
+imagem inline; a conversa vai para um modelo instalado.
 
 Para (re)instalar manualmente: Open WebUI → **Admin → Settings → Functions → "+"**
 → cole `nous_image_pipe.py` → salve e habilite. Valves úteis: `COMFYUI_URL`

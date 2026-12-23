@@ -54,6 +54,14 @@ class TestProcessos(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(e[e.index("-c") + 1], "512")
         self.assertEqual(e[e.index("-ub") + 1], "512")
 
+    async def test_adaptador_vai_no_argv(self):
+        g = self.gerente()
+        await g.garantir(self.qwen, None)
+        self.assertNotIn("--lora", self.fab.argvs[0])
+        await g.garantir(dataclasses.replace(self.qwen, nome="lora:1b", adaptador="C:/a.gguf"), None)
+        a = self.fab.argvs[1]
+        self.assertEqual(a[a.index("--lora") + 1], "C:/a.gguf")
+
     async def test_projetor_vai_no_argv(self):
         g = self.gerente()
         await g.garantir(dataclasses.replace(self.qwen, nome="vis:1b", projetor="C:/p.gguf"), None)

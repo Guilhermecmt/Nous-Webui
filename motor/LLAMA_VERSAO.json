@@ -1,8 +1,8 @@
 {
-  "tag": "b12359",
-  "versao": "1.0.0",
-  "zip": "https://github.com/ggml-org/llama.cpp/releases/download/b12359/llama-b12359-bin-win-vulkan-x64.zip",
-  "sha256": "e8d18c6e4210cca87e7307c2ea78363ac8d158e4e1397358ec96ab70b53a0d5e",
-  "tamanho": 38090643,
+  "tag": "b13638",
+  "versao": "1.1.0",
+  "zip": "https://github.com/ggml-org/llama.cpp/releases/download/b13638/llama-b13638-bin-win-vulkan-x64.zip",
+  "sha256": "3fcf65cb3fcf67e4d8f5aef195891af0b5f789bd2da34deddda16f36cd773b05",
+  "tamanho": 31158109,
   "exe": "llama-server.exe"
 }
