@@ -32,8 +32,17 @@ SEGMENTOS = {"1": "prefeitura", "2": "saneamento (agua/esgoto)", "3": "energia e
 def ocr_image(data):
     """Texto de uma imagem (bytes). Linhas na ordem de leitura."""
     if _OCR["engine"] is None:
-        from rapidocr_onnxruntime import RapidOCR
-        _OCR["engine"] = RapidOCR()
+        try:
+            from rapidocr_onnxruntime import RapidOCR
+            _OCR["engine"] = RapidOCR()
+        except ImportError:      # o Open WebUI 0.12 trocou pelo pacote novo, com outra resposta
+            from rapidocr import RapidOCR
+            motor = RapidOCR()
+
+            def novo(d):
+                r = motor(d)
+                return (list(zip(r.boxes.tolist(), r.txts, r.scores)) if r.boxes is not None else None), None
+            _OCR["engine"] = novo
     res, _ = _OCR["engine"](data)
     if not res:
         return ""

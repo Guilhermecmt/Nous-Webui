@@ -467,7 +467,7 @@ else {
 
 # 5) Identidade Nous --------------------------------------------------------
 Step 5 "Aplicando a identidade Nous"
-& $vpy -m pip install pillow --quiet | Out-Null   # garante o PIL (no-op se ja existe)
+& $vpy -m pip install pillow fpdf2 --quiet | Out-Null   # identidade e documentos em PDF (no-op se ja existem)
 & $vpy (Join-Path $REPO "branding\apply_branding.py") --data-dir $dataDir
 if ($LASTEXITCODE -ne 0) {
     Write-Host "    [aviso] identidade nao aplicada agora - o Nous reaplica sozinho a cada inicio." -ForegroundColor Yellow

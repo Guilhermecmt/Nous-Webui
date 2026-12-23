@@ -32,7 +32,7 @@ $PIPER_EXE       = Join-Path $voiceDir "piper.exe"
 $ESPEAK_DLL      = Join-Path $voiceDir "espeak-ng.dll"
 
 # Voz pt_BR (rhasspy/piper-voices no Hugging Face, branch gh-pages)
-$VOICE_BASE_URL  = "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR"
+$VOICE_BASE_URL  = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pt/pt_BR"
 $VOICE_FOLDER    = $VoiceName -replace "pt_BR-", "" # ex.: faber-medium -> faber/medium
 $VOICE_PARTS     = $VOICE_FOLDER -split "-"         # ("faber","medium")
 if ($VOICE_PARTS.Count -ge 2) {

@@ -235,7 +235,7 @@ function Voltar($motivo) {
 
 Info "instalando o Open WebUI $Pin (varios minutos)..."
 & $vpy -m pip install --upgrade pip --quiet
-& $vpy -m pip install "open-webui==$Pin" pillow
+& $vpy -m pip install "open-webui==$Pin" pillow fpdf2
 if ($LASTEXITCODE -ne 0 -or (Get-Versao) -ne $Pin) { exit (Voltar "a instalacao nao terminou") }
 
 & $vpy (Join-Path $Repo "branding\apply_branding.py") --data-dir $DataDir 2>&1 | Out-Null
