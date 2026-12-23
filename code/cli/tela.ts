@@ -1,5 +1,6 @@
 // O que o terminal desenha: cores, linhas de ferramenta, diff, rodape e o
 // Renderizador, que transforma os eventos do agente em texto.
+import { WIN } from '../sistema.ts';
 import type { Evento } from './cliente.ts';
 import { CORUJA } from './coruja.ts';
 
@@ -129,8 +130,9 @@ export function argPrincipal(nome: string, args: Record<string, any> = {}): stri
 const corta = (s: string, n: number) => (s.length > n ? s.slice(0, Math.max(0, n - 1)) + '…' : s);
 
 export function linhaFerramenta(e: Evento, est: Estilo, largura = 100): string {
-  const nome = String(e.nome || '');
-  const arg = argPrincipal(nome, e.args);
+  const interno = String(e.nome || '');
+  const arg = argPrincipal(interno, e.args);
+  const nome = !WIN && interno === 'pwsh' ? 'bash' : interno;
   return est.cyan('●') + ' ' + est.bold(nome.replace(/^mcp__/, 'mcp ').replace(/__/g, ' › ')) + (arg ? ' ' + est.dim(corta(arg, Math.max(20, largura - nome.length - 6))) : '');
 }
 

@@ -162,7 +162,7 @@ test('desenho: diff colorido, linha de ferramenta, resultado, checklist, rodape'
   assert.equal(semAnsi(formatarDiff(diff, com, 40, '> ')), '> @@ -1,2 +1,2 @@\n>  ficou\n> -velho\n> +novo');
   assert.match(semAnsi(formatarDiff('+a\n'.repeat(50), sem, 10, '')), /… mais 40 linhas/);
   assert.equal(semAnsi(linhaFerramenta({ t: 'ferramenta', nome: 'read', args: { file_path: './src/x.ts' } }, com)), '● read src/x.ts');
-  assert.equal(semAnsi(linhaFerramenta({ t: 'ferramenta', nome: 'pwsh', args: { command: 'npm test' } }, com)), '● pwsh npm test');
+  assert.equal(semAnsi(linhaFerramenta({ t: 'ferramenta', nome: 'pwsh', args: { command: 'npm test' } }, com)), (process.platform === 'win32' ? '● pwsh npm test' : '● bash npm test'));
   assert.equal(semAnsi(linhaFerramenta({ t: 'ferramenta', nome: 'mcp__git__status', args: {} }, com)), '● mcp git › status');
   assert.equal(argPrincipal('grep', { pattern: 'foo', include: '*.ts' }), 'foo em *.ts');
   assert.equal(semAnsi(linhaResultado({ t: 'resultado', ok: true, resumo: '12 linhas', ms: 3400 }, com)), '  ⎿ 12 linhas · 3,4 s');

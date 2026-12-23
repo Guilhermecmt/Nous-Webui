@@ -17,7 +17,7 @@ import { semelhanca } from './reparo.ts';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import * as SO from './sistema.ts';
 
 export const IGNORAR = new Set(['.git', 'node_modules', '__pycache__', '.venv', 'venv', 'env', 'dist', 'build',
   '.next', '.nuxt', 'target', '.idea', '.vs', '.vscode', 'coverage', '.cache', '.pytest_cache', '.mypy_cache', 'bin', 'obj',
@@ -83,9 +83,17 @@ export const ESQUEMAS = [
     path: S('Folder relative to the project root. Default: "."'),
     depth: N('How many levels to show (1-4). Default: 2'),
   }),
-  ferr('pwsh', 'Execute a PowerShell command and return its output. Each call runs in a fresh PowerShell process; pass `workdir` instead of using `cd`. Paths use native Windows form (`C:\\...`); read environment variables with `$env:NAME`. Long output is truncated; the full output is saved to a file whose path is reported. On Windows a force-killed command settles as `[exit code: 1]` — treat it as an interruption, not a command failure. Provide `description` before `command` in the arguments. Before any delete or move, verify that the resolved absolute target path is the intended one; never run it against a computed path you have not checked. Do not assign to automatic variables such as `$HOME`.', {
+  // no Linux o modelo ve "bash"; por dentro o nome continua "pwsh" (APELIDOS leva um ao outro)
+  SO.WIN ? ferr('pwsh', 'Execute a PowerShell command and return its output. Each call runs in a fresh PowerShell process; pass `workdir` instead of using `cd`. Paths use native Windows form (`C:\\...`); read environment variables with `$env:NAME`. Long output is truncated; the full output is saved to a file whose path is reported. On Windows a force-killed command settles as `[exit code: 1]` — treat it as an interruption, not a command failure. Provide `description` before `command` in the arguments. Before any delete or move, verify that the resolved absolute target path is the intended one; never run it against a computed path you have not checked. Do not assign to automatic variables such as `$HOME`.', {
     description: S('Clear, concise description of what this command does in active voice, 5-10 words (shown in the UI). Examples: "ls" → "List files in current directory"; "git status" → "Show working tree status"; "Get-Process" → "List running processes".'),
     command: S('The PowerShell command to execute.'),
+    timeoutMs: N('Timeout in milliseconds (default 120000, max 600000). On expiry the command moves to the background as a job instead of being killed.'),
+    workdir: S('Working directory for this command. Defaults to the project folder; a relative path is resolved against it.'),
+    run_in_background: B('Run in the background and return a job id immediately (collect with job_output, stop with job_kill). No timeout applies.'),
+  }, ['description', 'command'])
+  : ferr('bash', 'Execute a bash command and return its output. Each call runs in a fresh non-interactive shell with no terminal and no input, so never run anything that waits for typing (sudo, editors, pagers); pass `workdir` instead of using `cd`. Paths use POSIX form (`/home/...`) and are case-sensitive; read environment variables with `$NAME`; quote paths that contain spaces. Long output is truncated; the full output is saved to a file whose path is reported. A command killed by a signal settles as `[exit code: 128+N]` (143 for SIGTERM, 137 for SIGKILL) — treat it as an interruption, not a command failure. Provide `description` before `command` in the arguments. Before any delete or move, verify that the resolved absolute target path is the intended one; never run it against a computed path you have not checked.', {
+    description: S('Clear, concise description of what this command does in active voice, 5-10 words (shown in the UI). Examples: "ls" → "List files in current directory"; "git status" → "Show working tree status"; "ps aux" → "List running processes".'),
+    command: S('The bash command to execute.'),
     timeoutMs: N('Timeout in milliseconds (default 120000, max 600000). On expiry the command moves to the background as a job instead of being killed.'),
     workdir: S('Working directory for this command. Defaults to the project folder; a relative path is resolved against it.'),
     run_in_background: B('Run in the background and return a job id immediately (collect with job_output, stop with job_kill). No timeout applies.'),
@@ -175,7 +183,9 @@ export const ESQUEMAS = [
 export const LEITURA = new Set(['read', 'glob', 'grep', 'list_files', 'job_output', 'job_list', 'web_search', 'web_fetch',
   'todo_write', 'ask_user_question', 'exit_plan_mode', 'create_goal', 'get_goal', 'update_goal', 'skill', 'subagent', 'lsp',
   'present', 'schedule_list']);
-export const NOMES_BASE = new Set(ESQUEMAS.map((e) => e.function.name));
+export const NOMES_BASE = new Set(ESQUEMAS.map((e) => (e.function.name === 'bash' ? 'pwsh' : e.function.name)));
+/* O nome da ferramenta como o modelo (e a pessoa) a conhece neste sistema. */
+export const nomeModelo = (n: string) => (!SO.WIN && n === 'pwsh' ? 'bash' : n);
 
 /* ------------------------------------------------------------ apelidos */
 /* Nomes que modelos treinados em outros agentes usam (Claude Code, OpenCode, a
@@ -192,7 +202,7 @@ const APELIDOS: Record<string, string> = {
   task: 'subagent', agent: 'subagent', todowrite: 'todo_write', webfetch: 'web_fetch', websearch: 'web_search',
   exitplanmode: 'exit_plan_mode',
 };
-export const NOMES_APELIDOS = Object.keys(APELIDOS);
+export const NOMES_APELIDOS = [...Object.keys(APELIDOS), ...(SO.WIN ? [] : ['pwsh'])];
 
 const txt = (v: unknown) => (v === undefined || v === null ? undefined : String(v));
 
@@ -255,19 +265,41 @@ export const alcanceValido = (v: unknown): v is Alcance => ALCANCES.includes(v a
 export const casa = () => path.resolve(process.env.USERPROFILE || os.homedir());
 
 /* O caminho absoluto fica fora da pasta do projeto? (fora pede OK no modo "editar") */
-export const foraDoProjeto = (raiz: string, abs: string) => !dentro(raiz, abs);
+export const foraDoProjeto = (raiz: string, abs: string) => !contido(raiz, abs);
+
+/* No Linux o link simbolico e' comum (um repositorio clonado pode trazer um que
+ * aponta para ~/.ssh): o destino de verdade tambem tem de estar dentro. */
+function destinoReal(p: string, voltas = 0): string {
+  try { return fs.realpathSync(p); } catch { /* ainda nao existe, ou link quebrado */ }
+  const mae = path.dirname(p);
+  if (mae === p || voltas > 40) return p;
+  const real = path.join(destinoReal(mae, voltas + 1), path.basename(p));
+  try {
+    if (fs.lstatSync(p).isSymbolicLink()) return destinoReal(path.resolve(path.dirname(real), fs.readlinkSync(p)), voltas + 1);
+  } catch { /* nao existe */ }
+  return real;
+}
+const contido = (base: string, abs: string) => dentro(base, abs) && (SO.WIN || dentro(destinoReal(base), destinoReal(abs)));
+
+/* Linux: "/..." e' absoluto se ja' esta' no projeto ou se a primeira pasta existe
+ * no disco; senao e' o "/src/x" que o modelo inventa, relativo ao projeto. */
+function absolutoNoLinux(raiz: string, rel: string): boolean {
+  const primeiro = rel.split('/').find(Boolean);
+  return rel.startsWith('/') && !!primeiro && (dentro(raiz, path.resolve(rel)) || fs.existsSync('/' + primeiro));
+}
 
 /* Caminho do modelo -> absoluto dentro do projeto (ou, para leitura, dentro
  * das pastas de saida completa do Nous Code; ou onde o alcance deixar). */
 export function resolver(raiz: string, p: unknown, leitura = false, alcance: Alcance = 'projeto'): string {
   let rel = String(p ?? '.').trim().replace(/^["']|["']$/g, '') || '.';
-  if (!(path.isAbsolute(rel) && !/^[\\/]/.test(rel))) rel = rel.replace(/^[\\/]+/, '');
+  const absoluto = SO.WIN ? path.isAbsolute(rel) && !/^[\\/]/.test(rel) : absolutoNoLinux(raiz, rel);
+  if (!absoluto) rel = rel.replace(/^[\\/]+/, '');
   if (alcance !== 'projeto' && /^~(?=$|[\\/])/.test(rel)) rel = casa() + rel.slice(1);
   const abs = path.resolve(raiz, rel);
-  if (dentro(raiz, abs)) return abs;
-  if (leitura && extrasLeitura.some((b) => dentro(b, abs))) return abs;
+  if (contido(raiz, abs)) return abs;
+  if (leitura && extrasLeitura.some((b) => contido(b, abs))) return abs;
   if (alcance === 'computador') return abs;
-  if (alcance === 'usuario' && dentro(casa(), abs)) return abs;
+  if (alcance === 'usuario' && contido(casa(), abs)) return abs;
   throw new Error((alcance === 'usuario' ? 'path is outside the user folder (' + casa() + '): ' : 'path is outside the project folder: ') + String(p));
 }
 export function relativo(raiz: string, abs: string): string {
@@ -644,17 +676,16 @@ export function rodar(raiz: string, comando: string, segundos: number, sinal: Ab
   Promise<{ codigo: number | null; saida: string; tempo: number }> {
   return new Promise((ok) => {
     const t0 = Date.now();
-    const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command',
-      '[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ProgressPreference="SilentlyContinue"; ' + comando],
-    { cwd: raiz, windowsHide: true, env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' } });
+    const ps = SO.comando(comando, raiz);
     let saida = '';
     const junta = (d: Buffer) => { if (saida.length < 200_000) saida += d.toString('utf8'); };
-    ps.stdout.on('data', junta);
-    ps.stderr.on('data', junta);
-    const matar = () => { try { spawn('taskkill', ['/T', '/F', '/PID', String(ps.pid)], { windowsHide: true }); } catch { /* ja saiu */ } };
+    ps.stdout?.on('data', junta);
+    ps.stderr?.on('data', junta);
+    const matar = () => SO.matarArvore(ps);
     const relogio = setTimeout(() => { saida += '\n[parado: passou de ' + segundos + 's]'; matar(); }, segundos * 1000);
     sinal.addEventListener('abort', matar, { once: true });
-    ps.on('close', (codigo) => {
+    ps.on('close', (c, s) => {
+      const codigo = SO.codigoSaida(c, s);
       clearTimeout(relogio);
       ok({ codigo, saida: saida.replace(/\x1b\[[0-9;]*m/g, ''), tempo: Date.now() - t0 });
     });

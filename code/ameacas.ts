@@ -70,6 +70,10 @@ const FORCE = String.raw`-fo(?:r(?:c(?:e)?)?)?\b`;
 const FORCE_F = String.raw`-f(?:o(?:r(?:c(?:e)?)?)?)?\b`;
 const APAGAR = '(?:remove-item|rmdir|erase|del|rd|ri|rm)';
 
+// onde um comando comeca (para "su" ou "kill" nao casarem no meio de uma frase)
+const CMD = String.raw`(?:(?:^|[;&|(\n{\x60])|\b(?:sudo|doas|xargs|env|nohup|exec|then|do)\s|\s-c\s+["'])\s*(?:[\w.-]*/)*`;
+// a raiz, a pasta da pessoa ou a de todo mundo (o texto ja' esta' em minusculas)
+const RAIZ_OU_CASA = String.raw`["']?(?:/\*?|(?:~|\$home|\$\{home\}|/home(?:/[^/\s"']+)?|/root)(?:/\*?)?)["']?(?=\s|$|[;&|)])`;
 const PERIGOS: [RegExp, string][] = ([
   [String.raw`(?:^|[\s;|&(])${APAGAR}(?![\w-])[^\n;|&]*\s(?:${RECURSE}|${FORCE})`, 'apaga arquivos e pastas sem passar pela Lixeira'],
   [String.raw`\b(?:del|erase|rd|rmdir)\s+(?:/[a-z]\s+)*/[sq]\b`, 'apaga arquivos e pastas sem passar pela Lixeira'],
@@ -98,6 +102,28 @@ const PERIGOS: [RegExp, string][] = ([
   [String.raw`\bgit\s+clean\b[^\n]*\s-[a-z]*f`, 'apaga arquivos que o Git não acompanha'],
   [String.raw`\bgit\s+push\b[^\n]*\s(?:--force\b|-f\b)`, 'sobrescreve o histórico no servidor'],
   [String.raw`\bdrop\s+(?:table|database)\b`, 'apaga dados de um banco'],
+  // Linux (valem nos dois: ha' Git Bash, WSL e ssh no Windows)
+  [String.raw`(?:^|[\s;|&(\\/'"\x60])rm(?![\w-])[^\n;|&]*\s(?:-[dfirv]*[rf][dfirv]*|--recursive|--force)(?![\w-])`, 'apaga arquivos e pastas sem passar pela Lixeira'],
+  [String.raw`\bfind\b[^\n;|&]*\s(?:-delete\b|-exec(?:dir)?\s+(?:\S*/)?(?:rm|shred)\b)`, 'apaga arquivos e pastas sem passar pela Lixeira'],
+  [String.raw`\bmkfs(?:\.\w+)?\b`, 'formata um disco'],
+  [String.raw`\bdd\b[^\n;|&]*\bof=["']?/dev/(?!null\b|zero\b)`, 'escreve direto num disco'],
+  [String.raw`>\s*["']?/dev/(?:sd|hd|vd|xvd|nvme|mmcblk|disk)`, 'escreve direto num disco'],
+  [String.raw`${CMD}shred(?![\w.-])`, 'apaga arquivos de vez, sem recuperação'],
+  [String.raw`${CMD}wipefs(?![\w.-])`, 'apaga um disco inteiro'],
+  [String.raw`${CMD}(?:fdisk|sfdisk|cfdisk|parted|gdisk|sgdisk)(?![\w.-])`, 'mexe nas partições do disco'],
+  [String.raw`\bchmod\b(?=[^\n;|&]*\s(?:-[a-z]*r|--recursive))[^\n;|&]*\s0?777(?![\w.])`, 'dá acesso a todo mundo'],
+  [String.raw`\b(?:chmod|chown|chgrp)\b(?=[^\n;|&]*\s(?:-[a-z]*r[a-z]*|--recursive)(?![\w-]))[^\n;|&]*\s${RAIZ_OU_CASA}`, 'muda as permissões da raiz ou da sua pasta inteira'],
+  [String.raw`\b(?:curl|wget)\b[^\n]*\|\s*(?:(?:sudo|doas|env)\s+(?:-\S+\s+|\w+=\S*\s+)*)?(?:\S*/)?(?:sh|bash|zsh|dash|ksh|fish|python[0-9.]*|perl)(?![\w.-])(?!\s+-[cm]\b)`, 'baixa um script da internet e já executa'],
+  [String.raw`(?:\b(?:sh|bash|zsh|source)|(?:^|[;&|]\s*)\.)\s+<\(\s*(?:curl|wget)\b`, 'baixa um script da internet e já executa'],
+  [String.raw`\b(?:sh|bash|zsh)\s+-c\s+["']?\$\(\s*(?:curl|wget)\b`, 'baixa um script da internet e já executa'],
+  [String.raw`${CMD}kill\s+(?:-9|-kill|-sigkill|-s\s+(?:9|kill|sigkill))(?![\w-])`, 'encerra programas à força'],
+  [String.raw`${CMD}(?:pkill|killall)(?![\w.-])`, 'encerra programas à força'],
+  [String.raw`\bsystemctl\b[^\n;|&]*\s(?:stop|disable|mask)\b`, 'para ou desliga um serviço do sistema'],
+  [String.raw`(?:${CMD}|\bsystemctl\s+)(?:shutdown|reboot|poweroff|halt)(?![\w.-])`, 'desliga ou reinicia o computador'],
+  [String.raw`([\w:]+)\s*\(\)\s*\{\s*\1\s*\|\s*\1\s*&`, 'trava o computador criando processos sem parar'],
+  [String.raw`\bcrontab\b[^\n;|&]*\s-[a-z]*r\b`, 'apaga as tarefas agendadas'],
+  [String.raw`(?:~|\$home|\$\{home\}|/home/[^/\s]+|/root)[\\/]\.ssh\b`, 'mexe nas chaves SSH'],
+  [String.raw`${CMD}(?:sudo|su|doas|pkexec)(?![\w.=-])`, 'roda como administrador'],
 ] as [string, string][]).map(([p, motivo]) => [new RegExp(p), motivo]);
 
 /* Em portugues, para o cartao de aprovacao; null se o comando nao e' de risco. */

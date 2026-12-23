@@ -14,7 +14,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { type ChildProcess } from 'node:child_process';
+import * as SO from './sistema.ts';
 
 export type Spec = { command?: string; args?: string[]; env?: Record<string, string>; cwd?: string;
   type?: string; url?: string; headers?: Record<string, string>; disabled?: boolean };
@@ -33,7 +34,7 @@ function lerJson(p: string): Record<string, unknown> | null {
   try { return JSON.parse(fs.readFileSync(p, 'utf8').replace(/^﻿/, '')); } catch { return null; }
 }
 function aprovados(): Record<string, string> { return (lerJson(arqAprovados) as Record<string, string>) || {}; }
-const chaveAprov = (raiz: string, nome: string) => path.resolve(raiz).toLowerCase() + '::' + nome;
+const chaveAprov = (raiz: string, nome: string) => SO.chave(path.resolve(raiz)) + '::' + nome;
 
 /* Nome que o modelo ve. Igual ao do dsh: mcp__srv__ferr; se precisou trocar
  * caracteres ou cortar, entra um hash para dois nomes nunca colidirem. */
@@ -99,7 +100,7 @@ class Stdio implements Transporte {
     const win = process.platform === 'win32';
     // npx, uvx e afins sao .cmd no Windows: so' rodam pelo shell
     const linha = [spec.command!, ...(spec.args || [])].map((a) => (/[\s"]/.test(a) ? '"' + a.replace(/"/g, '\\"') + '"' : a)).join(' ');
-    this.p = spawn(win ? linha : spec.command!, win ? [] : spec.args || [], {
+    this.p = SO.iniciarGrupo(win ? linha : spec.command!, win ? [] : spec.args || [], {
       cwd: spec.cwd ? path.resolve(raiz, spec.cwd) : raiz, shell: win, windowsHide: true,
       env: { ...process.env, ...(spec.env || {}) }, stdio: ['pipe', 'pipe', 'pipe'],
     });
@@ -148,8 +149,7 @@ class Stdio implements Transporte {
   avisar(metodo: string, params: unknown) { this.escrever({ jsonrpc: '2.0', method: metodo, params }); }
   fechar() {
     try { this.p.stdin!.end(); } catch { /* ja fechado */ }
-    if (process.platform === 'win32' && this.p.pid) { try { spawn('taskkill', ['/T', '/F', '/PID', String(this.p.pid)], { windowsHide: true }); } catch { /* ja saiu */ } }
-    else this.p.kill();
+    SO.matarArvore(this.p);
   }
 }
 
@@ -195,7 +195,7 @@ class Http implements Transporte {
 
 type Conexao = { t: Transporte; pronta: Promise<void>; ferramentas: FerrMcp[]; instrucoes: string; erro: string };
 const conexoes = new Map<string, Conexao>();
-const chave = (raiz: string, nome: string) => path.resolve(raiz).toLowerCase() + '::' + nome;
+const chave = (raiz: string, nome: string) => SO.chave(path.resolve(raiz)) + '::' + nome;
 
 function conectar(raiz: string, s: Servidor): Conexao {
   const k = chave(raiz, s.nome) + '::' + s.hash;

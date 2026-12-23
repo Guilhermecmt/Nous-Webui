@@ -7,7 +7,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn, type ChildProcess } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
+import * as SO from './sistema.ts';
 
 export type Status = 'running' | 'stopping' | 'completed' | 'killed' | 'failed';
 export type Job = {
@@ -36,9 +37,7 @@ export function iniciar(sessao: string, pastaTrabalho: string, comando: string, 
   }
   const id = 'j' + (daSessao.size + 1);
   const arquivo = path.join(dirLogs, sessao + '-' + id + '.log');
-  const proc = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command',
-    '[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ProgressPreference="SilentlyContinue"; ' + comando],
-  { cwd: pastaTrabalho, windowsHide: true, env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' } });
+  const proc = SO.comando(comando, pastaTrabalho);
   const job: Job = { id, comando, descricao, pasta: pastaTrabalho, inicio: Date.now(), arquivo, saida: '', total: 0, lido: 0, proc,
     morto: false, visto: false, primeiroPlano: true };
   const log = fs.createWriteStream(arquivo);
@@ -50,7 +49,7 @@ export function iniciar(sessao: string, pastaTrabalho: string, comando: string, 
   };
   proc.stdout?.on('data', junta);
   proc.stderr?.on('data', junta);
-  proc.on('close', (c) => { job.fim = Date.now(); job.codigo = c; log.end(); });
+  proc.on('close', (c, sinal) => { job.fim = Date.now(); job.codigo = SO.codigoSaida(c, sinal); log.end(); });
   proc.on('error', (e) => { job.fim = Date.now(); job.codigo = -1; junta(Buffer.from(String(e))); log.end(); });
   daSessao.set(id, job);
   return job;
@@ -69,7 +68,7 @@ export function esperar(job: Job, ms: number, sinal: AbortSignal): Promise<boole
 export function matar(job: Job) {
   job.morto = true;
   if (job.fim) return;
-  try { spawn('taskkill', ['/T', '/F', '/PID', String(job.proc.pid)], { windowsHide: true }); } catch { /* ja saiu */ }
+  SO.matarArvore(job.proc);
 }
 
 export function pegar(sessao: string, id: string): Job {
@@ -111,7 +110,7 @@ export function avisosPendentes(sessao: string): string[] {
   for (const j of listar(sessao)) {
     if (!j.fim || j.visto || j.morto || j.primeiroPlano) continue;
     j.visto = true;
-    out.push(`background job ${j.id} (pwsh: ${j.descricao || j.comando.slice(0, 60)}) finished ${linhaStatus(j)}. Read its output with job_output.`);
+    out.push(`background job ${j.id} (${SO.WIN ? 'pwsh' : 'bash'}: ${j.descricao || j.comando.slice(0, 60)}) finished ${linhaStatus(j)}. Read its output with job_output.`);
   }
   return out;
 }

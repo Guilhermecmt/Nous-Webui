@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { spawn, execFile } from 'node:child_process';
+import * as SO from './sistema.ts';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import * as pty from '@lydell/node-pty';
@@ -83,10 +84,13 @@ export function renomear(raiz: string, de: string, para: string) {
   fs.renameSync(a, b);
 }
 
-/* Apagar manda para a Lixeira do Windows (da para recuperar). */
+/* Apagar manda para a Lixeira (da para recuperar). */
 export function apagar(raiz: string, caminho: string): Promise<void> {
-  const abs = F.resolver(raiz, caminho);
+  // no Linux um link simbolico vai ele mesmo para a Lixeira, aponte para onde apontar
+  const nome = path.basename(caminho);
+  const abs = SO.WIN || nome === '.' || nome === '..' ? F.resolver(raiz, caminho) : path.join(F.resolver(raiz, path.dirname(caminho)), nome);
   if (abs === path.resolve(raiz)) return Promise.reject(new Error('não dá para apagar a pasta do projeto'));
+  if (!SO.WIN) return SO.lixeira(abs).catch((e) => { throw new Error('não consegui apagar: ' + e.message); });
   const pasta = fs.statSync(abs).isDirectory();
   const ps = `Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::Delete${pasta ? 'Directory' : 'File'}($env:ALVO, 'OnlyErrorDialogs', 'SendToRecycleBin')`;
   return new Promise((ok, erro) => {
@@ -192,11 +196,11 @@ export async function gitDescartar(raiz: string, caminho: string, novo: boolean)
 
 /* ------------------------------------------------------------ janela */
 /* Abre o IDE numa janela propria (modo app do Edge; Chrome se nao houver Edge). */
-/* Abre um arquivo do projeto no programa padrao do Windows (entregas do agente). */
+/* Abre um arquivo do projeto no programa padrao (entregas do agente). */
 export function abrirNoSistema(raiz: string, caminho: string) {
   const abs = F.resolver(raiz, caminho);
   if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) throw new Error('arquivo não encontrado: ' + caminho);
-  spawn('explorer.exe', [abs], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  SO.abrirArquivo(abs);
 }
 
 /* Avisos do servidor para todas as janelas abertas (ex.: um lembrete rodou a conversa). */
@@ -221,19 +225,11 @@ export const JANELA_NOUS = path.join(AQUI, '..', 'janela', 'bin', 'Nous.exe');
 
 export function abrirJanela(porta: number, pasta?: string, tarefa?: string, sessao?: string) {
   const url = urlJanela(porta, pasta, tarefa, sessao);
-  if (process.env.NOUS_JANELA !== '0' && fs.existsSync(JANELA_NOUS)) {
+  if (SO.WIN && process.env.NOUS_JANELA !== '0' && fs.existsSync(JANELA_NOUS)) {
     spawn(JANELA_NOUS, ['--code', url], { detached: true, stdio: 'ignore' }).unref();
     return url;
   }
-  const cands = [
-    path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-    path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-    path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Google', 'Chrome', 'Application', 'chrome.exe'),
-    path.join(process.env.LOCALAPPDATA || '', 'Google', 'Chrome', 'Application', 'chrome.exe'),
-  ];
-  const exe = cands.find((c) => fs.existsSync(c));
-  if (exe) spawn(exe, ['--app=' + url, '--window-size=1600,1000'], { detached: true, stdio: 'ignore' }).unref();
-  else spawn('cmd.exe', ['/c', 'start', '', url], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  SO.abrirEndereco(url);
   return url;
 }
 
@@ -248,7 +244,7 @@ export function ligarWs(servidor: http.Server, origemOk: (o?: string) => boolean
   function conexao(ws: WebSocket) {
     clientes.add(ws);
     const terms = new Map<string, pty.IPty>();
-    let vigia: fs.FSWatcher | null = null;
+    let vigia: { close(): void } | null = null;
     let pend = new Set<string>(), relogio: NodeJS.Timeout | null = null;
     const manda = (m: object) => { if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(m)); };
 
@@ -260,18 +256,14 @@ export function ligarWs(servidor: http.Server, origemOk: (o?: string) => boolean
         if (m.t === 'observar') {
           vigia?.close();
           const raiz = pastaValida(String(m.raiz));
-          vigia = fs.watch(raiz, { recursive: true }, (_ev, nome) => {
-            if (!nome) return;
-            const rel = String(nome).split(path.sep).join('/');
-            if (rel.split('/').some((p) => p === '.git' || F.IGNORAR.has(p))) return;
+          vigia = SO.vigiar(raiz, (p) => F.IGNORAR.has(p), (rel) => {
             pend.add(rel);
             if (!relogio) relogio = setTimeout(() => { manda({ t: 'fs', caminhos: [...pend] }); pend = new Set(); relogio = null; }, 250);
-          });
+          }, (texto) => manda({ t: 'erro', id, texto }));
         } else if (m.t === 'term-abrir') {
           const raiz = pastaValida(String(m.raiz));
-          // UTF-8 dos dois lados: sem isto a saida do Node/npm (✔, ℹ, acentos) chega embaralhada
-          const p = pty.spawn('powershell.exe', ['-NoLogo', '-NoExit', '-Command',
-            '[Console]::InputEncoding = [Console]::OutputEncoding = $OutputEncoding = New-Object System.Text.UTF8Encoding $false; Clear-Host'], {
+          const sh = SO.terminal();
+          const p = pty.spawn(sh.cmd, sh.args, {
             name: 'xterm-256color', cols: Number(m.cols) || 100, rows: Number(m.rows) || 24, cwd: raiz,
             env: { ...process.env, TERM_PROGRAM: 'NousCode' } as Record<string, string>,
           });

@@ -4,7 +4,7 @@
 //   GET  /health                      {ok, versao, lsp}
 //   GET  /modelos                     modelos do Ollama (e de LM Studio/llama.cpp/vLLM) que servem para o agente
 //   GET  /pastas                      projetos recentes
-//   POST /escolher-pasta              abre a janela "Escolher pasta" do Windows
+//   POST /escolher-pasta              abre a janela "Escolher pasta" do sistema
 //   GET  /sessoes?pasta=              conversas (de um projeto)
 //   POST /sessoes {pasta, modelo?}    nova conversa
 //   GET  /sessao?id=                  conversa inteira (eventos + arquivos mudados)
@@ -30,12 +30,12 @@
 //   GET  /fs/arvore?raiz=&dir=        um nivel da arvore de arquivos
 //   GET  /fs/ler?raiz=&caminho=       conteudo de um arquivo
 //   POST /fs/salvar|/fs/novo|/fs/renomear|/fs/apagar   (apagar vai para a Lixeira)
-//   POST /fs/abrir-sistema            abre um arquivo no programa padrao do Windows
+//   POST /fs/abrir-sistema            abre um arquivo no programa padrao do sistema
 //   GET  /fs/arquivos?raiz=           todos os arquivos (Ctrl+P)
 //   GET  /fs/buscar?raiz=&q=&regex=&maiusculas=      (Ctrl+Shift+F)
 //   GET  /git/status|/git/original    POST /git/commit|/git/descartar
 //   POST /abrir-janela {pasta?}       abre o IDE numa janela propria (o Nous usa)
-//   WS   /ws                          terminal (PowerShell num ConPTY) e avisos de arquivo mudado
+//   WS   /ws                          terminal (PowerShell no Windows, o shell da pessoa no Linux) e avisos de arquivo mudado
 //
 // So' aceita o proprio Nous (localhost:8080) como pagina de origem: este servico
 // muda arquivos e roda comandos, entao outro site aberto no navegador nao pode
@@ -46,7 +46,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
+import * as SO from './sistema.ts';
 import { modelos, NUM_CTX } from './modelo.ts';
 import { turno, desfazer, mudancas, normalizar, aoCarregar, compactar, exportar, novoObjetivo,
   type Sessao, type Evento, type Resposta, type Ctx } from './agente.ts';
@@ -75,7 +76,7 @@ fs.mkdirSync(DIR_SESSOES, { recursive: true });
   const nodeDir = path.dirname(process.execPath);
   const chave = Object.keys(process.env).find((k) => k.toLowerCase() === 'path') || 'PATH';
   const dirs = (process.env[chave] || '').split(path.delimiter);
-  if (!dirs.some((d) => d && path.resolve(d).toLowerCase() === nodeDir.toLowerCase())) {
+  if (!dirs.some((d) => d && SO.chave(path.resolve(d)) === SO.chave(nodeDir))) {
     process.env[chave] = nodeDir + path.delimiter + (process.env[chave] || '');
   }
 }
@@ -123,8 +124,8 @@ function listarSessoes(pasta?: string) {
 const vistaTarefa = (t: TA.Tarefa | null) => t ? { id: t.id, titulo: t.titulo, origem: t.origem, pasta: t.pasta, criado: t.criado } : null;
 
 function sessoesDaTarefa(t: TA.Tarefa): Sessao[] {
-  const raiz = path.resolve(t.raiz).toLowerCase();
-  const dentro = (p: string) => { const x = path.resolve(p).toLowerCase(); return x === raiz || x.startsWith(raiz + path.sep); };
+  const raiz = SO.chave(path.resolve(t.raiz));
+  const dentro = (p: string) => { const x = SO.chave(path.resolve(p)); return x === raiz || x.startsWith(raiz + path.sep); };
   const out: Sessao[] = [];
   for (const n of fs.readdirSync(DIR_SESSOES)) {
     if (!n.endsWith('.json')) continue;
@@ -170,13 +171,13 @@ function pastaValida(p: string, alcance: F.Alcance = lerAjustes().alcance): stri
   const abs = path.resolve(String(p || '').trim().replace(/^"|"$/g, ''));
   if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) throw new Error('essa pasta não existe: ' + abs);
   if (alcance === 'computador') return abs;
-  const casa = F.casa().toLowerCase();
+  const casa = SO.chave(F.casa());
   const proibidas = [process.env.SystemRoot || 'C:\\Windows', process.env.ProgramFiles || 'C:\\Program Files',
     process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)'].map((x) => path.resolve(x).toLowerCase());
-  const baixo = abs.toLowerCase();
+  const baixo = SO.chave(abs);
   const dica = ' (para abrir, mude o Alcance nos ajustes do Nous Code)';
-  if (path.parse(abs).root.toLowerCase() === baixo) throw new Error('escolha a pasta de um projeto, não o disco inteiro' + dica);
-  if (proibidas.some((x) => baixo === x || baixo.startsWith(x + path.sep))) throw new Error('essa pasta e' + "'" + ' do sistema; escolha a pasta de um projeto' + dica);
+  if (SO.chave(path.parse(abs).root) === baixo) throw new Error('escolha a pasta de um projeto, não o disco inteiro' + dica);
+  if (SO.WIN ? proibidas.some((x) => baixo === x || baixo.startsWith(x + path.sep)) : SO.pastaDoSistema(abs, F.casa())) throw new Error('essa pasta e' + "'" + ' do sistema; escolha a pasta de um projeto' + dica);
   if (alcance === 'projeto' && baixo === casa) throw new Error('essa é a sua pasta de usuário inteira; escolha a pasta de um projeto' + dica);
   return abs;
 }
@@ -199,22 +200,6 @@ function pastasRecentes(): { pasta: string; nome: string }[] {
       .filter((p) => fs.existsSync(p)).map((p) => ({ pasta: p, nome: path.basename(p) }));
   } catch { return []; }
 }
-function escolherPasta(): Promise<string | null> {
-  const ps = `Add-Type -AssemblyName System.Windows.Forms
-$f = New-Object System.Windows.Forms.Form -Property @{TopMost=$true; ShowInTaskbar=$false; WindowState='Minimized'}
-$d = New-Object System.Windows.Forms.FolderBrowserDialog
-$d.Description = 'Escolha a pasta do projeto para o Nous Code'
-$d.ShowNewFolderButton = $false
-if ($d.ShowDialog($f) -eq 'OK') { [Console]::OutputEncoding=[Text.Encoding]::UTF8; Write-Output $d.SelectedPath }`;
-  return new Promise((ok) => {
-    const p = spawn('powershell.exe', ['-NoProfile', '-STA', '-Command', ps], { windowsHide: false });
-    let saida = '';
-    p.stdout.on('data', (d) => { saida += d.toString('utf8'); });
-    p.on('close', () => ok(saida.trim() || null));
-    p.on('error', () => ok(null));
-  });
-}
-
 /* ------------------------------------------------------------ http */
 /* O terminal (`nous`) nao e' uma pagina: prova que e' da pessoa com o token de
  * <NousData>/code/cli-token (so' ela le). Um navegador nao consegue mandar esse
@@ -231,7 +216,7 @@ function garantirToken(arq = ARQ_TOKEN): string {
   fs.mkdirSync(path.dirname(arq), { recursive: true });
   fs.writeFileSync(arq, t + '\n', { mode: 0o600 });
   // no Windows o modo nao vale: tira as permissoes herdadas e deixa so' a pessoa
-  if (process.platform === 'win32' && process.env.USERNAME) {
+  if (SO.WIN && process.env.USERNAME) {
     try { spawnSync('icacls', [arq, '/inheritance:r', '/grant:r', process.env.USERNAME + ':F'], { windowsHide: true, stdio: 'ignore', timeout: 5000 }); } catch { /* fica com o ACL da pasta do usuario */ }
   }
   return t;
@@ -304,19 +289,19 @@ async function rota(req: http.IncomingMessage, res: http.ServerResponse) {
     const sessao = /^[a-z0-9]{6,40}$/.test(String(b.sessao || '')) ? String(b.sessao) : undefined;
     return json(req, res, 200, { url: IDE.abrirJanela(PORTA, pasta, tarefa || undefined, sessao), pasta: pasta || null });
   }
-  if (r === 'GET /ajustes') return json(req, res, 200, { ...lerAjustes(), casa: F.casa() });
+  if (r === 'GET /ajustes') return json(req, res, 200, { ...lerAjustes(), casa: F.casa(), sistema: SO.WIN ? 'windows' : 'linux' });
   if (r === 'POST /ajustes') {
     const b = await corpo(req);
     const a = lerAjustes();
     if (MODOS.includes(b.modo as Sessao['modo'])) a.modo = b.modo as Sessao['modo'];
     if (F.alcanceValido(b.alcance)) a.alcance = b.alcance;
     gravarAjustes(a);
-    return json(req, res, 200, { ...a, casa: F.casa() });
+    return json(req, res, 200, { ...a, casa: F.casa(), sistema: SO.WIN ? 'windows' : 'linux' });
   }
   if (r === 'GET /modelos') return json(req, res, 200, { padrao: MODELO_PADRAO, modelos: await modelos() });
   if (r === 'GET /pastas') return json(req, res, 200, pastasRecentes());
   if (r === 'POST /escolher-pasta') {
-    const p = await escolherPasta();
+    const p = await SO.escolherPasta(F.casa());
     if (!p) return json(req, res, 200, { pasta: null });
     return json(req, res, 200, { pasta: pastaValida(p) });
   }
@@ -609,5 +594,6 @@ servidor.on('error', (e: NodeJS.ErrnoException) => {
 IDE.ligarWs(servidor, (o) => !o || ORIGENS.has(o), pastaValida);
 servidor.listen(PORTA, '127.0.0.1', () => console.log('Nous Code em http://127.0.0.1:' + PORTA));
 // language servers e servidores MCP sao processos filhos: saem junto
-for (const sinal of ['SIGINT', 'SIGTERM', 'SIGBREAK'] as const) process.on(sinal, () => process.exit(0));
+// no Linux, fechar o terminal do servico (SIGHUP) tambem tem de passar pela limpeza
+for (const sinal of ['SIGINT', 'SIGTERM', 'SIGBREAK', ...(SO.WIN ? [] : ['SIGHUP' as const])] as const) process.on(sinal, () => process.exit(0));
 process.on('exit', () => { L.encerrarTodos(); M.fecharTodos(); });

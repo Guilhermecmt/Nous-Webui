@@ -1,5 +1,5 @@
 /* Nous Code: o IDE. Monaco (o editor do VS Code), arvore de arquivos com abas,
- * busca no projeto, Git, terminal PowerShell de verdade e o agente de IA local
+ * busca no projeto, Git, terminal de verdade e o agente de IA local
  * ao lado. Tudo fala com o servico em /, na mesma porta (8998). */
 (function () {
   'use strict';
@@ -49,6 +49,8 @@
   }
 
   /* ------------------------------------------------------------ estado */
+  /* T(texto no Windows, texto no Linux) */
+  const T = (windows, linux) => (st.linux ? linux : windows);
   const st = {
     raiz: null, nomeRaiz: '', abas: [], ativa: null, expandidas: new Set(['']), cacheArvore: new Map(),
     vista: 'arquivos', git: null, sessao: null, rodandoCtrl: null, vivo: null, modelos: [], diag: {},
@@ -173,10 +175,10 @@
       '<div class="logo"><img src="/marca/nous_logo.png" alt=""><h1>Nous Code</h1></div>' +
       '<p>Um editor de código com um agente de IA que roda no seu computador. Abra a pasta de um projeto para começar.</p>' +
       '<button class="nc-bt ouro" id="nc-in-escolher" type="button">' + ic('pasta', 'p') + 'Abrir pasta</button>' +
-      '<div class="linha"><input id="nc-in-cam" placeholder="ou cole o caminho, por exemplo C:\\dev\\meu-projeto" spellcheck="false">' +
+      '<div class="linha"><input id="nc-in-cam" placeholder="ou cole o caminho, por exemplo ' + T('C:\\dev\\meu-projeto', '/home/voce/projetos/meu-projeto') + '" spellcheck="false">' +
       '<button class="nc-bt borda" id="nc-in-abrir" type="button">Abrir</button></div><div id="nc-in-rec"></div></div>';
     $('#nc-in-escolher').addEventListener('click', function () {
-      this.disabled = true; this.textContent = 'Escolha a pasta na janela do Windows';
+      this.disabled = true; this.textContent = T('Escolha a pasta na janela do Windows', 'Escolha a pasta na janela que abriu');
       api('POST', '/escolher-pasta').then((d) => { if (d.pasta) abrirProjeto(d.pasta); else telaInicio(); }).catch((e) => telaInicio(e.message));
     });
     const cam = $('#nc-in-cam');
@@ -436,7 +438,7 @@
       const itens = [['Novo arquivo', () => novo(dir, false)], ['Nova pasta', () => novo(dir, true)]];
       if (n) {
         itens.push('-', ['Renomear', () => renomear(c)], ['Apagar (vai para a Lixeira)', () => apagar(c, pasta)], '-',
-          ['Copiar caminho', () => navigator.clipboard.writeText(st.raiz + '\\' + c.replace(/\//g, '\\'))]);
+          ['Copiar caminho', () => navigator.clipboard.writeText(st.raiz + T('\\', '/') + c.replace(/\//g, T('\\', '/')))]);
         if (!pasta) itens.push(['Perguntar ao agente sobre este arquivo', () => perguntarSobre(c)]);
         if (pasta) itens.push(['Abrir terminal aqui', () => abrirTerminal(c)]);
       }
@@ -465,7 +467,7 @@
   }
 
   async function apagar(c, pasta) {
-    if (!(await dialogo('Apagar ' + (pasta ? 'a pasta ' : '') + c + '? Vai para a Lixeira do Windows.', null, 'Apagar'))) return;
+    if (!(await dialogo('Apagar ' + (pasta ? 'a pasta ' : '') + c + T('? Vai para a Lixeira do Windows.', '? Vai para a Lixeira.'), null, 'Apagar'))) return;
     api('POST', '/fs/apagar', { raiz: st.raiz, caminho: c }).then(() => {
       st.abas.filter((a) => a.caminho === c || a.caminho.startsWith(c + '/')).forEach((a) => fecharAba(st.abas.indexOf(a), true));
       st.cacheArvore.clear(); desenharArvore(); toast(base(c) + ' foi para a Lixeira.');
@@ -860,7 +862,7 @@
       layout();
       st.termId = 't' + Date.now();
       st.term.reset();
-      const raiz = subpasta ? st.raiz + '\\' + subpasta.replace(/\//g, '\\') : st.raiz;
+      const raiz = subpasta ? st.raiz + T('\\', '/') + subpasta.replace(/\//g, T('\\', '/')) : st.raiz;
       st.ws.send(JSON.stringify({ t: 'term-abrir', id: st.termId, raiz, cols: st.term.cols, rows: st.term.rows }));
       st.term.focus();
     }, 0);
@@ -876,7 +878,7 @@
     usuario: 'O agente vai poder ler e mudar arquivos em toda a sua pasta de usuário (Documentos, Downloads, Área de Trabalho…). Mudanças fora do projeto continuam pedindo OK, a não ser no Acesso total. Liberar?',
     computador: 'O agente vai poder ler e mudar arquivos em qualquer lugar do computador que o seu usuário do Windows alcança. Mudanças fora do projeto continuam pedindo OK, a não ser no Acesso total. Você se responsabiliza pelo que ele fizer. Liberar?',
   };
-  const confirmarRisco = (chave) => (AVISO[chave] ? dialogo(AVISO[chave], null, 'Liberar').then((ok) => !!ok) : Promise.resolve(true));
+  const confirmarRisco = (chave) => (AVISO[chave] ? dialogo(AVISO[chave].replace('usuário do Windows', T('usuário do Windows', 'usuário do Linux')), null, 'Liberar').then((ok) => !!ok) : Promise.resolve(true));
   const RACIOCINIO = [['auto', 'Raciocínio: automático'], ['desligado', 'Raciocínio: desligado'], ['baixo', 'Raciocínio: baixo'], ['medio', 'Raciocínio: médio'], ['alto', 'Raciocínio: alto']];
   const COMANDOS = [
     ['plano', 'Liga o modo plano: o agente investiga e propõe antes de mudar', '[pedido]'],
@@ -1085,7 +1087,7 @@
         '<label>Permissões<select name="modo">' + opc(PERM, a.modo) + '</select></label>' +
         '<label>Alcance<select name="alcance">' + opc(ALCANCE, a.alcance) + '</select></label>' +
         '<p class="nc-nota">O alcance também decide que pastas podem ser abertas: com <b>Minha pasta de usuário</b> dá para abrir ' + esc(a.casa) +
-        ' inteira; com <b>Computador inteiro</b>, qualquer pasta, até o disco C:. Pedidos feitos no chat do Nous abrem na sua pasta de usuário quando o alcance deixa. ' +
+        ' inteira; com <b>Computador inteiro</b>, qualquer pasta, até ' + T('o disco C:', 'a raiz /') + '. Pedidos feitos no chat do Nous abrem na sua pasta de usuário quando o alcance deixa. ' +
         'Cada conversa ainda pode mudar os dois no topo do agente.</p>' +
         '<div class="bt"><button type="button" class="nc-bt borda" data-n>Cancelar</button><button type="submit" class="nc-bt ouro">Salvar</button></div></form>';
       document.body.appendChild(d);
@@ -1540,14 +1542,14 @@
     return t;
   }
 
-  /* Arquivos que o agente entregou (present): abrir no editor ou no Windows. */
+  /* Arquivos que o agente entregou (present): abrir no editor ou no programa padrao. */
   function cartaoEntregas(e) {
     semTexto();
     const binario = /\.(docx?|xlsx?|pptx?|pdf|png|jpe?g|gif|webp|zip|odt|ods)$/i;
     const c = add('<div class="nc-entrega"><div class="t">Entregue' + ((e.arquivos || []).length > 1 ? 's' : '') + '</div>' + (e.arquivos || []).map((a) =>
       '<div class="a"><b>' + esc(base(a.caminho)) + '</b>' + (a.descricao ? '<span>' + esc(a.descricao) + '</span>' : '') +
       (binario.test(a.caminho) ? '' : '<button class="nc-bt borda" type="button" data-ed="' + esc(a.caminho) + '">Abrir no editor</button>') +
-      '<button class="nc-bt borda" type="button" data-so="' + esc(a.caminho) + '">Abrir no Windows</button></div>').join('') + '</div>');
+      '<button class="nc-bt borda" type="button" data-so="' + esc(a.caminho) + '">' + T('Abrir no Windows', 'Abrir no programa padrão') + '</button></div>').join('') + '</div>');
     $$('[data-ed]', c).forEach((b) => b.addEventListener('click', () => abrirArquivo(b.dataset.ed)));
     $$('[data-so]', c).forEach((b) => b.addEventListener('click', () => api('POST', '/fs/abrir-sistema', { raiz: st.raiz, caminho: b.dataset.so }).catch((x) => toast(x.message, true))));
   }
@@ -1774,6 +1776,8 @@
   addEventListener('beforeunload', (e) => { if (st.abas.some((a) => a.sujo)) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ============================================================ partida */
+  /* O servico diz em que sistema roda; as palavras da tela acompanham. */
+  const sistema = fetch('/ajustes').then((r) => r.json()).then((a) => { st.linux = a.sistema === 'linux'; }).catch(() => {});
   /* O carregador AMD do Monaco 0.57 (obsoleto) carrega o editor mas nem sempre
    * chama o retorno: espera o window.monaco aparecer, o que vier primeiro. */
   let comecou = false;
@@ -1786,8 +1790,10 @@
     st.sessaoPedida = /^[a-z0-9]{6,40}$/.test(q.get('sessao') || '') ? q.get('sessao') : null;
     st.tarefaChat = (q.get('tarefa') || '').trim() || null;   // pedido feito no chat do Nous
     const pasta = q.get('pasta');
+    sistema.then(() => {
     if (pasta) abrirProjeto(pasta);
     else telaInicio(st.tarefaChat ? 'Pedido do chat do Nous: escolha a pasta onde o agente deve trabalhar. (Para ele começar na sua pasta de usuário, mude o Alcance em Agente › ⋯ › Padrão das conversas novas.)' : undefined);
+    });
   }
   window.require(['vs/editor/editor.main'], comecar);
   const espera = setInterval(() => { comecar(); if (comecou) clearInterval(espera); }, 50);

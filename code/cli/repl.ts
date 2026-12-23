@@ -295,7 +295,7 @@ export class Repl {
     if (RANGO_ALCANCE[v] > RANGO_ALCANCE[atual]) {
       this.aviso(v === 'usuario'
         ? 'O agente vai poder ler e mudar arquivos em toda a sua pasta de usuário (Documentos, Downloads, Área de Trabalho…). Mudanças fora do projeto continuam pedindo OK, a não ser no acesso total.'
-        : 'O agente vai poder ler e mudar arquivos em qualquer lugar do computador que o seu usuário do Windows alcança. Você se responsabiliza pelo que ele fizer.');
+        : 'O agente vai poder ler e mudar arquivos em qualquer lugar do computador que o seu usuário do ' + (process.platform === 'win32' ? 'Windows' : 'Linux') + ' alcança. Você se responsabiliza pelo que ele fizer.');
       if (!(await this.sim('Liberar?'))) { this.nota('Nada mudou.'); return; }
     }
     try { await this.ajustar({ alcance: v }, { alcance: v }); } catch (e) { this.erro(this.erroDe(e)); return; }

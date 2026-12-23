@@ -129,21 +129,23 @@ test('somente leitura bloqueia comandos; ligar o plano no meio narra a troca', a
 
 test('comando que passa do tempo vira job; o fim chega como aviso e job_output le so\' o novo', async () => {
   const s = novaSessao('total');
-  roteiro = [chamar('pwsh', { description: 'Espera e escreve', command: 'Write-Output comeco; Start-Sleep -Seconds 6; Write-Output fim', timeoutMs: 3000 }), 'Esperando.'];
+  roteiro = [chamar('pwsh', { description: 'Espera e escreve', command: process.platform === 'win32' ? 'Write-Output comeco; Start-Sleep -Seconds 6; Write-Output fim' : 'echo comeco; sleep 6; echo fim', timeoutMs: 3000 }), 'Esperando.'];
   const r = resultados(await rodar(s, 'rode'));
   assert.match(String(r[0].saida), /comeco\n\[still running after 3000ms; moved to background job j1\]\nThe command keeps running in the background/);
-  // espera o job de verdade: num CI lento o PowerShell demora a subir e um tempo fixo nao basta
+  // espera o job de verdade: num CI lento o shell demora a subir e um tempo fixo nao basta
   const J = await import('../jobs.ts');
   for (let i = 0; i < 300 && !J.pegar(s.id, 'j1').fim; i++) await new Promise((ok) => setTimeout(ok, 100));
   roteiro = [chamar('job_output', { job_id: 'j1' }), 'ok'];
   const r2 = resultados(await rodar(s, 'veja'));
-  assert.ok(conteudos(s, 'user').some((u) => /^background job j1 \(pwsh: Espera e escreve\) finished \[status: completed, exit code: 0\]\. Read its output with job_output\.$/.test(u)));
+  const ferramenta = process.platform === 'win32' ? 'pwsh' : 'bash';
+  assert.ok(conteudos(s, 'user').some((u) => u.startsWith(`background job j1 (${ferramenta}: `)));
+  assert.ok(conteudos(s, 'user').some((u) => /^background job j1 \((?:pwsh|bash): Espera e escreve\) finished \[status: completed, exit code: 0\]\. Read its output with job_output\.$/.test(u)));
   assert.match(String(r2[0].saida), /^fim\s*\n\[status: completed, exit code: 0\]$/);
 });
 
 test('pwsh em primeiro plano termina com [exit code: N] e nao vira erro', async () => {
   const s = novaSessao('total');
-  roteiro = [chamar('pwsh', { description: 'Sai com 3', command: 'Write-Output oi; exit 3' }), 'Viu.'];
+  roteiro = [chamar('pwsh', { description: 'Sai com 3', command: process.platform === 'win32' ? 'Write-Output oi; exit 3' : 'echo oi; exit 3' }), 'Viu.'];
   const r = resultados(await rodar(s, 'rode'));
   assert.equal(conteudos(s, 'tool')[0], 'oi\n[exit code: 3]');
   assert.equal(r[0].ok, false);

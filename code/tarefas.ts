@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import * as SO from './sistema.ts';
 
 export type Tarefa = {
   id: string; titulo: string; criado: number;
@@ -58,7 +59,7 @@ function git(cwd: string, args: string[], entrada?: string, env: Record<string, 
 // Caminho como o disco o conhece: expande nomes curtos do Windows (RUNNER~1), que o
 // Git nunca devolve; sem isso path.relative(topo, origem) sai com ..\..\ e a copia erra a pasta.
 const real = (p: string) => { try { return fs.realpathSync.native(path.resolve(p)); } catch { return path.resolve(p); } };
-const mesmo = (a: string, b: string) => real(a).toLowerCase() === real(b).toLowerCase();
+const mesmo = (a: string, b: string) => SO.chave(real(a)) === SO.chave(real(b));
 
 /* ------------------------------------------------------------ criar */
 export async function criar(origem: string, titulo: string): Promise<{ tarefa: Tarefa; avisos: string[] }> {
@@ -114,8 +115,8 @@ export function abertas(origem?: string): Tarefa[] {
 
 /* A tarefa dona de uma pasta (a pasta da copia ou uma de dentro dela). */
 export function dePasta(pasta: string): Tarefa | null {
-  const p = real(pasta).toLowerCase();
-  return abertas().find((t) => { const r = real(t.raiz).toLowerCase(); return p === r || p.startsWith(r + path.sep); }) || null;
+  const p = SO.chave(real(pasta));
+  return abertas().find((t) => { const r = SO.chave(real(t.raiz)); return p === r || p.startsWith(r + path.sep); }) || null;
 }
 
 /* ------------------------------------------------------------ revisar */

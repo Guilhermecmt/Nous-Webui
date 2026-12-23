@@ -119,7 +119,8 @@ export async function garantirServico(opc: { aoIniciar?: () => void; aoFilho?: (
   const servidor = path.join(pastaCodigo(), 'servidor.ts');
   if (!fs.existsSync(servidor)) throw new ErroApi(0, 'não achei o servico do Nous Code (' + servidor + ').');
   if (!fs.existsSync(path.join(pastaCodigo(), 'node_modules', 'ws'))) {
-    throw new ErroApi(0, 'faltam as peças do Nous Code (code\\node_modules). Rode o instalar.bat de novo, com internet.');
+    throw new ErroApi(0, process.platform === 'win32' ? 'faltam as peças do Nous Code (code\\node_modules). Rode o instalar.bat de novo, com internet.'
+      : 'faltam as peças do Nous Code (code/node_modules). Rode `npm ci --omit=dev` em ' + pastaCodigo() + ', com internet.');
   }
   opc.aoIniciar?.();
   const filho = spawn(process.execPath, [servidor], { cwd: pastaCodigo(), detached: true, stdio: 'ignore', windowsHide: true, env: process.env });
@@ -134,5 +135,6 @@ export async function garantirServico(opc: { aoIniciar?: () => void; aoFilho?: (
     await new Promise((ok) => setTimeout(ok, 250));
   }
   if (await saudavel(base)) { cliente.token = lerToken(); return cliente; }
-  throw new ErroApi(0, 'o Nous Code não subiu na porta ' + porta() + '. Abra o atalho "Nous Code" uma vez ou reinicie o computador.');
+  throw new ErroApi(0, 'o Nous Code não subiu na porta ' + porta() + (process.platform === 'win32' ? '. Abra o atalho "Nous Code" uma vez ou reinicie o computador.'
+    : '. Para ver o erro, rode: node ' + servidor));
 }

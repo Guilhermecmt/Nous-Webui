@@ -87,7 +87,7 @@ test('diff conta linhas', () => {
 test('caminhos fora do projeto sao recusados', () => {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'nc-'));
   assert.throws(() => resolver(raiz, '../fora.txt'), /outside the project/);
-  assert.throws(() => resolver(raiz, 'C:\\Windows\\win.ini'), /outside the project/);
+  assert.throws(() => resolver(raiz, process.platform === 'win32' ? 'C:\\Windows\\win.ini' : '/etc/passwd'), /outside the project/);
   assert.equal(resolver(raiz, '/src/a.js'), path.join(raiz, 'src', 'a.js'));
 });
 

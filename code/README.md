@@ -170,6 +170,19 @@ As conversas, os lembretes e as saídas completas ficam em `NousData/code/`.
 ode` na pasta do Nous, sem mexer no PATH (`launchers/node-nous.ps1`; teste isolado em `tools/testar-node-portatil.ps1`);
 - opcionais: `typescript-language-server`, `typescript` e `pyright`, para o `lsp`.
 
+## No Linux
+
+O serviço é o mesmo; o que muda fica em `sistema.ts`. Precisa do Node 22.18+, do `git` e, em `code/`, de `npm ci --omit=dev`. Para subir: `node servidor.ts`; o terminal é `node cli.ts`.
+
+| Parte | No Linux |
+|---|---|
+| Comandos do agente | A ferramenta se chama `bash` (sem bash, `sh`), sem entrada: o que pede senha ou resposta falha. Parar um job mata o grupo de processos (SIGTERM e, 2 s depois, SIGKILL). |
+| Lixeira | `gio trash`; sem ele, a Lixeira do freedesktop em `~/.local/share/Trash`. Em outro disco, copia e só então apaga. |
+| Janela | O primeiro Chrome, Chromium, Edge, Brave ou Vivaldi do `PATH`, depois os Flatpaks, depois o `xdg-open`. |
+| Escolher pasta | `zenity` ou `kdialog`; sem nenhum, digite o caminho na tela inicial. |
+| Caminhos | Maiúsculas contam. `/x` é absoluto se `/x` existe no disco; senão é relativo ao projeto. Link simbólico que sai do projeto é recusado no alcance "Só o projeto". |
+| Disco | As mudanças são vigiadas pasta a pasta (sem `node_modules` e afins). Em projeto enorme, a tela avisa que o limite do inotify não deu. |
+
 ## Desenvolvimento
 
 ```powershell
