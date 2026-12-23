@@ -334,7 +334,7 @@
 
   function vista(v, alternar) {
     const nc = $('#nc');
-    if (alternar && st.vista === v && !nc.classList.contains('sem-lado')) { nc.classList.add('sem-lado'); guardar('nc-sem-lado', true); return; }
+    if (alternar && st.vista === v && !nc.classList.contains('sem-lado')) { nc.classList.add('sem-lado'); guardar('nc-sem-lado', true); setTimeout(layout, 0); return; }
     nc.classList.remove('sem-lado'); guardar('nc-sem-lado', false);
     st.vista = v;
     $$('#nc-ativ [data-vista]').forEach((b) => b.classList.toggle('on', b.dataset.vista === v));
