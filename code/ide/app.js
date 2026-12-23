@@ -884,7 +884,7 @@
     ['compactar', 'Resume a conversa para liberar contexto', ''],
     ['modelo', 'Troca o modelo desta conversa', '<nome>'],
     ['modo', 'Permissões: leitura, perguntar, editar ou total', '<modo>'],
-    ['alcance', 'Até onde o agente vai: projeto, usuario ou computador', '<alcance>'],
+    ['alcance', 'Até onde o agente vai: projeto, usuário ou computador', '<alcance>'],
     ['padrao', 'Permissões e alcance das conversas novas', ''],
     ['internet', 'Libera ou bloqueia a internet nesta conversa', ''],
     ['contexto', 'Mostra o que o modelo está vendo', ''],
@@ -1346,7 +1346,7 @@
       }
       case 'alcance': {
         const v = { projeto: 'projeto', usuario: 'usuario', 'usuário': 'usuario', computador: 'computador', pc: 'computador' }[arg.toLowerCase()];
-        if (!v) { toast('Use /alcance projeto, usuario ou computador.', true); return true; }
+        if (!v) { toast('Use /alcance projeto, usuário ou computador.', true); return true; }
         confirmarRisco(v).then((ok) => ok && ajustar({ alcance: v }).then(() => toast('Alcance: ' + ALCANCE.find((p) => p[0] === v)[1])).catch((e) => toast(e.message, true))); return true;
       }
       case 'padrao': case 'padrão': {

@@ -15,7 +15,7 @@
 	var uid = null;
 	var ov = null, tab = 'hoje', calMonth = null, calDay = null, editNote = null, editEv = null;
 	var DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
-	var MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho',
+	var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho',
 		'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 	var REPEAT_LABEL = { '': 'Não repete', diario: 'Todo dia', dias_uteis: 'Dias úteis',
 		semanal: 'Toda semana', mensal: 'Todo mês', anual: 'Todo ano' };
@@ -173,7 +173,7 @@
 			'<button id="nous-ag-gear" type="button" title="Onde receber os avisos">' + NousIcone('engrenagem') + '</button>' +
 			'<button id="nous-ag-close" type="button" aria-label="Fechar">&#x2715;</button></div>' +
 			'<div id="nous-ag-tabs">' +
-			['hoje:Hoje', 'notas:Notas', 'cal:Calendario', 'tarefas:Tarefas'].map(function (t) {
+			['hoje:Hoje', 'notas:Notas', 'cal:Calendário', 'tarefas:Tarefas'].map(function (t) {
 				var p = t.split(':');
 				return '<button class="nous-ag-tab" type="button" data-tab="' + p[0] + '">' + p[1] + '</button>';
 			}).join('') +
@@ -595,7 +595,7 @@
 		return '<div class="nous-ag-h">' + (ed ? 'Editar compromisso' : 'Novo compromisso') + '</div><div class="nous-ag-form">' +
 			'<input id="nous-ag-et" placeholder="O que (ex.: Dentista)" value="' + esc(ed ? ed.title : '') + '">' +
 			'<div class="nous-ag-row"><div><span class="nous-ag-lbl">' + (ed && ed.rrule ? 'Dia (da 1a vez)' : 'Dia') + '</span><input id="nous-ag-ed" type="date" value="' + day + '"></div>' +
-			'<div><span class="nous-ag-lbl">Inicio</span><input id="nous-ag-es" type="time" value="' + st + '"></div>' +
+			'<div><span class="nous-ag-lbl">Início</span><input id="nous-ag-es" type="time" value="' + st + '"></div>' +
 			'<div><span class="nous-ag-lbl">Fim</span><input id="nous-ag-ee" type="time" value="' + en + '"></div></div>' +
 			'<div class="nous-ag-row"><div><span class="nous-ag-lbl">Repetir</span><select id="nous-ag-er">' + rep + '</select></div>' +
 			'<div><span class="nous-ag-lbl">Avisar</span><select id="nous-ag-ea">' +
@@ -619,7 +619,7 @@
 		var now = Date.now() / 1000;
 		var t = a.last_ok ? 'Sincronizado ' + dayLabel(a.last_ok, now).toLowerCase() + ' ' + hm(a.last_ok) +
 			(a.last_summary ? ' - ' + a.last_summary : '') : (a.last_sync ? 'Ainda não conseguiu sincronizar' : 'Ainda não sincronizou');
-		if (a.pending) t += ' - ' + a.pending + ' alteracao(oes) aguardando para subir';
+		if (a.pending) t += ' - ' + a.pending + ' alteração(ões) aguardando para subir';
 		return t;
 	}
 
@@ -634,7 +634,7 @@
 				'<span class="nous-ag-lbl">Serviço</span><select id="nous-dv-p">' +
 				Object.keys(DAV_PRESETS).map(function (k) { return '<option value="' + k + '">' + DAV_PRESETS[k][1] + '</option>'; }).join('') +
 				'</select><input id="nous-dv-u" placeholder="Endereço do servidor (https://...)" value="' + DAV_PRESETS.icloud[0] + '">' +
-				'<input id="nous-dv-n" placeholder="Usuario (e-mail ou Apple ID)" autocomplete="off">' +
+				'<input id="nous-dv-n" placeholder="Usuário (e-mail ou Apple ID)" autocomplete="off">' +
 				'<input id="nous-dv-s" type="password" placeholder="Senha de app" autocomplete="new-password">' +
 				'<button class="nous-ag-btn" id="nous-dv-go" type="button">Conectar</button>';
 		}
@@ -848,7 +848,7 @@
 		var avisos = Object.keys(AVISO_LABEL).map(function (k) {
 			return '<option value="' + k + '">' + AVISO_LABEL[k] + '</option>';
 		}).join('');
-		var wd = ['segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado', 'domingo'].map(function (d, i) {
+		var wd = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'].map(function (d, i) {
 			return '<option value="' + (i + 1) + '">' + d + '</option>';
 		}).join('');
 		return '<div class="nous-ag-h">Nova tarefa</div><div class="nous-ag-form" id="nous-ag-tf">' +

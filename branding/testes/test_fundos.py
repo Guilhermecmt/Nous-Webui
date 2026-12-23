@@ -63,7 +63,7 @@ class TestFundos(unittest.TestCase):
     def test_imagens_existem(self):
         css = gp.css(self.dados)
         citadas = set(re.findall(r"url\(/static/nous/([^)]+)\)", css))
-        self.assertEqual(citadas, {i + ".webp" for i in IDS} | {f"mini-{i}.webp" for i in IDS} | {"planeta.webp", "lua.webp"})
+        self.assertEqual(citadas, {i + ".webp" for i in IDS} | {f"mini-{i}.webp" for i in IDS} | {f"vidro-{i}.webp" for i in IDS} | {"planeta.webp", "lua.webp"})
         for nome in citadas | {"instrument.woff2", "molde.png"}:
             self.assertTrue(os.path.getsize(os.path.join(BRANDING, "fundos", nome)) > 500, nome)
 

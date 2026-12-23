@@ -36,10 +36,10 @@
 			'text-shadow:0 0 6px rgba(var(--nous-bg-rgb),.9),0 0 16px rgba(var(--nous-bg-rgb),.95),0 0 34px rgba(var(--nous-bg-rgb),.8)}' +
 			/* o ceu do Fundo do mar e' claro demais para letra clara solta: a saudacao vai no vidro */
 			'[data-nous-paleta=mar] #nous-ini h2{padding:4px 22px 7px;border-radius:22px;text-shadow:none;' +
-			'background:var(--nous-vidro);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque)}' +
+			'background:var(--nous-folha)}' +
 			/* letra miuda nao fica direto na paisagem: vai numa pilula de vidro */
 			'#nous-ini .nous-ini-nota{padding:7px 16px;border-radius:18px;font-size:14px;line-height:1.45;text-wrap:pretty;' +
-			'background:var(--nous-vidro);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque)}' +
+			'background:var(--nous-folha)}' +
 			'#nous-ini .nous-ini-nota b{font-weight:600}' +
 			'#nous-ini-priv{margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:5px 13px;' +
 			'border:1px solid rgba(var(--nous-acc-rgb),.45);border-radius:999px;background:none;cursor:pointer;' +

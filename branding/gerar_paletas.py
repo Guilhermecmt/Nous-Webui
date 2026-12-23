@@ -120,6 +120,7 @@ def _cores(fundo, modo):
 def _paisagem(fundo):
     i = fundo["id"]
     return _decl([("nous-fundo", f"url(/static/nous/{i}.webp)"), ("nous-mini", f"url(/static/nous/mini-{i}.webp)"),
+                  ("nous-fundo-vidro", f"url(/static/nous/vidro-{i}.webp)"),
                   ("nous-ceu", fundo["ceu"]), ("nous-astro", fundo["astro"]), ("nous-halo", fundo["halo"]),
                   ("nous-coruja", fundo["coruja"])])
 

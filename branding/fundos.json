@@ -79,6 +79,7 @@
     {"id": "aurora",
      "nome": "Aurora boreal",
      "tag": "neve, lago e luzes do norte",
+     "vidro_a": 0.77,
      "modo": "escuro",
      "vidro": "5,29,28",
      "ceu": "#1e2339",

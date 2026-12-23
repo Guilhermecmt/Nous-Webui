@@ -139,7 +139,7 @@ If several people share the computer, create one account each in **Admin Panel â
 ### The "Seu Nous" panel
 
 A panel fixed on the right brings together what matters:
-- the GPU, in a ring around the owl that turns gold when a model is loaded, with a button to free the GPU;
+- the GPU, in a ring around the owl that lights up when a model is loaded, with a button to free the GPU;
 - the private chat;
 - upcoming reminders;
 - what Nous knows about you;

@@ -141,14 +141,14 @@
 			/* cartoes da primeira conversa (tela inicial, claro e escuro) */
 			'#nous-pp-cartoes{width:100%;max-width:660px;margin:12px auto 0;padding:0 8px;box-sizing:border-box;font-family:var(--nous-letra);text-align:center}' +
 			'#nous-pp-cartoes .tit{display:flex;justify-content:center;align-items:baseline;gap:10px;font-size:13px;color:var(--nous-txt);width:fit-content;margin:0 auto 8px;padding:5px 14px;border-radius:14px;' +
-			'background:var(--nous-vidro);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque)}' +
+			'background:var(--nous-folha)}' +
 			'#nous-pp-cartoes .tit button{border:0;background:none;padding:2px 4px;cursor:pointer;font:12px var(--nous-letra);color:var(--nous-acc-txt);text-decoration:underline;text-underline-offset:2px}' +
 			'.dark #nous-pp-cartoes .tit button{color:var(--nd-texto-ouro)}' +
 			'#nous-pp-cartoes .grade{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}' +
 			'@media (max-width:480px){#nous-pp-cartoes .grade{grid-template-columns:1fr}}' +
 			'.nous-pp-card{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:12px;cursor:pointer;color:inherit;' +
-			'border:0;box-shadow:inset 0 0 0 1px var(--nous-borda);background:var(--nous-vidro);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);font:inherit}' +
-			'.nous-pp-card:hover,.nous-pp-card.on{background:var(--nous-vidro-forte);box-shadow:inset 0 0 0 1.5px var(--nous-acc)}' +
+			'border:0;box-shadow:inset 0 0 0 1px var(--nous-borda);background:var(--nous-folha);font:inherit}' +
+			'.nous-pp-card:hover,.nous-pp-card.on{background:var(--nous-folha-forte);box-shadow:inset 0 0 0 1.5px var(--nous-acc)}' +
 			'.nous-pp-card .ic{font-size:20px;line-height:1.2}.nous-pp-card b{display:block;font-size:14px;font-weight:600;color:var(--nous-txt)}' +
 			'.nous-pp-card span.d{display:block;font-size:13px;color:var(--nous-txt)}' +
 			'#nous-pp-cartoes.escolheu .grade,#nous-pp-cartoes.escolheu .tit{display:none}' +
@@ -293,7 +293,7 @@
 		}
 		if (k === 'exemplos') {
 			forcarCartoes = true;
-			if (!document.getElementById('nous-ini')) {   /* ja' há' uma conversa na tela: abre uma nova */
+			if (!document.getElementById('nous-ini')) {   /* ja' ha' uma conversa na tela: abre uma nova */
 				try { sessionStorage.setItem('nous-pp-depois', 'exemplos'); } catch (e) {}
 				location.href = '/';
 				return;
@@ -364,7 +364,7 @@
 				p.setVeterano(vet);
 				if (vet) ['home', 'licoes', 'cartoes'].forEach(function (k) { p.marcar(k); });
 			})
-			.catch(function () { verificando = false; });   /* tenta de novo no proximo ciclo; ate' lá' nada aparece sozinho */
+			.catch(function () { verificando = false; });   /* tenta de novo no proximo ciclo; ate' la' nada aparece sozinho */
 	}
 	/* pode mostrar coisas de iniciante sozinho? */
 	function novato() {

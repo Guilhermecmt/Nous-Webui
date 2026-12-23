@@ -219,7 +219,7 @@ def settings_set(cx, user_id, d):
             if k == "ntfy_topico":
                 v = re.sub(r"[^A-Za-z0-9_-]", "", str(v or ""))[:64]
                 if v and len(v) < 12:
-                    raise ValueError("use um código de pelo menos 12 letras/numeros (ele funciona como senha)")
+                    raise ValueError("use um código de pelo menos 12 letras/números (ele funciona como senha)")
                 # quem configura agora ja' ve o texto novo: nao precisa do aviso de migrate_ntfy
                 cx.execute("INSERT OR REPLACE INTO settings (user_id, key, value) VALUES (?,?,?)",
                            (user_id, "ntfy_migrado", "1"))

@@ -26,7 +26,11 @@
     --nous-vidro: rgba(var(--nous-bg-rgb), var(--nous-vidro-a));
     --nous-vidro-forte: rgba(var(--nous-bg-rgb), .88);  /* campo de texto */
     --nous-vidro-janela: rgba(var(--nous-bg-rgb), .94);
-    --nous-desfoque: blur(28px) saturate(1.5);
+    --nous-desfoque: blur(28px) saturate(1.5);          /* ao vivo: so' em janelas e avisos, que abrem por cima de texto */
+    /* vidro dos paineis fixos: atras deles so' ha' a paisagem, entao vai uma copia dela ja'
+       desfocada (fundos/gerar/vidro.py). O desfoque ao vivo era refeito a cada palavra da resposta. */
+    --nous-folha: linear-gradient(var(--nous-vidro), var(--nous-vidro)) fixed, var(--nous-fundo-vidro) center bottom / cover no-repeat fixed;
+    --nous-folha-forte: linear-gradient(var(--nous-vidro-forte), var(--nous-vidro-forte)) fixed, var(--nous-fundo-vidro) center bottom / cover no-repeat fixed;
     --nous-borda: rgba(255, 255, 255, .5);
     --nous-sombra: 0 24px 50px -24px rgba(0, 0, 0, .45);
     --nous-raio: 20px;
@@ -38,6 +42,8 @@
     --nous-vidro-forte: var(--nous-bg);
     --nous-vidro-janela: var(--nous-bg);
     --nous-desfoque: none;
+    --nous-folha: var(--nous-bg);
+    --nous-folha-forte: var(--nous-bg);
 }
 
 /* ===== Controles ===== */
@@ -65,10 +71,13 @@ button.bg-gray-850:hover { filter: brightness(1.12); }
 .rounded-xl { border-radius: 1rem; }
 .rounded-2xl { border-radius: 1.25rem; }
 
-/* superficies lisas do Open WebUI (menus, janelas, codigo) na cor do fundo */
-.bg-white { background-color: var(--nous-bg); }
-.dark .dark\:bg-gray-900, .dark .dark\:bg-gray-850 { background-color: var(--nous-alto); }
-.dark .dark\:bg-black { background-color: var(--nous-lado); }
+/* superficies lisas do Open WebUI (menus, janelas, codigo) na cor do fundo. Ficam de
+   fora os botoes (tem cor propria e a de passar o mouse), a pagina mostrada dentro de
+   uma resposta (iframe) e, no escuro, o que ja' tem cor escura propria */
+html:not(.dark) .bg-white:not(button, iframe, .text-black),
+.dark .bg-white:not(button, iframe, .text-black, [class*="dark:bg-"]) { background-color: var(--nous-bg); }
+.dark :is(.dark\:bg-gray-900, .dark\:bg-gray-850):not(button) { background-color: var(--nous-alto); }
+.dark .dark\:bg-black:not(button) { background-color: var(--nous-lado); }
 
 /* icones de traco (NousIcone, em nous-loader.js) */
 .nous-ic {
@@ -94,9 +103,7 @@ body {
 /* ===== Vidro: menu e painel "Seu Nous" =====
    As janelas (modules/) usam --nous-vidro-janela no proprio estilo. */
 #sidebar, #nous-pn {
-    background: var(--nous-vidro) !important;
-    -webkit-backdrop-filter: var(--nous-desfoque);
-    backdrop-filter: var(--nous-desfoque);
+    background: var(--nous-folha) !important;
     border: 0 !important;
     border-radius: var(--nous-raio);
     box-shadow: inset 0 0 0 1px var(--nous-borda), var(--nous-sombra) !important;
@@ -122,9 +129,7 @@ nav.drag-region div:has(> span > #chat-context-menu-button) {
     width: fit-content;
     margin: 5px 0 0 6px;
     padding: 0 6px 0 12px;
-    background: var(--nous-vidro);
-    -webkit-backdrop-filter: var(--nous-desfoque);
-    backdrop-filter: var(--nous-desfoque);
+    background: var(--nous-folha);
     border-radius: 14px;
 }
 #chat-input p.is-editor-empty::before { color: color-mix(in srgb, var(--nous-mut) 80%, var(--nous-txt)) !important; opacity: 1 !important; }
@@ -138,30 +143,44 @@ nav.drag-region div:has(> span > #chat-context-menu-button) {
 
 /* ===== Campo de texto ===== */
 #message-input-container {
-    background: var(--nous-vidro-forte) !important;
-    -webkit-backdrop-filter: var(--nous-desfoque);
-    backdrop-filter: var(--nous-desfoque);
+    background: var(--nous-folha-forte) !important;
     border-color: transparent !important;
     border-radius: var(--nous-raio) !important;
     box-shadow: inset 0 0 0 1px var(--nous-borda), var(--nous-sombra) !important;
 }
 
 /* ===== Conversa: uma folha de vidro do tamanho da tela =====
-   O vidro fica no rolador (#messages-container), nao no texto que rola: o desfoque
-   custa o mesmo numa conversa curta ou enorme. */
+   O vidro fica no rolador (#messages-container), nao no texto que rola. */
 #navbar-bg-gradient-to-b { display: none !important; }
 #messages-container {
     max-width: min(57rem, calc(100% - 16px)) !important;
     margin: 3.25rem auto 12px;
-    background: var(--nous-vidro);
-    -webkit-backdrop-filter: var(--nous-desfoque);
-    backdrop-filter: var(--nous-desfoque);
+    background: var(--nous-folha);
     border-radius: var(--nous-raio);
     box-shadow: inset 0 0 0 1px var(--nous-borda), var(--nous-sombra);
 }
 #messages-container .pt-18 { padding-top: 1rem; }
 /* "tela larga" nos Ajustes do Open WebUI: o campo perde o limite, a folha tambem */
 #chat-pane:not(:has(> div > div > div > .max-w-\[58rem\])) #messages-container { max-width: calc(100% - 16px) !important; }
+/* ===== As outras paginas do Open WebUI (Espaco de Trabalho, Notas, Administracao...) =====
+   A pagina inteira e' uma folha de vidro, e abre espaco para o painel "Seu Nous". */
+#main-content > div:not(#chat-container) {
+    height: calc(100dvh - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    margin: 10px;
+    background: var(--nous-folha);
+    border-radius: var(--nous-raio);
+    box-shadow: inset 0 0 0 1px var(--nous-borda), var(--nous-sombra);
+    overflow: hidden;
+}
+#main-content > div:not(#chat-container) > nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.nous-pn-fixo #main-content > div:not(#chat-container) { margin-right: var(--pn-w); }
+/* abas apagadas e contadores: o cinza de fabrica some em cima do vidro */
+html:not(.dark) #main-content :is(.text-gray-300, .text-gray-400, .text-gray-500):not(:hover) { color: var(--color-gray-600); }
+.dark #main-content :is(.dark\:text-gray-500, .dark\:text-gray-600, .dark\:text-gray-700):not(:hover) { color: var(--color-gray-400); }
+#main-content > div:not(#chat-container) .opacity-60 { opacity: .9; }
+#main-content .text-\[\#4f6f93\] { color: var(--nous-acc-txt); }   /* "admin" na lista de pessoas */
+#main-content .rounded-full.bg-blue-500.text-white { background-color: var(--nous-acc); color: var(--nous-on-acc); }   /* hoje, no calendario */
 /* bloco de codigo na cor do fundo, sem o branco e o preto do Open WebUI */
 .cm-editor.cm-editor, .cm-gutters.cm-gutters.cm-gutters { background-color: var(--nous-lado) !important; }
 .markdown-prose .sticky.bg-white { background-color: var(--nous-lado) !important; }
@@ -196,9 +215,7 @@ nav.drag-region div:has(> span > #chat-context-menu-button) {
 }
 /* sugestoes: cada uma na sua pilula de vidro (sem isto, letra miuda em cima da paisagem) */
 #chat-pane .waterfall {
-    background: var(--nous-vidro) !important;
-    -webkit-backdrop-filter: var(--nous-desfoque);
-    backdrop-filter: var(--nous-desfoque);
+    background: var(--nous-folha) !important;
     border-radius: 14px;
 }
 #chat-pane .h-36:has(.waterfall) { height: auto; }

@@ -123,7 +123,7 @@
 			});
 			b.querySelectorAll('[data-del]').forEach(function (el) {
 				el.addEventListener('click', function () {
-					window.NousUI.pede('Apagar esta habilidade? O Nous deixa de usa-la.').then(function (sim) {
+					window.NousUI.pede('Apagar esta habilidade? O Nous deixa de usá-la.').then(function (sim) {
 						if (!sim) return;
 						api('POST', '/skills/delete', { id: el.getAttribute('data-del') }).then(renderList);
 					});

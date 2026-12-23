@@ -454,7 +454,7 @@
 		box.querySelectorAll('[data-del]').forEach(function (b) {
 			b.addEventListener('click', function () {
 				var id = b.getAttribute('data-del'), x = docsCache.filter(function (d) { return d.id === id; })[0] || {};
-				confirmar('"' + (x.titulo || 'Documento') + '" e as versões dele somem do computador. Não da para desfazer.',
+				confirmar('"' + (x.titulo || 'Documento') + '" e as versões dele somem do computador. Não dá para desfazer.',
 					{ titulo: 'Apagar documento?', ok: 'Apagar', perigo: true }).then(function (sim) {
 					if (!sim) return;
 					fetch(MON + '/docs/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) })

@@ -142,9 +142,20 @@ Medido em 22/12/2026 na RX 9070 XT, com a maquete no Chrome a 2560×1440:
 | Texto chegando, com vidro | 0,4% | 190 MB |
 | Texto chegando, sem vidro | 0,7% | 181 MB |
 
-O desfoque quase não pesa; a diferença entre com e sem vidro está dentro da variação da
-medida. É uma medida só, da maquete, sem modelo rodando. A etapa 1 mede de novo no Nous
-de verdade, com um modelo respondendo, antes e depois.
+Essa medida, só da maquete, enganou. Em 23/12/2026, no Nous de verdade, com um modelo de
+14B respondendo na mesma placa e na mesma resolução (fundo Cyberpunk):
+
+| Tela | Placa com o texto chegando | Memória de vídeo da página | Velocidade do modelo |
+|---|---|---|---|
+| Antiga | 6% | 169 MB | 16,37 tokens/s |
+| Nova, desfoque ao vivo (descartada) | 29% | 270 MB | 16,04 tokens/s |
+| Nova, paisagem já desfocada | 9% | 213 MB | 16,26 tokens/s |
+| Nova, painéis sem transparência | 7% | 203 MB | 16,31 tokens/s |
+
+Parada, a tela usa 0% em todos os casos. São duas ou três respostas por linha. O desfoque
+ao vivo era refeito a cada palavra, em todos os painéis; como atrás deles só há a paisagem
+parada, eles agora mostram uma cópia dela já desfocada (`branding/fundos/gerar/vidro.py`).
+As janelas que abrem por cima de texto continuam com o desfoque ao vivo.
 
 Haverá em Aparência a opção **Painéis sem transparência**, que tira o desfoque. Ela
 também liga sozinha quando o Windows está com os efeitos de transparência desligados.
@@ -156,6 +167,9 @@ também liga sozinha quando o Windows está com os efeitos de transparência des
 `fundos.json`, gerador, imagens, `nous-gold.css`, seletor com miniaturas, `/aparencia`,
 Nous Code, celular, carregamento, relatórios, terminal e barra de título. Letra local,
 acentos e ícones. O painel "Seu Nous" ainda existe, já em vidro.
+
+As fotos do README continuam as antigas até a etapa 2, que muda a tela inicial de novo;
+trocar as fotos e a legenda "Branco e dourado" antes de lançar a 3.0.0.
 
 **Pronta quando:** os 11 fundos passam no teste de leitura nas telas principais, não há
 pedido à internet e a velocidade do modelo não muda além da variação da medida.

@@ -9,18 +9,18 @@
     janela do Nous Code segue o padrão dos ajustes.
   - A abertura mostra a coruja do Nous desenhada em braille, a partir da própria
     logo (`branding/gerar_coruja_terminal.py` → `code/cli/coruja.ts`), num degradê
-    dourado (a coruja é dourada em qualquer paleta, como o ícone), com modelo,
+    dourado (a coruja é dourada em qualquer fundo, como o ícone), com modelo,
     pasta e alcance ao lado.
   - Enquanto o agente trabalha, os olhos dourados da coruja olham para os lados e
-    piscam (`◉▼◉`), no lugar do pontinho girando. O prompt `❯` fica na cor da
-    paleta escolhida.
+    piscam (`◉▼◉`), no lugar do pontinho girando. O prompt `❯` fica na cor do
+    fundo escolhido.
 - **O Nous virou um programa: janela própria, fora do navegador** (`Nous.exe`,
   `janela/`). Abre numa janela do Windows com o nome e o ícone do Nous na barra de
   tarefas e no Alt+Tab, separada do Chrome e do Edge (perfil em
   `NousData\janela`). Usa o motor do Edge que já vem no Windows 11 (WebView2).
   - Uma janela só: abrir de novo traz a que está aberta para a frente.
   - A tela de carregamento aparece dentro da janela, e a barra de título segue a
-    cor da tela (paleta, claro ou escuro).
+    cor da tela (o fundo escolhido).
   - Lembra tamanho e posição.
   - Fechar a janela não desliga o Nous (lembretes, Telegram e celular seguem);
     "Parar Nous" desliga e fecha.
@@ -31,15 +31,31 @@
     tudo continua abrindo no navegador (`NOUS_JANELA=0` também volta ao
     navegador). As DLLs do SDK do WebView2 (Microsoft, licença BSD) estão em
     `janela/lib`.
-- **Paletas de cores** (painel **Seu Nous › Aparência** e a lição "Escolha as
-  cores" dos Primeiros passos). São sete: Ouro (a de sempre, padrão), Pitaya,
-  Maracujá, Melancia, Ametista e Sol, Céu e Flamingo e Mata, cada uma com claro e
-  escuro. Claro, escuro ou igual ao Windows fica no mesmo lugar. A troca é na hora
-  e vale para o Nous inteiro: tela principal e painéis, Nous Code (editor e
-  terminal), página de ligar o celular, tela de carregamento e relatórios de
-  pesquisa novos. A escolha fica em `NousData\aparencia.json`. As cores saem de
-  `branding/paletas.json`, e `branding/gerar_paletas.py` gera as folhas de estilo.
-  Todas as paletas novas passam no contraste mínimo de leitura (4,5:1).
+- **Visual novo: 11 fundos, com vidro por cima** (painel **Seu Nous › Aparência** e
+  a lição "Escolha o fundo" dos Primeiros passos). Serra, Galáxia, Floresta,
+  Cidade, Cyberpunk, Faroeste, Fundo do mar, Aurora boreal, Japão, Praia e Vulcão.
+  A paisagem ocupa a tela, com menu, painel, conversa e janelas em vidro, e a
+  coruja aparece dentro do astro de cada fundo.
+  - O fundo traz as próprias cores e decide se o Nous é claro ou escuro; o seletor
+    separado saiu. Pedir "tema escuro" ou "tema claro" no chat leva ao último fundo
+    daquele tipo que você usou.
+  - Vale para o Nous inteiro: chat, Nous Code, página de ligar o celular, tela de
+    carregamento, relatórios de pesquisa novos, terminal e barra de título.
+  - **Painéis sem transparência**, em Aparência, tira o vidro. Liga sozinha quando os
+    efeitos de transparência do Windows estão desligados.
+  - O vidro dos painéis é uma cópia da paisagem já desfocada, e não um efeito refeito a
+    cada palavra: com uma resposta chegando, a tela usa 9% da placa de vídeo (a antiga
+    usava 6%), sem diferença sensível na velocidade do modelo.
+  - As páginas do Open WebUI (Espaço de Trabalho, Notas, Administração, Calendário)
+    também ficam em vidro e não passam mais por baixo do painel "Seu Nous".
+  - Substitui as sete paletas de cores. Quem tinha uma escolhida começa na Serra e
+    recebe um aviso de onde trocar.
+  - As imagens foram desenhadas por código (`branding/fundos/gerar`). As cores saem de
+    `branding/fundos.json`, e `branding/gerar_paletas.py` gera as folhas de estilo.
+- **Letra do próprio Nous** (Instrument Sans, licença OFL). Nenhuma tela busca letra
+  na internet; antes, o chat e o Nous Code pediam ao Google ao abrir.
+- **Ícones de traço no lugar dos emojis** e **acentos** nos textos e nas mensagens de
+  erro que não tinham.
 - **Ícone em selo**: a coruja dourada num selo escuro, legível em qualquer barra
   de tarefas ou papel de parede. O traço engrossa só nos tamanhos pequenos e, de
   16 a 24 px, a coruja aparece sem a coroa. O selo vale também para a aba do

@@ -137,7 +137,7 @@ Se várias pessoas dividem o computador, crie uma conta para cada uma em **Paine
 ### Painel "Seu Nous"
 
 Fica fixo à direita e reúne o que importa:
-- a placa de vídeo, num anel em volta da coruja que fica dourado quando há um modelo carregado, com **Liberar a placa de vídeo**;
+- a placa de vídeo, num anel em volta da coruja que acende quando há um modelo carregado, com **Liberar a placa de vídeo**;
 - a **conversa privada**;
 - os próximos lembretes;
 - o que o Nous sabe de você;

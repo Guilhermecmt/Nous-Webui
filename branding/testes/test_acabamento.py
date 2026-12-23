@@ -17,7 +17,8 @@ EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u2604\u2607-\u260F\u2614-\u262
                    "\u2702-\u2712\u2728\u274C\u2753-\u2757\u2795-\u2797\u23CF\u23F0-\u23FA\u2328]")
 SEM_ACENTO = re.compile(r"\b(nao|voce|maquina|memorias?|relatorios?|versao|versoes|titulo|servico|endereco|calendario|"
                         r"mudanca|sugestoes|formularios?|diagnostico|codigo|conteudo|tambem|reuniao|curriculo|portugues|"
-                        r"topicos|video|pagina|proxim[oa]s?|ultim[oa]s?|possivel|padrao|conexao)\b", re.I)
+                        r"topicos|video|pagina|proxim[oa]s?|ultim[oa]s?|possivel|padrao|conexao|rapid[oa]s?|catalogos?|usuarios?|inicio|"
+                        r"marco|sabado|numeros?|alteracao|alteracoes|media)\b", re.I)
 TEXTO = re.compile(r"'((?:[^'\\\n]|\\.)*)'")
 
 
@@ -49,10 +50,10 @@ class TestAcabamento(unittest.TestCase):
         def busca(linha):
             for t in TEXTO.findall(linha):
                 limpo = re.sub(r'<[^>]*>|https?://\S+|&\w+;', " ", t)
-                if " " in limpo.strip():
+                if " " in limpo.strip() or re.match(r"(marco|sabado|[A-Z][a-z]+)$", limpo.strip()):
                     for m in SEM_ACENTO.finditer(limpo):
                         antes, depois = limpo[:m.start()][-1:], limpo[m.end():][:1]
-                        if antes not in ("-", "/", ".", "#", "_") and depois not in ("-", "=", "_", "/"):
+                        if antes not in ("-", "/", ".", "#", "_", "@") and depois not in ("-", "=", "_", "/"):
                             yield m.group(0) + " em: " + limpo.strip()[:70]
         self.assertEqual([], self.achados(CHAT, busca))
 

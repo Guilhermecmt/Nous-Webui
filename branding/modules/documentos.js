@@ -93,8 +93,8 @@
 	function renderForm() {
 		var flds = info.fields.filter(function (f) { return f.type !== 'signature'; });
 		var html = '<div style="font-weight:700">' + esc(pdfName) + '.pdf</div><div class="nous-pdf-hint">' + info.pages + ' página(s) · ' +
-			flds.length + ' campo(s) preenchivel(is)</div>';
-		if (!flds.length) html += '<div class="nous-pdf-hint">Este PDF não tem campos preenchíveis. Você ainda pode assina-lo.</div>';
+			flds.length + ' campo(s) preenchível(is)</div>';
+		if (!flds.length) html += '<div class="nous-pdf-hint">Este PDF não tem campos preenchíveis. Você ainda pode assiná-lo.</div>';
 		else html += '<button class="nous-pdf-btn ghost" id="nous-pdf-auto" type="button">' + NousIcone('varinha') + ' Preencher com o que o Nous sabe de mim</button>' +
 			'<span class="nous-pdf-msg" id="nous-pdf-am"></span>';
 		flds.forEach(function (f, i) {

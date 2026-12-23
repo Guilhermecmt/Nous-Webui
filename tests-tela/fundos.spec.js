@@ -107,10 +107,10 @@ test('paleta antiga guardada abre a Serra e avisa uma vez dos fundos', async ({ 
   await expect(aviso).toHaveCount(0);
 });
 
-test('paineis sem transparencia: liga, fica guardado e tira o desfoque', async ({ page }) => {
+test('paineis sem transparencia: liga, fica guardado e tira a paisagem de tras', async ({ page }) => {
   await entrar(page, tema('mar'), {});
-  const vidro = () => page.locator('#nous-pn').evaluate((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.backdropFilter]; });
-  expect((await vidro())[1]).toContain('blur');
+  const vidro = () => page.locator('#nous-pn').evaluate((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.backgroundImage]; });
+  expect((await vidro())[1]).toContain('vidro-mar.webp');
   await page.locator('#nous-pn-aparencia .nous-cores-sol input').check();
   expect(await vidro()).toEqual(['rgb(3, 43, 51)', 'none']);
   await page.reload();

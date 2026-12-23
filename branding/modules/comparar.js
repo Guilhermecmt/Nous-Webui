@@ -231,11 +231,11 @@
 			var p = d.placar || [];
 			if (!p.length) {
 				box.innerHTML = '<div class="nous-cp-dim">Ainda sem votos. Na aba Comparar, faça a mesma pergunta para alguns modelos ' +
-					'e escolha a melhor resposta: o placar mostra qual modelo combina mais com você e qual é mais rapido nesta máquina.</div>';
+					'e escolha a melhor resposta: o placar mostra qual modelo combina mais com você e qual é mais rápido nesta máquina.</div>';
 				return;
 			}
 			var maxTps = Math.max.apply(null, p.map(function (x) { return x.tps || 0; })) || 1;
-			box.innerHTML = '<table class="nous-cp-tb"><tr><th>Modelo</th><th>Vitórias</th><th>Aproveitamento</th><th>Velocidade media</th></tr>' +
+			box.innerHTML = '<table class="nous-cp-tb"><tr><th>Modelo</th><th>Vitórias</th><th>Aproveitamento</th><th>Velocidade média</th></tr>' +
 				p.map(function (x, i) {
 					return '<tr><td>' + (i === 0 && x.vitorias ? NousIcone('trofeu') + ' ' : '') + esc(x.model) + '</td>' +
 						'<td>' + x.vitorias + ' de ' + x.jogos + (x.empates ? ' <span class="nous-cp-dim">(' + x.empates + ' empate' + (x.empates > 1 ? 's' : '') + ')</span>' : '') + '</td>' +

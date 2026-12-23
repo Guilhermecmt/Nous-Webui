@@ -1,5 +1,7 @@
 # Paletas de cores escolhíveis + ícone legível
 
+> Substituído em 22/12/2026 pelos 11 fundos (`PLANO-HORIZONTE.md`). Fica como histórico.
+
 Desenho aprovado pelo dono em 15/11/2026. O estudo visual que originou as paletas
 está fora do git, em `C:\dev\pessoal\nous-teste\paletas\paletas.html`.
 

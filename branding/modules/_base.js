@@ -328,7 +328,7 @@
 		var verbo = (titulo.match(/^(Apagar|Remover|Enviar|Descadastrar|Zerar|Excluir)/i) || [])[1];
 		var perigo = /^(Apagar|Remover|Descadastrar|Zerar|Excluir)/i.test(titulo);
 		if (/nao pode ser desfeit|não pode ser desfeit/i.test(texto)) perigo = true;
-		return confirmar(resto || (perigo ? 'Não da para desfazer.' : ''), Object.assign({
+		return confirmar(resto || (perigo ? 'Não dá para desfazer.' : ''), Object.assign({
 			titulo: titulo, ok: verbo ? verbo.charAt(0).toUpperCase() + verbo.slice(1).toLowerCase() : 'Continuar', perigo: perigo
 		}, op || {}));
 	}

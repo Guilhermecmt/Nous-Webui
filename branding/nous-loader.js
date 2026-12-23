@@ -1164,7 +1164,7 @@
 	var storeSim = null;   /* {vram_gb, ram_gb, gpu}: "e se eu tivesse outra maquina?" */
 	var storeFilt = '', storeData = null, _pullPrev = {};   /* filtro escolhido, ultimo /catalog, status anterior dos downloads */
 	var CAT_LABEL = {
-		leve: 'Leve e rapido', conversa: 'Conversa e escrita',
+		leve: 'Leve e rápido', conversa: 'Conversa e escrita',
 		raciocinio: 'Raciocínio', programacao: 'Programação'
 	};
 
@@ -1275,7 +1275,7 @@
 			'<input id="nous-sim-gpu" type="text" placeholder="Modelo da placa (opcional, ex.: RTX 4070)">' +
 			'<button class="nous-store-btn" id="nous-sim-go" type="button">Simular</button></div>' +
 			'</div>' +
-			'<div id="nous-store-list"><div class="nous-store-empty">Carregando catalogo...</div></div>' +
+			'<div id="nous-store-list"><div class="nous-store-empty">Carregando catálogo...</div></div>' +
 			'</div>';
 		document.body.appendChild(storeEl);
 		storeEl.addEventListener('click', function (e) {
@@ -1320,7 +1320,7 @@
 		var inp = storeEl.querySelector('#nous-store-name'), res = storeEl.querySelector('#nous-store-res');
 		var name = inp.value.trim();
 		if (!name) return;
-		res.innerHTML = '<div class="nous-store-note">Conferindo no catalogo do Ollama...</div>';
+		res.innerHTML = '<div class="nous-store-note">Conferindo no catálogo do Ollama...</div>';
 		fetch(MON_URL + '/model/check?name=' + encodeURIComponent(name), { cache: 'no-store' })
 			.then(function (r) { return r.json(); })
 			.then(function (d) {
@@ -1402,7 +1402,7 @@
 		var s = m.speed;
 		if (!s || !s.tps) return '';
 		var wps = Math.max(1, Math.round(s.tps * 0.7));
-		var nivel = wps >= 15 ? 'rapido' : wps >= 6 ? 'bom' : wps >= 3 ? 'devagar' : 'muito lento';
+		var nivel = wps >= 15 ? 'rápido' : wps >= 6 ? 'bom' : wps >= 3 ? 'devagar' : 'muito lento';
 		var onde = s.onde === 'misto' ? ' · parte fica na RAM' : s.onde === 'cpu' ? ' · roda no processador' : '';
 		return '<div class="nous-store-speed">Velocidade estimada: <b>' + nivel + '</b> (~' + wps +
 			' palavras/s)' + onde + '</div>';
@@ -1464,7 +1464,7 @@
 		}
 		var models = data.models || [];
 		if (!models.length) {
-			list.innerHTML = '<div class="nous-store-empty">Catalogo vazio.</div>';
+			list.innerHTML = '<div class="nous-store-empty">Catálogo vazio.</div>';
 			return;
 		}
 		var chips = storeEl.querySelector('#nous-store-chips');
