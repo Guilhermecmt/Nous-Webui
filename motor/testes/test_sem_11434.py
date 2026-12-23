@@ -6,9 +6,9 @@ import unittest
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FORA = ("motor/", "installer/", "bkp/", "docs/", "mockups/", "tests-tela/")
-# nous-env.ps1: o unico lugar que diz onde o Ollama de verdade mora (NOUS_OLLAMA_REAL);
+# nous-env.ps1 (no Linux, linux/comum.py): o unico lugar que diz onde o Ollama de verdade mora (NOUS_OLLAMA_REAL);
 # register_motor.py: reconhece a URL antiga do Ollama no banco para troca-la.
-PERMITIDOS = {"launchers/nous-env.ps1", "ajustes/register_motor.py"}
+PERMITIDOS = {"launchers/nous-env.ps1", "linux/comum.py", "ajustes/register_motor.py"}
 
 
 def rastreados():

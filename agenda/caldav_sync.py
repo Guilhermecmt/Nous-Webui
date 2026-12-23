@@ -86,15 +86,40 @@ def _dpapi(data, protect):
         kernel32.LocalFree(out.pbData)
 
 
+def _cofre(criar):
+    """Linux: chave em ~/.config/nous, fora do NousData. Uma copia do NousData sozinha (backup,
+    pendrive) nao abre as senhas; quem ja' entra na conta da pessoa abre, como no DPAPI."""
+    from cryptography.fernet import Fernet
+    base = os.environ.get("XDG_CONFIG_HOME") or ""
+    pasta = os.path.join(base if os.path.isabs(base) else os.path.expanduser("~/.config"), "nous")
+    arq = os.path.join(pasta, "chave-caldav")
+    if criar and not os.path.exists(arq):
+        os.makedirs(pasta, mode=0o700, exist_ok=True)
+        try:
+            fd = os.open(arq, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd, "wb") as f:
+                f.write(Fernet.generate_key())
+    with open(arq, "rb") as f:
+        return Fernet(f.read())
+
+
 def seal(text):
-    """Texto -> 'dpapi:<base64>' (Windows). Fora do Windows (so' testes/desenvolvimento)
-    cai em 'plain:'; no Windows, se o DPAPI falhar, nao guarda (melhor erro que texto puro)."""
+    """Texto -> 'dpapi:<base64>' (Windows) ou 'fernet:<base64>' (Linux). Se nao der para proteger,
+    nao guarda (melhor erro que texto puro). 'plain:' so' nos testes (NOUS_CALDAV_PLAIN)."""
     raw = text.encode("utf-8")
     if os.name == "nt" and not os.environ.get("NOUS_CALDAV_PLAIN"):
         try:
             return "dpapi:" + base64.b64encode(_dpapi(raw, True)).decode()
         except Exception:
             raise DavError("O Windows não deixou guardar a senha com segurança. Tente de novo.")
+    if os.name != "nt" and not os.environ.get("NOUS_CALDAV_PLAIN"):
+        try:
+            return "fernet:" + base64.b64encode(_cofre(True).encrypt(raw)).decode()
+        except Exception:
+            raise DavError("Não consegui guardar a senha com segurança neste computador. Tente de novo.")
     return "plain:" + base64.b64encode(raw).decode()
 
 
@@ -103,6 +128,11 @@ def unseal(blob):
     raw = base64.b64decode(b64)
     if kind == "dpapi":
         return _dpapi(raw, False).decode("utf-8")
+    if kind == "fernet":
+        try:
+            return _cofre(False).decrypt(raw).decode("utf-8")
+        except Exception:
+            raise DavError("não consegui abrir a senha guardada; conecte a conta de novo")
     if kind == "plain":
         return raw.decode("utf-8")
     raise DavError("senha guardada em formato desconhecido; conecte a conta de novo")
@@ -380,6 +410,14 @@ def local_tzid():
             name = _WIN_TZ.get(out)
         except Exception:
             name = None
+    elif not name:
+        # Debian/Ubuntu escrevem o nome; nos outros, /etc/localtime aponta para .../zoneinfo/<nome>
+        try:
+            with open("/etc/timezone", encoding="utf-8") as f:
+                name = f.read().strip() or None
+        except OSError:
+            alvo = os.path.realpath("/etc/localtime")
+            name = alvo.split("/zoneinfo/", 1)[1] if "/zoneinfo/" in alvo else None
     if name and db.zone(name) is None:
         name = None
     _local_tzid_cache.append(name)

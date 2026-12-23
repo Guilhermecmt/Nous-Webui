@@ -264,14 +264,31 @@ def docx(titulo, md):
 # ------------------------------------------------------------------- PDF
 
 _FONTES = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
+_FONTES_LINUX = [(p + "-%s.ttf", ("Regular", "Bold", "Italic", "BoldItalic")) for p in (
+    "/usr/share/fonts/truetype/liberation/LiberationSans", "/usr/share/fonts/truetype/liberation2/LiberationSans",
+    "/usr/share/fonts/liberation-sans/LiberationSans", "/usr/share/fonts/liberation-sans-fonts/LiberationSans",
+    "/usr/share/fonts/liberation/LiberationSans", "/usr/share/fonts/truetype/noto/NotoSans", "/usr/share/fonts/noto/NotoSans")]
+
+
+def _faces():
+    """Os quatro arquivos da fonte: Arial no Windows, Liberation Sans (a irma livre dela) no Linux."""
+    if os.name == "nt":
+        return [os.path.join(_FONTES, f) for f in ("arial.ttf", "arialbd.ttf", "ariali.ttf", "arialbi.ttf")]
+    for molde, estilos in _FONTES_LINUX:
+        arqs = [molde % e for e in estilos]
+        if all(os.path.isfile(a) for a in arqs):
+            return arqs
+    # sem elas, a Inter que vem no Open WebUI: perde o negrito, mas nao troca travessao e aspas por "?"
+    import importlib.util
+    ow = importlib.util.find_spec("open_webui")
+    return [os.path.join(os.path.dirname(ow.origin), "frontend", "assets", "fonts", "Inter-Variable.ttf")] * 4
 
 
 def _pdf_font(pdf):
-    """Arial do Windows (Unicode). Sem ela, Helvetica e troca o que nao e' Latin-1."""
-    faces = {"": "arial.ttf", "B": "arialbd.ttf", "I": "ariali.ttf", "BI": "arialbi.ttf"}
+    """Fonte Unicode do sistema. Sem ela, Helvetica e troca o que nao e' Latin-1."""
     try:
-        for style, f in faces.items():
-            pdf.add_font("Nous", style, os.path.join(_FONTES, f))
+        for style, f in zip(("", "B", "I", "BI"), _faces()):
+            pdf.add_font("Nous", style, f)
         return "Nous", None
     except Exception:
         return "helvetica", lambda s: s.encode("latin-1", "replace").decode("latin-1")

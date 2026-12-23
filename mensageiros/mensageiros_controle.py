@@ -35,9 +35,9 @@ import telegram  # noqa: E402
 import whatsapp  # noqa: E402
 import nous_mensageiros as servico  # noqa: E402
 
-SEM_JANELA = 0x08000000
-DESANEXADO = 0x00000008
-NOVO_GRUPO = 0x00000200
+SEM_JANELA = 0x08000000 if os.name == "nt" else 0
+DESANEXADO = 0x00000008 if os.name == "nt" else 0
+NOVO_GRUPO = 0x00000200 if os.name == "nt" else 0
 _trava = None
 
 
@@ -92,7 +92,7 @@ def subir(dd):
     os.makedirs(ponte.pasta(dd), exist_ok=True)
     subprocess.Popen([sys.executable, os.path.join(_AQUI, "nous_mensageiros.py"), "--data-dir", str(dd)],
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                     creationflags=SEM_JANELA | NOVO_GRUPO | DESANEXADO, close_fds=True)
+                     creationflags=SEM_JANELA | NOVO_GRUPO | DESANEXADO, start_new_session=os.name != "nt", close_fds=True)
 
 
 async def reiniciar(dd):

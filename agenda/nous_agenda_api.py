@@ -28,8 +28,10 @@ Rotas (todas com user_id, como a Memory API):
 
 CORS apenas de origem local (mesmo padrao do monitor).
 """
+import html
 import os
 import re
+import shutil
 import sys
 import time
 import asyncio
@@ -133,7 +135,16 @@ $id = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.
 
 
 def toast(title, body):
-    if os.name != "nt" or os.environ.get("NOUS_NO_TOAST"):
+    if os.environ.get("NOUS_NO_TOAST"):
+        return
+    if os.name != "nt":
+        # o "--" impede que um titulo comecado por "-" vire opcao do comando
+        if shutil.which("notify-send"):
+            cmd = ["notify-send", "-a", "Nous", "-i", "nous-ia", "--", ("Nous - " + title)[:120], html.escape((body or "")[:240])]
+            try:
+                subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except OSError:
+                pass
         return
     env = dict(os.environ, NOUS_TOAST_T=("Nous - " + title)[:120], NOUS_TOAST_B=(body or "")[:240])
     try:

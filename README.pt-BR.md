@@ -6,12 +6,13 @@
 
 **Sua IA particular, rodando no seu computador.**
 
-Chat, documentos, agenda, e-mail, pesquisa e programação com IA local no Windows.<br>
+Chat, documentos, agenda, e-mail, pesquisa e programação com IA local no Windows e no Linux.<br>
 Sem nuvem, sem mensalidade e sem conta para criar.
 
 [![Versão](https://img.shields.io/badge/vers%C3%A3o-2.11.0-c8962e)](CHANGELOG.md)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-1f1b16)](LICENSE)
 [![Windows 10 e 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](#requisitos)
+[![Linux x86_64 e ARM64](https://img.shields.io/badge/Linux-x86__64%20%7C%20ARM64-f0b400)](#linux)
 [![100% local](https://img.shields.io/badge/IA-100%25%20local-2ea44f)](#privacidade-e-segurança)
 [![Lint](https://github.com/Guilhermecmt/Nous-Webui/actions/workflows/lint.yml/badge.svg)](https://github.com/Guilhermecmt/Nous-Webui/actions)
 
@@ -102,7 +103,7 @@ O histórico completo está no [CHANGELOG](CHANGELOG.md).
 
 | | Mínimo | Recomendado |
 |---|---|---|
-| Sistema | Windows 10 ou 11 | Windows 11 |
+| Sistema | Windows 10 ou 11, ou Linux de 64 bits: Ubuntu 22.04, Debian 12, Mint 21, Fedora 36 ou mais novos | Windows 11, ou Ubuntu ou Fedora recentes |
 | Memória RAM | 8 GB | 16 GB ou mais |
 | Placa de vídeo | Nenhuma: roda na CPU | 8 GB de VRAM ou mais |
 | Disco livre | 20 GB | 30 GB ou mais |
@@ -110,6 +111,8 @@ O histórico completo está no [CHANGELOG](CHANGELOG.md).
 Sem placa de vídeo dedicada, o Nous funciona na CPU e as respostas só demoram mais. A Loja de modelos percebe isso e recomenda modelos leves.
 
 ## Instalação
+
+### Windows
 
 1. Em **Code → Download ZIP**, no topo desta página, baixe o projeto e descompacte onde quiser.
 2. Dê **clique duplo em `instalar.bat`**. Se o Windows avisar, escolha **Mais informações → Executar assim mesmo**.
@@ -122,6 +125,27 @@ O instalador:
 - cria os atalhos na área de trabalho e no Menu Iniciar.
 
 No fim, o Nous abre sozinho no navegador. Ele fica em `%LOCALAPPDATA%\Programs\Nous`, então a pasta baixada pode ser apagada. Se algum passo falhar, o instalador mostra o motivo em vermelho em vez de dizer "Pronto!".
+
+### Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Guilhermecmt/Nous-Webui/main/instalar.sh | bash
+```
+
+Ou baixe o pacote na [página de versões](https://github.com/Guilhermecmt/Nous-Webui/releases), descompacte e rode `bash instalar.sh` dentro da pasta. Não use `sudo`: tudo fica na sua pasta (`~/.local/share/nous`) e nada do sistema muda.
+
+No fim, abra o **Nous** pelo menu de aplicativos. Ele abre em janela própria se você tiver Chrome, Chromium, Edge, Brave ou Vivaldi; senão, no navegador padrão. No terminal:
+
+| Comando | O que faz |
+|---|---|
+| `nous iniciar` / `nous parar` | liga e desliga |
+| `nous status` | mostra o que está no ar |
+| `nous atualizar` | procura versão nova e instala; se algo falhar, volta sozinho para a anterior |
+| `nous voz` | ativa a voz em português |
+| `nous` | Nous Code na pasta atual |
+| `nous desinstalar` | remove o Nous e guarda os seus dados |
+
+A placa de vídeo (AMD, NVIDIA ou Intel) é usada pelo Vulkan, com o driver que a sua distribuição já traz. O que muda em relação ao Windows: não há ícone perto do relógio, o terminal do Nous Code usa o seu shell em vez do PowerShell, e a geração de imagens precisa do ComfyUI instalado à mão em `~/ComfyUI`. A versão Linux é nova: se algo der errado, [abra uma issue](https://github.com/Guilhermecmt/Nous-Webui/issues).
 
 ## Primeiro uso
 
@@ -299,7 +323,9 @@ Confira se o celular está no mesmo Wi-Fi do computador e se a rede do Windows e
 
 ## Desinstalar
 
-Em **Configurações → Aplicativos → Aplicativos instalados**, procure **Nous** e clique em **Desinstalar**:
+No **Linux**, rode `nous desinstalar`. Os dados ficam em `~/NousData`; com `--apagar-dados`, saem também.
+
+No **Windows**, em **Configurações → Aplicativos → Aplicativos instalados**, procure **Nous** e clique em **Desinstalar**:
 - **Remoção segura** (recomendada): remove o app e o ambiente Python e preserva as conversas, as notas, o Ollama e o Python.
 - **Remover tudo**: apaga também os dados e desinstala o Ollama e o Python, só se foi o Nous que os instalou.
 
@@ -349,6 +375,7 @@ ajustes/     padrões do Open WebUI e acesso sem login
 evaluation/  comparação de modelos
 installer/   instalador, desinstalador e Inno Setup
 launchers/   iniciar e parar em segundo plano
+linux/       versão Linux: instalar, iniciar, janela, atualizar e desinstalar (a entrada é o instalar.sh)
 tools/       lint, health check, backup, análise de hardware
 ```
 
@@ -366,6 +393,8 @@ O lint roda no CI a cada push. Os testes não dependem de rede nem de modelo: o 
 ```powershell
 powershell -ExecutionPolicy Bypass -File installer\install-nous.ps1 -WithModel -Model qwen3:14b
 ```
+
+No Linux: `bash instalar.sh --modelo qwen3:14b --sem-perguntas --nao-abrir`.
 
 `-WithImages` instala também o motor de imagem e `-Force` reinstala. O instalador `.exe` sai de `installer\nous-setup.iss`, com `ISCC.exe`.
 

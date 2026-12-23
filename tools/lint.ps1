@@ -130,8 +130,8 @@ if ($py) {
 
     # Paletas e icone (branding/testes: so' biblioteca padrao + Pillow). A escolha da
     # paleta no monitor (monitor/testes/test_aparencia.py) roda junto com "Monitor e Loja".
-    # (a virgula mantem a lista de listas: @(@(...)) com um item so' o PowerShell achata)
-    foreach ($par in @(,@("branding/testes", "Paletas e icone", "PIL"))) {
+    # linux/testes: a parte que nao depende do sistema roda aqui; o resto, no Linux (CI).
+    foreach ($par in @(@("branding/testes", "Paletas e icone", "PIL"), @("linux/testes", "Versao Linux", "sys"))) {
         if (Test-Path (Join-Path $root $par[0])) {
             & $py.Source -c "import $($par[2])" 2>$null
             if ($LASTEXITCODE -eq 0) {

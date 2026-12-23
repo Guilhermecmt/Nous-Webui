@@ -40,6 +40,10 @@ Limite honesto: o hash publicado junto com o zip protege contra download corromp
 alguém que consiga trocar os dois arquivos na release. A proteção contra isso vem de assinar
 o instalador/pacote (abaixo) e de proteger a conta do GitHub.
 
+No Linux quem faz isso é o `linux/atualizar.py`, com o mesmo `Nous-X.Y.Z.zip`, as mesmas conferências e a
+mesma volta automática; o app fica em `~/.local/share/nous/app`. Não há ícone na bandeja: a busca diária roda
+quando o Nous liga e o aviso aparece no painel.
+
 ### Atualizar modelos
 
 O mesmo ciclo diário compara o `digest` de cada modelo instalado (`/api/tags` do Ollama) com o do
@@ -61,6 +65,11 @@ progresso. Ficam de fora modelos do Hugging Face (`hf.co/...`), de nuvem e criad
    ```powershell
    gh release create vX.Y.Z dist\Nous-X.Y.Z.zip dist\Nous-X.Y.Z.zip.sha256 dist\Nous-Setup.exe dist\Nous-Setup.exe.sha256 --title "Nous X.Y.Z"
    ```
+
+O mesmo zip serve ao Linux: o `instalar.sh` da `main` (`curl ... | bash`) lê a última release, baixa o
+`Nous-X.Y.Z.zip`, confere o SHA256 e instala. Por isso o comando do README só funciona depois que a primeira
+release com a pasta `linux/` for publicada. Versões fixadas do Linux: uv no `instalar.sh`, `llama.cpp` em
+`motor/LLAMA_VERSAO.json` (chave `linux`), Node em `linux/pecas.py` e voz em `linux/voz.py`, todas com SHA256.
 
 Formato que o atualizador exige: tag `vX.Y.Z` (sem sufixo de pré-lançamento), asset `Nous-X.Y.Z.zip` e
 asset `Nous-X.Y.Z.zip.sha256` com uma linha `hash  Nous-X.Y.Z.zip`. O zip tem os arquivos na raiz

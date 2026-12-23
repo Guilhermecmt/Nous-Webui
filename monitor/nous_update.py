@@ -3,7 +3,8 @@
 Nous Monitor - rotas de atualizacao (app e modelos). Carregado pelo nous_monitor.py.
 
 O trabalho de verdade e' do atualizacao/nous-atualizar.ps1 (PowerShell: continua
-funcionando mesmo com o ambiente Python quebrado). Aqui so' se le o estado que
+funcionando mesmo com o ambiente Python quebrado); no Linux, do linux/atualizar.py, com o
+Python proprio do instalador, pelo mesmo motivo. Aqui so' se le o estado que
 ele grava e se dispara o script - nunca se recebe endereco de download do navegador.
 
   GET  /update/status            -> { versao, verificar, estado:{disponivel, versao_nova, fase, ...} }
@@ -49,7 +50,16 @@ def _rodando(acao):
 def _disparar(acao, data_dir, forcar=False):
     if _rodando(acao):
         return False
-    if sys.platform != "win32" or not _SCRIPT.exists():
+    if sys.platform != "win32":
+        py, cli = _APP / "runtime" / "python3", _APP / "linux" / "nous.py"
+        if not py.exists() or not cli.exists():
+            return False
+        args = [str(py), str(cli), "atualizar"] + (["--aplicar"] if acao == "Aplicar" else ["--procurar"])
+        env = dict(os.environ, NOUS_DATA_DIR=str(data_dir))
+        _procs[acao] = subprocess.Popen(args + (["--forcar"] if forcar else []), env=env, stdin=subprocess.DEVNULL,
+                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, close_fds=True)
+        return True
+    if not _SCRIPT.exists():
         return False
     args = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
             "-File", str(_SCRIPT), "-Acao", acao, "-AppDir", str(_APP), "-DataDir", str(data_dir)]

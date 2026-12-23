@@ -1,0 +1,3 @@
+# Scripts de Linux com CRLF nao rodam ("bad interpreter"), nem quando o pacote e' gerado no Windows
+*.sh      text eol=lf
+linux/**  text eol=lf

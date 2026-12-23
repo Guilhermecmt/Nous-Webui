@@ -4,5 +4,17 @@
   "zip": "https://github.com/ggml-org/llama.cpp/releases/download/b13638/llama-b13638-bin-win-vulkan-x64.zip",
   "sha256": "3fcf65cb3fcf67e4d8f5aef195891af0b5f789bd2da34deddda16f36cd773b05",
   "tamanho": 31158109,
-  "exe": "llama-server.exe"
+  "exe": "llama-server.exe",
+  "linux": {
+    "x86_64": {
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13638/llama-b13638-bin-ubuntu-vulkan-x64.tar.gz",
+      "sha256": "e5cccb60b9e434a8a45cd838684c584ea2aa761d6d855e194241283645d9095d",
+      "tamanho": 29499624
+    },
+    "aarch64": {
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13638/llama-b13638-bin-ubuntu-vulkan-arm64.tar.gz",
+      "sha256": "eee926fc11d1ca41446ff7be91ed1aabf872b8d7d5ab72085a4e0c582c5c8b55",
+      "tamanho": 24925654
+    }
+  }
 }

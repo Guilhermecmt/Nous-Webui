@@ -40,9 +40,10 @@ import pareamento as par  # noqa: E402
 
 PORTA = 8999
 REGRA = "Nous - Usar no celular"
-SEM_JANELA = 0x08000000      # CREATE_NO_WINDOW
-DESANEXADO = 0x00000008      # DETACHED_PROCESS
-NOVO_GRUPO = 0x00000200
+WINDOWS = sys.platform == "win32"
+SEM_JANELA = 0x08000000 if WINDOWS else 0      # CREATE_NO_WINDOW
+DESANEXADO = 0x00000008 if WINDOWS else 0      # DETACHED_PROCESS
+NOVO_GRUPO = 0x00000200 if WINDOWS else 0
 
 _trava = None   # criada no loop (ver _lock)
 
@@ -101,7 +102,15 @@ def outros_ips(principal):
 
 
 def _firewall(acao, ip=None):
-    """Chama launchers\\celular-firewall.ps1 e devolve o JSON dele."""
+    """Chama launchers\\celular-firewall.ps1 (no Linux, linux/firewall.py) e devolve a resposta."""
+    if not WINDOWS:
+        if simulando():
+            return {"perfil": os.environ.get("NOUS_CELULAR_PERFIL_SIMULADO") or None, "regra": acao != "Remover"}
+        p = os.path.join(_raiz(), "linux")
+        if p not in sys.path:
+            sys.path.append(p)
+        import firewall
+        return firewall.acao(acao, _porta(), par.pasta(_dados()), ip)
     args = ["-File", _script_firewall(), "-Acao", acao, "-Porta", str(_porta()), "-Dados", par.pasta(_dados())]
     if ip:
         args += ["-Ip", ip]
@@ -168,7 +177,7 @@ async def _estado_completo(dd, com_rede=True):
     st = _ler_estado(dd)
     ligado = bool(st) and _responde(st.get("porta", _porta()))
     ip = ip_da_rede()
-    r = {"ligado": ligado, "simulacao": simulando(), "porta": _porta(), "ip": ip,
+    r = {"sistema": "windows" if WINDOWS else "linux", "ligado": ligado, "simulacao": simulando(), "porta": _porta(), "ip": ip,
          "url": ("http://%s:%d" % (ip, _porta())) if ip else None, "outros_ips": outros_ips(ip) if ip else [],
          "aparelhos": par.listar_aparelhos(dd), "codigo_expira": par.codigo_vigente(dd), "agora": time.time(),
          "perfil": None, "regra": None}
@@ -255,8 +264,10 @@ def add_routes(app, data_dir_fn):
                 fw = await loop.run_in_executor(None, _firewall, "Criar", ip)
                 if not fw.get("regra"):
                     return web.json_response({"erro": "sem_permissao", "texto":
-                                              "O Windows não liberou a porta. Sem essa permissão o celular não consegue chegar ao Nous. "
-                                              "Tente de novo e escolha Sim quando o Windows pedir."}, status=409)
+                                              ("O Windows não liberou a porta. Sem essa permissão o celular não consegue chegar ao Nous. "
+                                               "Tente de novo e escolha Sim quando o Windows pedir.") if WINDOWS else
+                                              ("O firewall não liberou a porta. Sem isso o celular não consegue chegar ao Nous. Tente de novo e "
+                                               "confirme com a sua senha, ou libere a porta %d/tcp no firewall." % _porta())}, status=409)
             cmd = [sys.executable, os.path.join(_HERE, "nous_celular.py"), "--data-dir", d, "--porta", str(_porta())]
             if os.environ.get("NOUS_CELULAR_HOST"):
                 cmd += ["--host", os.environ["NOUS_CELULAR_HOST"]]
@@ -264,7 +275,7 @@ def add_routes(app, data_dir_fn):
                 cmd += ["--modo-teste"]
             os.makedirs(par.pasta(d), exist_ok=True)
             subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                             creationflags=SEM_JANELA | NOVO_GRUPO | DESANEXADO, close_fds=True)
+                             creationflags=SEM_JANELA | NOVO_GRUPO | DESANEXADO, start_new_session=not WINDOWS, close_fds=True)
             for _ in range(40):
                 await asyncio.sleep(0.25)
                 st = _ler_estado(d)
@@ -317,7 +328,7 @@ def add_routes(app, data_dir_fn):
         return web.json_response({"ok": True, "removidos": n, "aparelhos": []})
 
     async def h_rede(request):
-        if not simulando():
+        if not simulando() and WINDOWS:
             subprocess.Popen(["cmd.exe", "/c", "start", "", "ms-settings:network-wifi"], creationflags=SEM_JANELA)
         return web.json_response({"ok": True})
 

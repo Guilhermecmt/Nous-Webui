@@ -49,7 +49,8 @@ $z = [IO.Compression.ZipFile]::OpenRead($zip)
 try {
     $nomes = @($z.Entries | ForEach-Object { $_.FullName })
     foreach ($n in "VERSION", "launchers/start-nous.ps1", "launchers/stop-nous.ps1", "installer/install-nous.ps1",
-                   "monitor/nous_monitor.py", "atualizacao/nous-atualizar.ps1") {
+                   "monitor/nous_monitor.py", "atualizacao/nous-atualizar.ps1",
+                   "instalar.sh", "linux/nous.py", "linux/atualizar.py") {
         if ($nomes -notcontains $n) { Falha "o pacote nao tem $n." }
     }
     if ($nomes | Where-Object { $_ -like ".github/*" -or $_ -like "mockups/*" }) { Falha "o pacote levou arquivo de desenvolvimento." }

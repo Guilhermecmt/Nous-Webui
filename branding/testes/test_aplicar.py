@@ -67,6 +67,14 @@ class TestAplicar(unittest.TestCase):
         self.ab._module_files = lambda: modulos() + [nova]
         self.assertNotEqual(antes, versoes())
 
+    def test_textos_do_linux_ainda_existem_na_tela(self):
+        fontes = ""
+        for p in [self.ab.JS_SRC] + self.ab._module_files():
+            with open(p, encoding="utf-8") as f:
+                fontes += f.read()
+        for de, _para in self.ab.TEXTOS_LINUX:
+            self.assertIn(de, fontes)
+
     def test_marcador_muda_com_imagem_nova_e_cai_se_ela_sumir(self):
         dados = os.path.join(self.tmp.name, "dados")
         self.aplicar()

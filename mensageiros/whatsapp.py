@@ -28,7 +28,7 @@ CANAL = "whatsapp"
 PORTA = 8987
 _AQUI = os.path.dirname(os.path.abspath(__file__))
 DIR_PONTE = os.path.join(_AQUI, "whatsapp-ponte")
-SEM_JANELA = 0x08000000
+SEM_JANELA = 0x08000000 if os.name == "nt" else 0
 POLL = 1.0
 
 
@@ -48,7 +48,7 @@ def achar_node():
     """O mesmo criterio de launchers/node-nous.ps1: o do computador ou o portatil."""
     raiz = os.path.dirname(_AQUI)
     for c in (shutil.which("node"), os.path.join(os.environ.get("ProgramFiles", ""), "nodejs", "node.exe"),
-              os.path.join(raiz, "runtime", "node", "node.exe")):
+              os.path.join(raiz, "runtime", "node", "node.exe"), os.path.join(raiz, "runtime", "node", "bin", "node")):
         if c and os.path.isfile(c):
             return c
     return None
@@ -58,7 +58,12 @@ def _npm(node):
     """npm-cli.js ao lado do node: funciona igual no Node instalado e no portatil."""
     base = os.path.dirname(node)
     cli = os.path.join(base, "node_modules", "npm", "bin", "npm-cli.js")
-    return [node, cli] if os.path.isfile(cli) else None
+    if not os.path.isfile(cli):      # Linux: bin/node e lib/node_modules lado a lado
+        cli = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(node))), "lib", "node_modules", "npm", "bin", "npm-cli.js")
+    if os.path.isfile(cli):
+        return [node, cli]
+    npm = shutil.which("npm") if os.name != "nt" else None      # Node da distribuicao: npm em pacote separado
+    return [npm] if npm else None
 
 
 def instalado():

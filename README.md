@@ -6,12 +6,13 @@
 
 **Your private AI, running on your own computer.**
 
-Chat, documents, calendar, email, research and coding with local AI on Windows.<br>
+Chat, documents, calendar, email, research and coding with local AI on Windows and Linux.<br>
 No cloud, no subscription, no account to create.
 
 [![Version](https://img.shields.io/badge/version-2.11.0-c8962e)](CHANGELOG.md)
 [![MIT License](https://img.shields.io/badge/license-MIT-1f1b16)](LICENSE)
 [![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](#requirements)
+[![Linux x86_64 and ARM64](https://img.shields.io/badge/Linux-x86__64%20%7C%20ARM64-f0b400)](#linux)
 [![100% local](https://img.shields.io/badge/AI-100%25%20local-2ea44f)](#privacy-and-security)
 [![Lint](https://github.com/Guilhermecmt/Nous-Webui/actions/workflows/lint.yml/badge.svg)](https://github.com/Guilhermecmt/Nous-Webui/actions)
 
@@ -104,7 +105,7 @@ The full history is in the [CHANGELOG](CHANGELOG.md) (in Portuguese).
 
 | | Minimum | Recommended |
 |---|---|---|
-| System | Windows 10 or 11 | Windows 11 |
+| System | Windows 10 or 11, or 64-bit Linux: Ubuntu 22.04, Debian 12, Mint 21, Fedora 36 or newer | Windows 11, or a recent Ubuntu or Fedora |
 | RAM | 8 GB | 16 GB or more |
 | Graphics card | None: runs on the CPU | 8 GB of VRAM or more |
 | Free disk | 20 GB | 30 GB or more |
@@ -112,6 +113,8 @@ The full history is in the [CHANGELOG](CHANGELOG.md) (in Portuguese).
 Without a dedicated GPU, Nous runs on the CPU and answers simply take longer. The model store detects this and recommends light models.
 
 ## Installation
+
+### Windows
 
 1. Use **Code → Download ZIP** at the top of this page and unzip it anywhere.
 2. **Double-click `instalar.bat`**. If Windows warns you, choose **More info → Run anyway**.
@@ -124,6 +127,27 @@ The installer:
 - creates shortcuts on the desktop and in the Start menu.
 
 Nous opens in your browser when it finishes. It lives in `%LOCALAPPDATA%\Programs\Nous`, so the downloaded folder can be deleted. If a step fails, the installer shows the reason in red instead of saying "Pronto!".
+
+### Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Guilhermecmt/Nous-Webui/main/instalar.sh | bash
+```
+
+Or download the package from the [releases page](https://github.com/Guilhermecmt/Nous-Webui/releases), unzip it and run `bash instalar.sh` inside the folder. Don't use `sudo`: everything goes into your own folder (`~/.local/share/nous`) and nothing in the system changes.
+
+When it finishes, open **Nous** from the applications menu. It opens in its own window if you have Chrome, Chromium, Edge, Brave or Vivaldi, or in your default browser otherwise. In the terminal:
+
+| Command | What it does |
+|---|---|
+| `nous iniciar` / `nous parar` | start and stop |
+| `nous status` | shows what is running |
+| `nous atualizar` | checks for a new version and installs it; goes back on its own if something fails |
+| `nous voz` | turns on the Portuguese voice |
+| `nous` | Nous Code in the current folder |
+| `nous desinstalar` | removes Nous and keeps your data |
+
+The graphics card (AMD, NVIDIA or Intel) is used through Vulkan, with the driver your distribution already provides. Differences from Windows: there is no tray icon, the Nous Code terminal uses your shell instead of PowerShell, and image generation needs ComfyUI installed by hand in `~/ComfyUI`. The Linux version is new: if something goes wrong, please [open an issue](https://github.com/Guilhermecmt/Nous-Webui/issues).
 
 ## First run
 
@@ -289,7 +313,9 @@ Create an empty file named `.exigir_login` in `%USERPROFILE%\NousData` and open 
 
 ## Uninstall
 
-In **Settings → Apps → Installed apps**, find **Nous** and click **Uninstall**:
+On **Linux**, run `nous desinstalar`. Your data stays in `~/NousData`; add `--apagar-dados` to delete it too.
+
+On **Windows**, in **Settings → Apps → Installed apps**, find **Nous** and click **Uninstall**:
 - **Safe removal** (recommended) removes the app and its Python environment and keeps your chats, notes, Ollama and Python.
 - **Remove everything** also deletes the data and uninstalls Ollama and Python, but only if Nous installed them.
 
@@ -342,6 +368,7 @@ ajustes/     Open WebUI defaults and login-free access
 evaluation/  model comparison
 installer/   installer, uninstaller and Inno Setup
 launchers/   background start and stop
+linux/       Linux version: install, start, window, update and uninstall (entry point: instalar.sh)
 tools/       lint, health check, backup, hardware check
 ```
 
@@ -359,6 +386,8 @@ Lint runs in CI on every push. No test needs the network or a model: Nous Code u
 ```powershell
 powershell -ExecutionPolicy Bypass -File installer\install-nous.ps1 -WithModel -Model qwen3:14b
 ```
+
+On Linux: `bash instalar.sh --modelo qwen3:14b --sem-perguntas --nao-abrir`.
 
 `-WithImages` also installs the image engine and `-Force` reinstalls. The `.exe` installer is built from `installer\nous-setup.iss` with `ISCC.exe`.
 

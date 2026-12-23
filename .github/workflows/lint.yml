@@ -25,3 +25,28 @@ jobs:
       - name: Checagens do Nous
         shell: powershell
         run: .\tools\lint.ps1
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Dependencias
+        run: |
+          python -m pip install aiohttp requests beautifulsoup4 pypdf python-dateutil pydantic qrcode pillow cryptography fpdf2
+          npm ci --prefix code --ignore-scripts --no-audit --no-fund
+      - name: Instalador
+        run: bash -n instalar.sh
+      - name: Testes em Python
+        run: |
+          for d in linux/testes agenda/tests branding/testes celular/testes email/testes history/testes mensageiros/testes monitor/testes motor/testes skills/testes utilidades/testes; do
+            echo "== $d"; python -W ignore -m unittest discover -s "$d" -t "$d" || falhou=1
+          done
+          [ -z "${falhou:-}" ]
+      - name: Nous Code
+        run: cd code && npx tsc -p . && node --test "testes/*.test.ts"

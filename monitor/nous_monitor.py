@@ -76,6 +76,16 @@ _GPU_TTL = 4.0
 # Modelos de apoio que o proprio Nous baixa (fora do catalogo da Loja).
 _EXTRA_PULLABLE = {"nomic-embed-text", "granite-embedding:278m"}
 
+
+def _linux(nome):
+    """Modulo de linux/ (video, lixeira...): so' e' carregado fora do Windows."""
+    import importlib
+    p = str(Path(__file__).resolve().parent.parent / "linux")
+    if p not in sys.path:
+        sys.path.append(p)
+    return importlib.import_module(nome)
+
+
 # PowerShell que devolve a memoria da GPU (usada + total) em bytes, como JSON.
 _PS_GPU = r"""
 $ErrorActionPreference='SilentlyContinue'
@@ -105,6 +115,10 @@ async def _read_gpu():
     if _gpu_cache["fetched"] and (now - _gpu_cache["t"]) < _GPU_TTL:
         return _gpu_cache["data"]
     try:
+        if sys.platform != "win32":
+            data = await asyncio.get_running_loop().run_in_executor(None, _linux("video").ler)
+            _gpu_cache.update(t=now, data=data, fetched=True)
+            return data
         proc = await asyncio.create_subprocess_exec(
             "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", _PS_GPU,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
@@ -177,15 +191,16 @@ async def _start_comfyui() -> bool:
     # Localiza o ComfyUI
     home = Path.home()
     cu = None
+    vpy = Path("Scripts/python.exe") if sys.platform == "win32" else Path("bin/python")
     for d in ("ComfyUI", "ComfyUI-Zluda"):
         candidate = home / d
-        if (candidate / "venv" / "Scripts" / "python.exe").exists():
+        if (candidate / "venv" / vpy).exists():
             cu = candidate
             break
     if not cu:
         return False
 
-    cpy  = str(cu / "venv" / "Scripts" / "python.exe")
+    cpy  = str(cu / "venv" / vpy)
     main = str(cu / "main.py")
     env  = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
     try:
@@ -195,7 +210,8 @@ async def _start_comfyui() -> bool:
             env=env,
             stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.DEVNULL,
-            creationflags=0x08000000,  # CREATE_NO_WINDOW
+            creationflags=0x08000000 if sys.platform == "win32" else 0,  # CREATE_NO_WINDOW
+            start_new_session=sys.platform != "win32",
         )
     except Exception:
         return False
@@ -262,6 +278,13 @@ async def _start_background(app):
 async def _stop_comfyui():
     """Encerra o processo Python do ComfyUI (porta 8188) liberando a VRAM."""
     try:
+        if sys.platform != "win32":
+            import psutil
+            for p in psutil.process_iter(["cmdline", "uids"]):
+                cmd = p.info["cmdline"] or []
+                if len(cmd) > 1 and cmd[1].endswith("/main.py") and "ComfyUI" in cmd[1] and p.info["uids"].real == os.getuid():
+                    p.terminate()
+            return
         proc = await asyncio.create_subprocess_exec(
             "powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
             "Get-NetTCPConnection -LocalPort 8188 -State Listen -ErrorAction SilentlyContinue"
@@ -802,6 +825,8 @@ def _friendly_voice_error(stderr_text: str) -> str:
     if "space" in m or "disk" in m or "espaco" in m:
         return "Sem espaço em disco suficiente para instalar a voz."
     if "denied" in m or "unauthorized" in m or "negado" in m or "permission" in m:
+        if sys.platform != "win32":
+            return "Não consegui gravar os arquivos de voz na pasta NousData. Confira se ela é sua."
         return ("O Windows bloqueou a gravação dos arquivos de voz. Tente rodar o "
                 "Nous novamente (e verifique o antivirus).")
     # Qualquer outra falha (inclusive erro de script): mensagem generica e acionavel.
@@ -811,7 +836,7 @@ def _friendly_voice_error(stderr_text: str) -> str:
 
 def _voice_assets_present():
     vdir = _data_dir() / "voice"
-    has_piper = (vdir / "piper.exe").is_file()
+    has_piper = (vdir / ("piper.exe" if sys.platform == "win32" else "piper")).is_file()
     has_onnx  = bool(list(vdir.glob("pt_BR-*.onnx")))
     return has_piper and has_onnx
 
@@ -819,15 +844,16 @@ def _voice_assets_present():
 async def _do_voice_install():
     global _voice_install
     script = Path(__file__).parent.parent / "voice" / "install-voice.ps1"
-    py     = Path(sys.executable)
     data_dir = _data_dir()
+    cmd = ["powershell.exe", "-ExecutionPolicy", "Bypass", "-File", str(script), "-DataDir", str(data_dir)]
+    if sys.platform != "win32":
+        cmd = [sys.executable, str(Path(__file__).parent.parent / "linux" / "nous.py"), "voz"]
 
     _voice_install.update(status="instalando", pct=0.1,
                           step="Baixando Piper e voz pt_BR...", error=None)
     try:
         proc = await asyncio.create_subprocess_exec(
-            "powershell.exe", "-ExecutionPolicy", "Bypass", "-File", str(script),
-            "-DataDir", str(data_dir),
+            *cmd,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
@@ -836,7 +862,7 @@ async def _do_voice_install():
             raw = stderr.decode("utf-8", "ignore").strip()
             # Log tecnico SO' no servidor (para diagnostico); a tela ve so' o amigavel.
             if raw:
-                print(f"[Nous][voz] install-voice.ps1 falhou (rc={proc.returncode}):\n{raw}",
+                print(f"[Nous][voz] a instalacao falhou (rc={proc.returncode}):\n{raw}",
                       file=sys.stderr)
             _voice_install.update(status="erro", pct=0.0, step="",
                                   error=_friendly_voice_error(raw))
@@ -986,7 +1012,9 @@ async def h_gallery_image(request):
 
 
 def _move_to_recycle(path: str) -> bool:
-    """Move arquivo para o lixeiro do Windows via PowerShell."""
+    """Move o arquivo para a Lixeira do sistema."""
+    if sys.platform != "win32":
+        return _linux("lixeira").mandar(path)
     try:
         script = (
             "Add-Type -AssemblyName Microsoft.VisualBasic; "
@@ -1193,6 +1221,20 @@ _SERVICOS = [
     ("Imagens (ComfyUI)", "http://127.0.0.1:8188/system_stats", False,
      "Opcional. Instale pelo images/install-comfyui.ps1."),
 ]
+
+
+if sys.platform != "win32":
+    _DICAS_LINUX = (("pelo atalho da área de trabalho", "pelo menu de aplicativos"), ("pelo atalho", "pelo menu de aplicativos"),
+                    ("Precisa do Node.js 22.18+ (winget install OpenJS.NodeJS.LTS); depois abra o Nous pelo menu de aplicativos.",
+                     "Rode o instalar.sh de novo, com internet: ele baixa o que falta."),
+                    ("Precisa do Docker Desktop aberto.", "Precisa do Docker instalado e ligado."),
+                    ("Instale pelo images/install-comfyui.ps1.", "Instale o ComfyUI na sua pasta pessoal (~/ComfyUI, com o ambiente em venv)."))
+
+    def _dica_linux(d):
+        for a, b in _DICAS_LINUX:
+            d = d.replace(a, b)
+        return d
+    _SERVICOS = [(n, u, e, _dica_linux(d)) for n, u, e, d in _SERVICOS]
 
 
 async def _probe(s, url):

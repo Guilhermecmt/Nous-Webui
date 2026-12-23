@@ -61,6 +61,23 @@ def _fundo_files():
     return [os.path.join(FUNDOS, f) for f in sorted(os.listdir(FUNDOS)) if f.endswith((".webp", ".png", ".woff2"))]
 
 
+# Os textos da tela nascem para o Windows; no Linux estes trechos mudam na montagem.
+# (branding/testes/test_aplicar.py avisa se algum deles deixar de existir nas fontes)
+TEXTOS_LINUX = [
+    ("pelo atalho da área de trabalho", "pelo menu de aplicativos"),
+    ("sempre aparecem no Windows e aqui no Nous", "sempre aparecem na tela do computador e aqui no Nous"),
+    ("e o Windows avisa na hora", "e o computador avisa na hora"),
+    ("nada é mudado no Windows", "nada é mudado no computador"),
+    ("Ao ligar, o Windows vai pedir a sua permissão (uma vez) para liberar essa porta só na rede ' +\n\t\t\t'privada, a de casa.",
+     "Ligue só na sua rede de casa, nunca no Wi-Fi de um café ou hotel. Se houver um firewall ligado, o computador pede a sua ' +\n\t\t\t'senha para liberar a porta."),
+    ("abra o Nous pelo atalho ' +\n\t\t\t\t'da área de trabalho", "abra o Nous pelo ' +\n\t\t\t\t'menu de aplicativos"),
+    ("Ele precisa do Node.js 22.18 ou mais novo: instale com ' +\n\t\t\t\t\t'\"winget install OpenJS.NodeJS.LTS\" e abra o Nous de novo pelo atalho.",
+     "Feche e abra o Nous; se continuar, ' +\n\t\t\t\t\t'rode o instalar.sh de novo, com internet: ele baixa o que falta."),
+    ("aceite o pedido do Windows", "confirme com a sua senha"),
+    ("(você recusou o pedido do Windows)", "(a senha não foi confirmada)"),
+]
+
+
 def _loader_js():
     if not os.path.exists(JS_SRC):
         return ""
@@ -69,7 +86,11 @@ def _loader_js():
     for p in _module_files():
         parts.append(f"\n/* ---- modulo: {os.path.basename(p)} ---- */\n"
                      + open(p, encoding="utf-8").read())
-    return "\n".join(parts)
+    js = "\n".join(parts)
+    if os.name != "nt":
+        for de, para in TEXTOS_LINUX:
+            js = js.replace(de, para)
+    return js
 BACKUP = os.path.join(REPO, "bkp", "openwebui-originais")
 
 STATIC_DIRS = {

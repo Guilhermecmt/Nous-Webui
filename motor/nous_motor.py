@@ -491,7 +491,8 @@ def criar_app(motor, pasta, gerente, ollama_url, puxar=None):
 def main():
     casa = os.environ.get("USERPROFILE") or os.path.expanduser("~")
     data_dir = os.environ.get("DATA_DIR") or os.environ.get("NOUS_DATA_DIR") or os.path.join(casa, "NousData")
-    binario = os.environ.get("NOUS_LLAMA_SERVER") or os.path.join(AQUI, "bin", "llama-server.exe")
+    binario = os.environ.get("NOUS_LLAMA_SERVER") or os.path.join(
+        AQUI, "bin", "llama-server.exe" if os.name == "nt" else "llama-server")
     porta = int(os.environ.get("NOUS_MOTOR_PORT") or 8989)
     motor = escolher_motor(data_dir, binario)
     pasta_motor = os.path.join(data_dir, "motor")

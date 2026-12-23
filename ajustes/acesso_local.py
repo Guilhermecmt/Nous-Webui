@@ -99,7 +99,16 @@ def decidir(db, data_dir):
         cx.close()
 
 
-def nome_do_windows():
+def nome_do_sistema():
+    """O nome da pessoa na conta do Windows ou do Linux."""
+    if os.name != "nt":
+        import pwd
+        try:
+            p = pwd.getpwuid(os.getuid())
+        except KeyError:
+            return ""
+        nome = p.pw_gecos.split(",")[0].strip() or p.pw_name
+        return nome[:1].upper() + nome[1:]
     try:
         import ctypes
         buf = ctypes.create_unicode_buffer(256)
@@ -119,7 +128,7 @@ def ajustar_nome(db):
         with cx:
             contas = cx.execute("SELECT id, email, name FROM user").fetchall()
             if len(contas) == 1 and contas[0][1].lower() == FIXA and contas[0][2] == "User":
-                nome = nome_do_windows()
+                nome = nome_do_sistema()
                 if nome:
                     cx.execute("UPDATE user SET name = ? WHERE id = ?", (nome, contas[0][0]))
     finally:

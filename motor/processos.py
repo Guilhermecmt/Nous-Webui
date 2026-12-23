@@ -111,10 +111,19 @@ def _prender_no_job(pid):
         k32.CloseHandle(wintypes.HANDLE(h))
 
 
+def _morrer_com_o_motor():
+    """Linux: o mesmo papel do Job do Windows (PR_SET_PDEATHSIG)."""
+    import ctypes
+    import signal
+    ctypes.CDLL(None).prctl(1, signal.SIGKILL)
+
+
 async def _iniciar_padrao(argv):
     extra = {}
     if sys.platform == "win32":
         extra["creationflags"] = subprocess.CREATE_NO_WINDOW
+    elif sys.platform == "linux":
+        extra["preexec_fn"] = _morrer_com_o_motor
     proc = await asyncio.create_subprocess_exec(*argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                                 stderr=subprocess.PIPE, **extra)
     try:

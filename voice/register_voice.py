@@ -75,7 +75,7 @@ def voice_assets_present(candidates, voice_name):
     """True se piper.exe e o modelo .onnx existirem em NousData/voice/."""
     for d in candidates:
         vdir = Path(d) / "voice"
-        piper = vdir / "piper.exe"
+        piper = vdir / ("piper.exe" if os.name == "nt" else "piper")
         onnx  = vdir / f"{voice_name}.onnx"
         # fallback: qualquer .onnx pt_BR
         if not onnx.is_file():

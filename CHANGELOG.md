@@ -2,6 +2,19 @@
 
 ## [Não lançado]
 ### Adicionado
+- **Nous no Linux** (`instalar.sh`, `linux/`). Um comando instala tudo na pasta da
+  pessoa, sem senha de administrador, em Ubuntu, Debian, Mint, Fedora e parentes
+  (x86_64 e ARM64, com glibc).
+  - O mesmo Nous do Windows: conversa, documentos, agenda, e-mail, pesquisa, voz,
+    celular, os 11 fundos e o Nous Code, que no Linux usa bash e o shell da pessoa.
+  - Abre pelo menu de aplicativos, em janela própria pelo Chrome, Chromium, Edge,
+    Brave ou Vivaldi (inclusive Flatpak), ou no navegador padrão. `nous iniciar`,
+    `parar`, `status`, `atualizar`, `voz` e `desinstalar` no terminal.
+  - A atualização confere o SHA256 e volta sozinha para a versão anterior se a nova
+    não abrir. Desinstalar guarda os dados, a não ser que se peça o contrário.
+  - Placa de vídeo pelo Vulkan (AMD, NVIDIA e Intel) ou só processador.
+- **Nous Code reconhece comandos perigosos do Linux** (`rm -rf`, `mkfs`, `dd` num
+  disco, `curl | bash`, `sudo`...) também no Windows, onde há Git Bash e WSL.
 - **Modelo com LoRA junto (camada `adapter`)** (`motor/`). Um modelo instalado
   pode trazer um adaptador LoRA ao lado dos pesos, como ja' acontecia com o
   projetor de imagem: o `nous-motor` passa o arquivo em `--lora` ao subir o
@@ -224,6 +237,11 @@
   `history/nous_history.py`).
 
 ### Corrigido
+- **Voz nova não falava.** A voz publicada mudou de formato e o Piper abortava; o
+  instalador agora baixa a versão que ele entende (`voice/install-voice.ps1`).
+- **Instalação nova sem PDF e sem leitura de imagem.** O Open WebUI 0.12 deixou de
+  trazer o `fpdf2` e trocou o leitor de imagem por outro pacote; o instalador põe o
+  primeiro e o Nous usa o leitor novo, que também acerta os acentos.
 - **Gerador de Imagem Local respondia "404 Not Found"** (`images/`). Um prompt
   pronto, colado como `Prompt: ... Negative: ...`, não era reconhecido como pedido
   de imagem e ia para o modelo de texto. Agora vira imagem, com o negativo separado

@@ -53,8 +53,11 @@ def resolve_voice_dir(data_dir: str | None) -> Path:
     return Path(base) / "voice"
 
 
+PIPER = "piper.exe" if os.name == "nt" else "piper"
+
+
 def find_piper(voice_dir: Path) -> Path | None:
-    p = voice_dir / "piper.exe"
+    p = voice_dir / PIPER
     return p if p.is_file() else None
 
 
@@ -82,7 +85,7 @@ def synthesize(text: str, voice_dir: Path, voice_name: str,
     """Call piper.exe and return raw audio bytes (wav or mp3)."""
     piper = find_piper(voice_dir)
     if piper is None:
-        raise RuntimeError("piper.exe nao encontrado em " + str(voice_dir))
+        raise RuntimeError(PIPER + " nao encontrado em " + str(voice_dir))
 
     model = find_voice_model(voice_dir, voice_name)
     if model is None:
