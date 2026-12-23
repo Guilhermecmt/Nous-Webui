@@ -116,7 +116,7 @@ Without a dedicated GPU, Nous runs on the CPU and answers simply take longer. Th
 
 ### Windows
 
-1. [**Download Nous for Windows**](https://github.com/Guilhermecmt/Nous-Webui/archive/refs/heads/feat/linux.zip).
+1. [**Download Nous for Windows**](https://github.com/Guilhermecmt/Nous-Webui/archive/refs/heads/main.zip).
 2. Right-click the downloaded file and choose **Extract All**.
 3. In the extracted folder, **double-click `instalar.bat`**. If Windows warns you, choose **More info → Run anyway**.
 
@@ -134,10 +134,10 @@ Nous opens in your browser when it finishes. It lives in `%LOCALAPPDATA%\Program
 Open the terminal, paste this line and press Enter:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Guilhermecmt/Nous-Webui/feat/linux/instalar.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Guilhermecmt/Nous-Webui/main/instalar.sh | bash
 ```
 
-Or [download the project](https://github.com/Guilhermecmt/Nous-Webui/archive/refs/heads/feat/linux.zip), unzip it and run `bash instalar.sh` inside the folder. Don't use `sudo`: everything goes into your own folder (`~/.local/share/nous`) and nothing in the system changes.
+Or [download the project](https://github.com/Guilhermecmt/Nous-Webui/archive/refs/heads/main.zip), unzip it and run `bash instalar.sh` inside the folder. Don't use `sudo`: everything goes into your own folder (`~/.local/share/nous`) and nothing in the system changes.
 
 When it finishes, open **Nous** from the applications menu. It opens in its own window if you have Chrome, Chromium, Edge, Brave or Vivaldi, or in your default browser otherwise. In the terminal:
 

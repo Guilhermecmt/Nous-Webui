@@ -10,7 +10,7 @@ UV_VERSAO=0.14.0
 UV_SHA_x86_64=5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
 UV_SHA_aarch64=8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef
 RELEASES=https://github.com/Guilhermecmt/Nous-Webui/releases
-RAMO=feat/linux     # de onde vem o Nous enquanto nao ha' versao publicada
+RAMO=main           # de onde vem o Nous enquanto nao ha' versao publicada
 
 erro() { printf '\nerro: %s\n' "$*" >&2; exit 1; }
 
