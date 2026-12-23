@@ -289,7 +289,7 @@
 		var b = document.createElement('button');
 		b.id = 'nous-cel-open';
 		b.type = 'button';
-		b.textContent = '📱 Celular';
+		b.innerHTML = NousIcone('phone') + ' Celular';
 		b.addEventListener('click', abrir);
 		body.appendChild(b);
 	}

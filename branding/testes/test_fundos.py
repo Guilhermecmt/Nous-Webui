@@ -48,6 +48,14 @@ class TestFundos(unittest.TestCase):
                 r = gp.contraste(t[a], t[b])
                 self.assertGreaterEqual(r, 4.5, f"{f['id']}/{modo}: {a} sobre {b} = {r:.2f}")
 
+    def test_lista_do_carregador_e_a_mesma(self):
+        """nous-loader.js repete id, nome e modo para pintar antes de qualquer resposta."""
+        with open(os.path.join(BRANDING, "nous-loader.js"), encoding="utf-8") as arq:
+            js = arq.read()
+        bloco = js[js.index("var FUNDOS = ["):js.index(".map(function (f)")]
+        no_js = re.findall(r"\['(\w+)', '([^']+)', '(\w+)'\]", bloco)
+        self.assertEqual(no_js, [(f["id"], f["nome"], f["modo"]) for f in self.fundos])
+
     def test_vidro_e_a_cor_do_fundo(self):
         for f in self.fundos:
             self.assertEqual(gp.tokens(f, f["modo"])["bg-rgb"], f["vidro"], f["id"])

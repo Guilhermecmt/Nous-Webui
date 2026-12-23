@@ -19,7 +19,7 @@
 
 	var ADJ0 = { brilho: 100, contraste: 100, saturacao: 100, desfoque: 0, temperatura: 0, filtro: '' };
 	var FILTROS = {
-		'': 'Nenhum', pb: 'Preto e branco', sepia: 'Sepia', vivido: 'Vivido', suave: 'Suave', noir: 'Noir'
+		'': 'Nenhum', pb: 'Preto e branco', sepia: 'Sépia', vivido: 'Vívido', suave: 'Suave', noir: 'Noir'
 	};
 
 	/* ---------------------------------------------------------- estilo */
@@ -30,36 +30,38 @@
 			'#nous-editor-open{width:100%;margin-top:5px;padding:6px;border:1px solid ' + g + '.25);border-radius:8px;' +
 			'cursor:pointer;background:transparent;color:var(--nous-acc-txt);font-weight:600;font-size:12px}' +
 			'#nous-editor-open:hover{background:' + g + '.12)}' +
-			'#nous-ed-ov{position:fixed;inset:0;z-index:10003;background:rgba(8,8,10,.92);display:flex;flex-direction:column;' +
-			'font-family:Inter,system-ui,sans-serif;font-size:12px;color:#eee}' +
+			'#nous-ed-ov{position:fixed;inset:0;z-index:10003;background:#0e0e10;display:flex;flex-direction:column;' +
+			/* sala escura de proposito, em qualquer fundo: cor em volta engana o olho ao editar foto */
+			'--nd-txt:#eee;--nd-tom:255,255,255;--nd-esquema:dark;--nd-perigo:#f08080;--nd-ok:#6fd79a;--nous-acc-txt:#eee;--nous-acc-rgb:200,200,210;--nous-acc:#c8c8d2;--nous-mut:#a8a8b0;--nous-txt:#eee;' +
+			'font-family:var(--nous-letra);font-size:12px;color:var(--nd-txt)}' +
 			'#nous-ed-ov.nous-hidden{display:none}' +
 			'#nous-ed-top{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid ' + g + '.2);flex-wrap:wrap}' +
 			'#nous-ed-top .t{font-weight:700;font-size:14px;color:var(--nous-acc-txt);margin-right:10px}' +
 			'#nous-ed-top .sp{flex:1}' +
-			'.nous-ed-b{padding:6px 10px;border:1px solid ' + g + '.35);border-radius:8px;background:rgba(255,255,255,.04);' +
+			'.nous-ed-b{padding:6px 10px;border:1px solid ' + g + '.35);border-radius:8px;background:rgba(var(--nd-tom),.04);' +
 			'color:var(--nous-acc-txt);cursor:pointer;font-weight:600;font-size:12px;white-space:nowrap}' +
 			'.nous-ed-b:hover:not(:disabled){background:' + g + '.2)}.nous-ed-b:disabled{opacity:.35;cursor:default}' +
 			'.nous-ed-b.on{background:' + g + '.3)}.nous-ed-b.main{background:' + g + '.22)}' +
 			'#nous-ed-mid{flex:1;display:flex;min-height:0}' +
 			'#nous-ed-stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-width:0;padding:16px;' +
-			'background-image:linear-gradient(45deg,#1c1c20 25%,transparent 25%),linear-gradient(-45deg,#1c1c20 25%,transparent 25%),' +
-			'linear-gradient(45deg,transparent 75%,#1c1c20 75%),linear-gradient(-45deg,transparent 75%,#1c1c20 75%);' +
+			'background-image:linear-gradient(45deg,rgba(var(--nd-tom),.07) 25%,transparent 25%),linear-gradient(-45deg,rgba(var(--nd-tom),.07) 25%,transparent 25%),' +
+			'linear-gradient(45deg,transparent 75%,rgba(var(--nd-tom),.07) 75%),linear-gradient(-45deg,transparent 75%,rgba(var(--nd-tom),.07) 75%);' +
 			'background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}' +
 			'#nous-ed-view{max-width:100%;max-height:100%;box-shadow:0 8px 30px rgba(0,0,0,.6);cursor:default}' +
 			'#nous-ed-view.crop{cursor:crosshair}' +
 			'#nous-ed-drop{position:absolute;inset:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;' +
 			'border:2px dashed ' + g + '.35);border-radius:16px;font-size:14px;opacity:.85;text-align:center;line-height:1.6}' +
 			'#nous-ed-side{width:250px;border-left:1px solid ' + g + '.2);padding:12px 14px;overflow-y:auto}' +
-			'#nous-ed-side h4{margin:14px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--nous-acc-txt)}' +
+			'#nous-ed-side h4{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--nous-acc-txt)}' +
 			'#nous-ed-side h4:first-child{margin-top:0}' +
 			'#nous-ed-side label{display:block;font-size:11px;opacity:.75;margin-top:6px}' +
 			'#nous-ed-side input[type=range]{width:100%;accent-color:var(--nous-acc)}' +
 			'#nous-ed-side select,#nous-ed-side input[type=number]{width:100%;box-sizing:border-box;padding:5px 7px;margin-top:3px;' +
-			'background:rgba(255,255,255,.07);border:1px solid ' + g + '.28);border-radius:7px;color:#eee;font-size:12px;color-scheme:dark}' +
+			'background:rgba(var(--nd-tom),.07);border:1px solid ' + g + '.28);border-radius:7px;color:var(--nd-txt);font-size:12px;color-scheme:var(--nd-esquema)}' +
 			'.nous-ed-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}' +
 			'#nous-ed-msg{font-size:11px;min-height:16px;margin-top:8px;opacity:.85}' +
 			'#nous-ed-chip{position:fixed;z-index:9990;padding:4px 9px;border-radius:8px;border:1px solid ' + g + '.6);' +
-			'background:rgba(18,18,22,.9);color:var(--nous-acc-txt);font:600 11px Inter,system-ui,sans-serif;cursor:pointer;display:none}' +
+			'background:var(--nous-bg);color:var(--nous-acc-txt);font:600 11px var(--nous-letra);cursor:pointer;display:none}' +
 			'@media (max-width:760px){#nous-ed-mid{flex-direction:column}#nous-ed-side{width:auto;border-left:0;' +
 			'border-top:1px solid ' + g + '.2);max-height:40vh}}';
 		var st = document.createElement('style');
@@ -76,7 +78,7 @@
 		ov.className = 'nous-hidden';
 		var filtros = Object.keys(FILTROS).map(function (k) { return '<option value="' + k + '">' + FILTROS[k] + '</option>'; }).join('');
 		ov.innerHTML =
-			'<div id="nous-ed-top"><span class="t">🖼 Editor de fotos</span>' +
+			'<div id="nous-ed-top"><span class="t">' + NousIcone('img') + ' Editor de fotos</span>' +
 			'<label class="nous-ed-b">Abrir...<input id="nous-ed-file" type="file" accept="image/*" style="display:none"></label>' +
 			'<button class="nous-ed-b" data-a="undo" title="Desfazer (Ctrl+Z)">↶</button>' +
 			'<button class="nous-ed-b" data-a="redo" title="Refazer (Ctrl+Y)">↷</button>' +
@@ -90,11 +92,11 @@
 			'<div id="nous-ed-side">' +
 			'<h4>Diga o que fazer</h4>' +
 			'<input id="nous-ed-say" placeholder="ex.: tira o fundo e deixa mais claro" ' +
-			'style="width:100%;box-sizing:border-box;padding:6px 8px;background:rgba(255,255,255,.07);border:1px solid rgba(var(--nous-acc-rgb),.28);' +
-			'border-radius:7px;color:#eee;font-size:12px;outline:none">' +
+			'style="width:100%;box-sizing:border-box;padding:6px 8px;background:rgba(var(--nd-tom),.07);border:1px solid rgba(var(--nous-acc-rgb),.28);' +
+			'border-radius:7px;color:var(--nd-txt);font-size:12px;outline:none">' +
 			'<button class="nous-ed-b" data-a="say" style="width:100%;margin-top:5px">Fazer</button>' +
 			'<h4>Recortar e girar</h4>' +
-			'<div class="nous-ed-grid"><button class="nous-ed-b" data-a="crop">✂ Cortar</button>' +
+			'<div class="nous-ed-grid"><button class="nous-ed-b" data-a="crop">' + NousIcone('tesoura') + ' Cortar</button>' +
 			'<select id="nous-ed-asp"><option value="0">Livre</option><option value="1">1:1</option>' +
 			'<option value="1.3333">4:3</option><option value="1.7778">16:9</option><option value="0.5625">9:16</option></select>' +
 			'<button class="nous-ed-b" data-a="rotl">⟲ 90°</button><button class="nous-ed-b" data-a="rotr">⟳ 90°</button>' +
@@ -103,13 +105,13 @@
 			'<h4>Luz e cor</h4>' +
 			'<label>Brilho <span data-v="brilho"></span></label><input type="range" min="30" max="200" data-k="brilho">' +
 			'<label>Contraste <span data-v="contraste"></span></label><input type="range" min="30" max="200" data-k="contraste">' +
-			'<label>Saturacao <span data-v="saturacao"></span></label><input type="range" min="0" max="250" data-k="saturacao">' +
+			'<label>Saturação <span data-v="saturacao"></span></label><input type="range" min="0" max="250" data-k="saturacao">' +
 			'<label>Temperatura <span data-v="temperatura"></span></label><input type="range" min="-50" max="50" data-k="temperatura">' +
 			'<label>Desfoque <span data-v="desfoque"></span></label><input type="range" min="0" max="20" data-k="desfoque">' +
 			'<label>Filtro</label><select id="nous-ed-flt">' + filtros + '</select>' +
 			'<button class="nous-ed-b" data-a="reset" style="width:100%;margin-top:8px">Zerar ajustes</button>' +
-			'<h4>Inteligencia artificial</h4>' +
-			'<button class="nous-ed-b" data-a="rembg" style="width:100%">✨ Remover fundo</button>' +
+			'<h4>Inteligência artificial</h4>' +
+			'<button class="nous-ed-b" data-a="rembg" style="width:100%">' + NousIcone('varinha') + ' Remover fundo</button>' +
 			'<h4>Tamanho</h4>' +
 			'<div class="nous-ed-grid"><input id="nous-ed-w" type="number" min="16" max="8000" title="Largura">' +
 			'<input id="nous-ed-h" type="number" min="16" max="8000" title="Altura"></div>' +
@@ -171,7 +173,7 @@
 	function msg(t, bad) {
 		var m = ov.querySelector('#nous-ed-msg');
 		m.textContent = t || '';
-		m.style.color = bad ? '#f08080' : '';
+		m.style.color = bad ? 'var(--nd-perigo)' : '';
 	}
 	function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -192,7 +194,7 @@
 			syncControls();
 			render();
 			msg(c.width + ' x ' + c.height + ' px');
-		}).catch(function () { msg('Nao consegui abrir esta imagem.', true); });
+		}).catch(function () { msg('Não consegui abrir esta imagem.', true); });
 	}
 
 	function loadUrl(url, name) {
@@ -204,7 +206,7 @@
 			.then(function (r) { if (!r.ok) throw new Error(); return r.blob(); })
 			.then(function (b) { loadBlob(b, name); })
 			.catch(function () {
-				msg('Esta imagem vem de outro site e o navegador bloqueou a edicao. Salve no PC e use "Abrir...".', true);
+				msg('Esta imagem vem de outro site e o navegador bloqueou a edição. Salve no PC e use "Abrir...".', true);
 			});
 	}
 
@@ -509,7 +511,7 @@
 			}
 		});
 		if (!fundo && !passos.length) {
-			msg('Nao entendi. Tente: "mais claro", "tira o fundo", "corta quadrado", "preto e branco", "gira para a direita".', true);
+			msg('Não entendi. Tente: "mais claro", "tira o fundo", "corta quadrado", "preto e branco", "gira para a direita".', true);
 			return;
 		}
 		function resto(pre) {
@@ -541,11 +543,11 @@
 				.then(function (png) { return createImageBitmap(png); })
 				.then(function (bmp) {
 					transform(bmp.width, bmp.height, function (ctx) { ctx.drawImage(bmp, 0, 0); });
-					msg('Fundo removido. Baixe em PNG para manter a transparencia.');
+					msg('Fundo removido. Baixe em PNG para manter a transparência.');
 					if (depois) depois();
 				})
 				.catch(function (e) {
-					msg(e.message === 'Failed to fetch' ? 'O monitor do Nous nao esta no ar.' : e.message, true);
+					msg(e.message === 'Failed to fetch' ? 'O monitor do Nous não está no ar.' : e.message, true);
 				})
 				.then(function () { syncButtons(); });
 		}, 'image/png');
@@ -574,11 +576,11 @@
 	}
 
 	function copy() {
-		if (!window.ClipboardItem || !navigator.clipboard) { msg('Este navegador nao deixa copiar imagens. Use Baixar.', true); return; }
+		if (!window.ClipboardItem || !navigator.clipboard) { msg('Este navegador não deixa copiar imagens. Use Baixar.', true); return; }
 		flatten().toBlob(function (blob) {
 			navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
 				.then(function () { msg('Copiada! Cole com Ctrl+V no chat ou em outro programa.'); })
-				.catch(function () { msg('Nao consegui copiar. Use Baixar.', true); });
+				.catch(function () { msg('Não consegui copiar. Use Baixar.', true); });
 		}, 'image/png');
 	}
 
@@ -587,7 +589,7 @@
 		if (hoverChip && document.body.contains(hoverChip)) return;
 		hoverChip = document.createElement('div');
 		hoverChip.id = 'nous-ed-chip';
-		hoverChip.textContent = '✎ Editar';
+		hoverChip.innerHTML = NousIcone('lapis') + ' Editar';
 		hoverChip.addEventListener('click', function () {
 			if (hoverImg) loadUrl(hoverImg.currentSrc || hoverImg.src, 'imagem');
 			hoverChip.style.display = 'none';
@@ -621,7 +623,7 @@
 		var b = document.createElement('button');
 		b.id = 'nous-editor-open';
 		b.type = 'button';
-		b.textContent = '🖼 Editor de fotos';
+		b.innerHTML = NousIcone('img') + ' Editor de fotos';
 		b.addEventListener('click', open);
 		body.appendChild(b);
 	}

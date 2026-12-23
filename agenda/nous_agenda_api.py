@@ -443,7 +443,7 @@ async def h_ics_import(request):
     d = await _body(request)
     text = d.get("ics") or ""
     if "BEGIN:VCALENDAR" not in text:
-        raise ValueError("isso nao parece um arquivo de calendario (.ics)")
+        raise ValueError("isso não parece um arquivo de calendário (.ics)")
     cx = db.connect()
     try:
         return _ok({"imported": db.import_ics(cx, _uid(d), text)})
@@ -538,7 +538,7 @@ async def h_task_update(request):
         uid = _uid(d)
         cur = tasks.task_get(cx, uid, d.get("id"))
         if not cur:
-            raise ValueError("tarefa nao encontrada")
+            raise ValueError("tarefa não encontrada")
         merged = {**cur, **d}
         return _ok({"task": tasks.task_save(cx, uid, merged, tid=cur["id"])})
     finally:
@@ -563,7 +563,7 @@ async def h_task_run(request):
     finally:
         cx.close()
     if not t:
-        raise ValueError("tarefa nao encontrada")
+        raise ValueError("tarefa não encontrada")
     if t["id"] in _running:
         return _ok({"started": False, "reason": "em andamento"})
     _running.add(t["id"])  # marca ja: um segundo clique nao dispara outra
@@ -625,7 +625,7 @@ async def h_settings_test(request):
     def run():
         cx = db.connect()
         try:
-            return deliver(cx, uid, "Teste de aviso", "Se voce esta lendo isto, os avisos do Nous chegam aqui.",
+            return deliver(cx, uid, "Teste de aviso", "Se você está lendo isto, os avisos do Nous chegam aqui.",
                            resumo="Teste de aviso")
         finally:
             cx.close()

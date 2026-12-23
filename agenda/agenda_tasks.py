@@ -87,7 +87,7 @@ def parse_schedule(s):
     m = re.fullmatch(r"uma_vez\s+(\S+)", s)
     if m:
         return {"tipo": "uma_vez", "ts": db.parse_when(m.group(1))}
-    raise ValueError("agenda invalida: " + s)
+    raise ValueError("agenda inválida: " + s)
 
 
 def next_run(schedule, after_ts):
@@ -151,13 +151,13 @@ def describe(schedule):
         return schedule
     hora = f"{p.get('h', 0):02d}:{p.get('m', 0):02d}"
     if p["tipo"] == "diario":
-        return f"todo dia as {hora}"
+        return f"todo dia às {hora}"
     if p["tipo"] == "dias_uteis":
-        return f"de segunda a sexta as {hora}"
+        return f"de segunda a sexta às {hora}"
     if p["tipo"] == "semanal":
-        return f"toda {_DIAS[p['dia'] - 1]} as {hora}"
+        return f"toda {_DIAS[p['dia'] - 1]} às {hora}"
     if p["tipo"] == "mensal":
-        return f"todo dia {p['dia']} do mes as {hora}"
+        return f"todo dia {p['dia']} do mês às {hora}"
     return "uma vez, em " + db.local_dt(p["ts"]).strftime("%d/%m/%Y %H:%M")
 
 
@@ -169,7 +169,7 @@ def task_save(cx, user_id, d, tid=None):
     schedule = (d.get("schedule") or "").strip()
     aviso = d.get("aviso") or "sempre"
     if kind not in KINDS:
-        raise ValueError("tipo de tarefa invalido")
+        raise ValueError("tipo de tarefa inválido")
     if aviso not in AVISOS:
         raise ValueError("opção de aviso inválida")
     if not name:
@@ -178,13 +178,13 @@ def task_save(cx, user_id, d, tid=None):
         raise ValueError("escreva o que o Nous deve fazer")
     nxt = next_run(schedule, db.now())  # valida a agenda
     if nxt is None:
-        raise ValueError("esse horario ja passou")
+        raise ValueError("esse horário já passou")
     then_task = (d.get("then_task") or "").strip() or None
     if then_task and then_task == tid:
-        raise ValueError("uma tarefa nao pode chamar ela mesma em seguida")
+        raise ValueError("uma tarefa não pode chamar ela mesma em seguida")
     if then_task and not cx.execute(
             "SELECT 1 FROM tasks WHERE id=? AND user_id=?", (then_task, user_id)).fetchone():
-        raise ValueError("a tarefa seguinte nao existe")
+        raise ValueError("a tarefa seguinte não existe")
     t = db.now()
     fields = (name, kind, (d.get("prompt") or "").strip(), schedule,
               1 if d.get("enabled", True) else 0, nxt, 1 if d.get("email") else 0, then_task, aviso)
@@ -312,7 +312,7 @@ def _hoje(hora=True):
 def _emails_text():
     r = requests.get(f"{EMAIL_URL}/inbox", timeout=300)
     if r.status_code != 200:
-        raise RuntimeError("o Assistente de Email nao esta conectado")
+        raise RuntimeError("o Assistente de Email não está conectado")
     msgs = r.json()
     lines = [f"- [{m.get('category', '?')}] {m.get('from', '')}: {m.get('subject', '')} "
              f"- {m.get('summary') or m.get('snippet', '')[:160]}" for m in msgs]
@@ -361,12 +361,12 @@ def run_task(cx, task, contexto=None):
         from nous_search.deep_research import deep_research
         model = local_model()
         res = deep_research(prompt, model=model)
-        text = res.get("report") or "(a pesquisa nao trouxe resultado)"
+        text = res.get("report") or "(a pesquisa não trouxe resultado)"
         if res.get("sources"):
             try:
                 from nous_search.report import save
                 rid = save(prompt, text, res["sources"], model)
-                text += ("\n\nRelatorio visual: http://127.0.0.1:8990/research/view?id=" + rid)
+                text += ("\n\nRelatório visual: http://127.0.0.1:8990/research/view?id=" + rid)
             except Exception:
                 pass
         return text
@@ -404,7 +404,7 @@ def _friendly(e):
     if "404" in m and "api/generate" in m:
         return "nenhum modelo de conversa instalado. Baixe um em Recursos > Baixar modelos."
     if isinstance(e, requests.exceptions.ConnectionError):
-        return "o motor de IA (Ollama) nao esta no ar."
+        return "o motor de IA (Ollama) não está no ar."
     if isinstance(e, requests.exceptions.Timeout):
         return "o modelo demorou demais para responder."
     return str(e)
@@ -513,7 +513,7 @@ def execute(cx, task, contexto=None, agendada=False):
                            (db.now(), erro, plano[1], plano[0], task["id"]))
                 cx.commit()
                 return "tentando", title
-        text = "A tarefa nao pode ser concluida: " + erro
+        text = "A tarefa não pode ser concluída: " + erro
         if fora_do_ar and agendada and task.get("retry_count"):
             text += f" Tentei de novo {task['retry_count']} vez(es)."
     # Falha nao vira nota (poluiria as notas): fica o aviso e o status da tarefa

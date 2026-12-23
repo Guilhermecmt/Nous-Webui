@@ -90,7 +90,7 @@ async def h_list(request):
 async def h_get(request):
     s = store.get_skill(request.query.get("user_id"), request.query.get("id"))
     if not s:
-        raise ValueError("habilidade nao encontrada")
+        raise ValueError("habilidade não encontrada")
     return web.json_response({"skill": s})
 
 
@@ -124,14 +124,14 @@ async def h_fetch(request):
     d = await _body(request)
     url = store.raw_url(d.get("url"))
     if not url.lower().startswith("https://"):
-        raise ValueError("cole um endereco https:// (ex.: link de um SKILL.md no GitHub)")
+        raise ValueError("cole um endereço https:// (ex.: link de um SKILL.md no GitHub)")
     try:
         r = requests.get(url, timeout=20, headers={"User-Agent": "Nous-Skills/1.0"})
         r.raise_for_status()
     except Exception:
-        raise ValueError("nao consegui baixar esse endereco")
+        raise ValueError("não consegui baixar esse endereço")
     if len(r.text) > 200000 or "<html" in r.text[:500].lower():
-        raise ValueError("isso nao parece um arquivo de habilidade (.md)")
+        raise ValueError("isso não parece um arquivo de habilidade (.md)")
     s = store.parse(r.text)
     s["corpo"] = s["corpo"][:store.MAX_BODY]
     s["fonte"] = d.get("url")
@@ -185,8 +185,8 @@ def _style(user_id, textos):
     d = json.loads(r.json().get("response") or "{}")
     regras = [x for x in d.get("regras") or [] if isinstance(x, str) and x.strip()]
     if not regras:
-        raise ValueError("nao consegui descrever o estilo; tente com textos maiores")
-    corpo = [f"Tom: {d.get('tom', '').strip()}", "", "Ao escrever em nome do usuario:"]
+        raise ValueError("não consegui descrever o estilo; tente com textos maiores")
+    corpo = [f"Tom: {d.get('tom', '').strip()}", "", "Ao escrever em nome do usuário:"]
     corpo += [f"{i + 1}. {x.strip()}" for i, x in enumerate(regras)]
     if d.get("saudacoes_e_despedidas"):
         corpo += ["", "Cumprimentos e despedidas que ele usa: " + "; ".join(d["saudacoes_e_despedidas"][:6])]
@@ -194,7 +194,7 @@ def _style(user_id, textos):
         corpo += ["Expressoes tipicas: " + "; ".join(d["expressoes_tipicas"][:8])]
     return store.save_skill(user_id, {
         "nome": "Meu jeito de escrever", "corpo": "\n".join(corpo), "origem": "estilo",
-        "quando_usar": ("quando o usuario pedir para escrever, redigir ou responder um texto, "
+        "quando_usar": ("quando o usuário pedir para escrever, redigir ou responder um texto, "
                         "e-mail, mensagem ou post em nome dele")}, sid=STYLE_ID)
 
 
@@ -202,7 +202,7 @@ async def h_style(request):
     d = await _body(request)
     textos = [t for t in (d.get("textos") or []) if isinstance(t, str)]
     if sum(len(t.strip()) for t in textos) < 200:
-        raise ValueError("cole pelo menos um ou dois textos seus (uns 3 paragrafos no total)")
+        raise ValueError("cole pelo menos um ou dois textos seus (uns 3 parágrafos no total)")
     import asyncio
     skill = await asyncio.get_event_loop().run_in_executor(None, _style, d.get("user_id"), textos)
     return web.json_response({"skill": skill})

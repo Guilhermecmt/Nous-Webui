@@ -612,8 +612,8 @@ class Base:
         self.other.put(self.CAL, "c.ics", vevent("c@x", "Reuniao (ideia do chefe)"), if_match=etag)
         r = self.sync()
         titles = sorted(e["title"] for e in self.evs())
-        self.assertEqual(titles, ["Reuniao (ideia do chefe)", "Reuniao (minha ideia) (versao do Nous)"])
-        copia = [e for e in self.evs() if "versao do Nous" in e["title"]][0]
+        self.assertEqual(titles, ["Reuniao (ideia do chefe)", "Reuniao (minha ideia) (versão do Nous)"])
+        copia = [e for e in self.evs() if "versão do Nous" in e["title"]][0]
         self.assertEqual((copia["source"], copia["dirty"]), ("local", 0))  # a copia fica so' no Nous
         self.assertEqual(len(r["conflicts"]), 1)
         self.assertEqual(len(self.notifs()), 1)
@@ -626,7 +626,7 @@ class Base:
         db.event_update(self.cx, UID, row["id"], {"title": "Reuniao mudada"})
         self.other.delete(self.CAL, "c.ics")
         self.sync()
-        self.assertEqual([(e["title"], e["source"]) for e in self.evs()], [("Reuniao mudada (versao do Nous)", "local")])
+        self.assertEqual([(e["title"], e["source"]) for e in self.evs()], [("Reuniao mudada (versão do Nous)", "local")])
         self.assertEqual(len(self.notifs()), 1)
 
     def test_conflito_apagado_aqui_alterado_la(self):
@@ -653,7 +653,7 @@ class Base:
         cal = dict(self.cx.execute("SELECT * FROM caldav_cals WHERE id=?", (self.cal["id"],)).fetchone())
         st = cd.Stats()
         cd._push(self.cx, cd.Dav(USER, PASS), acc, cal, st)  # sem puxar antes: o servidor recusa (If-Match)
-        self.assertEqual(sorted(e["title"] for e in self.evs()), ["Dele", "Minha (versao do Nous)"])
+        self.assertEqual(sorted(e["title"] for e in self.evs()), ["Dele", "Minha (versão do Nous)"])
         self.assertEqual(len(st.conflicts), 1)
 
     # --- escolha de calendarios / desconectar

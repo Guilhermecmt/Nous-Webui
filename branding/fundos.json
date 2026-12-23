@@ -70,6 +70,7 @@
      "tag": "corais e arraias",
      "modo": "escuro",
      "vidro": "3,43,51",
+     "vidro_a": 0.82,
      "ceu": "#7eccc5",
      "astro": "radial-gradient(circle at 50% 30%,#fbfffd,#c9f7ea 60%,#8fe3d0)",
      "halo": "0 0 100px 34px rgb(178 255 234/.45)",

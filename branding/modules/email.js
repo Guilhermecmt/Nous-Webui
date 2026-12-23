@@ -1,5 +1,5 @@
 /* =====================================================================
-   Nous - Assistente de Email (v2.8). Abas: Caixa, Rascunhos, Newsletters,
+   Nous - Assistente de E-mail (v2.8). Abas: Caixa, Rascunhos, Newsletters,
    Contatos e Contas. Regra: NADA e' enviado sem o clique do usuario; o chat
    ("manda um e-mail pra Maria...") so' cria rascunhos que aparecem aqui.
    Fala com o servico local 127.0.0.1:8995. Usa window.NousUI.
@@ -11,7 +11,7 @@
 	var UI = window.NousUI || {};
 	var esc = UI.esc || function (s) { return String(s || ''); };
 	var ov = null, tab = 'caixa', account = null, accounts = [], current = null;
-	var dlg = UI.dialogo({ id: 'nous-em', titulo: '✉ Assistente de Email',
+	var dlg = UI.dialogo({ id: 'nous-em', titulo: 'Assistente de E-mail',
 		cabeca: '<select id="nous-em-acc" title="Conta" style="display:none"></select>',
 		antesDoCorpo: '<div id="nous-em-tabs">' + ['caixa:Caixa', 'rascunhos:Rascunhos', 'news:Newsletters', 'contatos:Contatos', 'contas:Contas']
 			.map(function (t) { var p = t.split(':'); return '<button class="nous-em-tab" type="button" data-tab="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>',
@@ -46,7 +46,7 @@
 	function nameOf(from) { return (from || '').replace(/<[^>]+>/, '').replace(/"/g, '').trim() || addrOf(from); }
 	function box() { return ov.querySelector('#nous-em-body'); }
 	function loading(t) { box().innerHTML = '<div class="nous-em-empty">' + (t || 'Carregando...') + '</div>'; }
-	function fail(e) { box().innerHTML = '<div class="nous-em-empty nous-em-bad">' + esc(e.message || 'O servico de e-mail nao esta no ar. Abra o Nous pelo atalho.') + '</div>'; }
+	function fail(e) { box().innerHTML = '<div class="nous-em-empty nous-em-bad">' + esc(e.message || 'O serviço de e-mail não está no ar. Abra o Nous pelo atalho.') + '</div>'; }
 	function d2(n) { return (n < 10 ? '0' : '') + n; }
 	function localInput(ts) {
 		var d = new Date(ts * 1000);
@@ -58,8 +58,8 @@
 		if (document.getElementById('nous-em-style')) return;
 		var g = 'rgba(var(--nous-acc-rgb),';
 		var css =
-			'#nous-em{width:600px;max-width:95vw;height:84vh;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;' +
-			'font-size:13px;color:var(--nd-txt);background:var(--nd-bg);border:1px solid ' + g + '.4);border-radius:16px;' +
+			'#nous-em{width:600px;max-width:95vw;height:84vh;display:flex;flex-direction:column;font-family:var(--nous-letra);' +
+			'font-size:13px;color:var(--nd-txt);background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid ' + g + '.4);border-radius:16px;' +
 			'box-shadow:0 16px 48px var(--nd-sombra);overflow:hidden}' +
 			'#nous-em-head{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}' +
 			'#nous-em-head span{flex:1;font-weight:700;font-size:15px;color:var(--nd-texto-ouro)}' +
@@ -163,16 +163,16 @@
 				'<div style="font-weight:700;margin-top:6px">' + esc(m.subject) + '</div>' +
 				'<div class="nous-em-sub">De: ' + esc(m.from) + ' · ' + esc(m.date) + '</div>' +
 				(m.summary ? '<div class="nous-em-box"><b>Resumo:</b> ' + esc(m.summary) + '</div>' : '') +
-				(m.invite ? '<div class="nous-em-box">📅 Este e-mail tem um <b>convite de calendario</b>. ' +
+				(m.invite ? '<div class="nous-em-box">' + NousIcone('cal') + ' Este e-mail tem um <b>convite de calendário</b>. ' +
 					'<button class="nous-em-btn" id="nous-em-invite" type="button">Adicionar a minha Agenda</button><span class="nous-em-msg" id="nous-em-im"></span></div>' : '') +
 				(m.attachments && m.attachments.length ? '<div class="nous-em-lbl" style="margin-top:6px">Anexos</div>' +
 					m.attachments.map(function (a) {
-						return '<div class="nous-em-box" style="white-space:normal">📎 ' + esc(a.name) + ' <span class="nous-em-sub">(' + Math.max(1, Math.round(a.size / 1024)) + ' KB)</span><br>' +
+						return '<div class="nous-em-box" style="white-space:normal">' + NousIcone('clipe') + ' ' + esc(a.name) + ' <span class="nous-em-sub">(' + Math.max(1, Math.round(a.size / 1024)) + ' KB)</span><br>' +
 							'<a class="nous-em-btn ghost" style="text-decoration:none;display:inline-block" href="' + EM + q('/attachment', { uid: uid, idx: a.idx }) + '">Baixar</a>' +
 							'<button class="nous-em-btn" type="button" data-read="' + a.idx + '">Ler com o Nous</button><div data-out="' + a.idx + '"></div></div>';
 					}).join('') : '') +
 				'<div class="nous-em-box" style="max-height:240px;overflow-y:auto">' + esc((m.body || '').slice(0, 6000)) + '</div>' +
-				'<button class="nous-em-btn" id="nous-em-reply" type="button">✍ Rascunhar resposta</button>' +
+				'<button class="nous-em-btn" id="nous-em-reply" type="button">' + NousIcone('lapis') + ' Rascunhar resposta</button>' +
 				(unsub.length ? '<button class="nous-em-btn ghost" id="nous-em-unsub" type="button">Descadastrar desta lista</button>' : '') +
 				'<span class="nous-em-msg" id="nous-em-rm"></span>';
 			box().innerHTML = html;
@@ -183,7 +183,7 @@
 				fetch(EM + q('/draft', { uid: uid }), { method: 'POST' }).then(function (r) { return r.json(); }).then(function (d) {
 					compose({ to: addrOf(m.from), to_name: nameOf(m.from), subject: /^re:/i.test(m.subject) ? m.subject : 'Re: ' + m.subject,
 						body: d.draft || '', in_reply_to: m.message_id });
-				}).catch(function () { b.disabled = false; msg.textContent = 'Nao consegui gerar.'; });
+				}).catch(function () { b.disabled = false; msg.textContent = 'Não consegui gerar.'; });
 			});
 			var inv = box().querySelector('#nous-em-invite');
 			if (inv) inv.addEventListener('click', function () {
@@ -200,7 +200,7 @@
 					var idx = b.getAttribute('data-read'), out = box().querySelector('[data-out="' + idx + '"]');
 					b.disabled = true; out.innerHTML = '<div class="nous-em-sub">Lendo o arquivo...</div>';
 					api('POST', '/attachment/read', { uid: uid, idx: +idx }).then(function (d) {
-						out.innerHTML = (d.boletos.length ? '<div class="nous-em-box">💳 <b>Boleto:</b> ' + d.boletos.map(esc).join('<br>') + '</div>' : '') +
+						out.innerHTML = (d.boletos.length ? '<div class="nous-em-box">' + NousIcone('cartao') + ' <b>Boleto:</b> ' + d.boletos.map(esc).join('<br>') + '</div>' : '') +
 							'<div class="nous-em-box">' + esc(d.summary) + '</div>';
 					}).catch(function (e) { b.disabled = false; out.innerHTML = '<div class="nous-em-sub nous-em-bad">' + esc(e.message) + '</div>'; });
 				});
@@ -214,7 +214,7 @@
 		var link = mail || web;
 		if (!link) return;
 		var dest = mail ? decodeURIComponent(mail.replace(/^mailto:/i, '').split('?')[0]) : '';
-		window.NousUI.pede('Descadastrar de "' + sender + '"?' + (mail ? '\n\nO Nous vai enviar um e-mail de descadastro em seu nome para ' + dest + '.' : '\n\nVai abrir a pagina de descadastro do remetente.')).then(function (sim) {
+		window.NousUI.pede('Descadastrar de "' + sender + '"?' + (mail ? '\n\nO Nous vai enviar um e-mail de descadastro em seu nome para ' + dest + '.' : '\n\nVai abrir a página de descadastro do remetente.')).then(function (sim) {
 			if (!sim) return;
 			api('POST', '/unsubscribe', { link: link, confirmado: true }).then(function (d) {
 				if (d.how === 'link') window.open(d.url, '_blank', 'noopener');
@@ -234,7 +234,7 @@
 				}).join('') + '</datalist>' +
 				'<span class="nous-em-lbl">Assunto</span><input id="nous-em-su" value="' + esc(d.subject || '') + '">' +
 				'<span class="nous-em-lbl">Mensagem</span><textarea id="nous-em-bo">' + esc(d.body || '') + '</textarea>' +
-				'<div class="nous-em-hint">Revise antes de enviar. Rascunhos ficam em "Rascunhos" ate voce mandar.</div>' +
+				'<div class="nous-em-hint">Revise antes de enviar. Rascunhos ficam em "Rascunhos" até você mandar.</div>' +
 				'<button class="nous-em-btn" id="nous-em-send" type="button">Enviar agora</button>' +
 				'<button class="nous-em-btn ghost" id="nous-em-save" type="button">Salvar rascunho</button>' +
 				'<span class="nous-em-msg" id="nous-em-cm"></span></div>';
@@ -268,7 +268,7 @@
 	function renderDrafts() {
 		loading();
 		api('GET', '/drafts').then(function (d) {
-			var html = '<div class="nous-em-hint">Rascunhos esperando voce. Os pedidos de e-mail feitos no chat aparecem aqui: ' +
+			var html = '<div class="nous-em-hint">Rascunhos esperando você. Os pedidos de e-mail feitos no chat aparecem aqui: ' +
 				'o Nous nunca envia sozinho.</div>';
 			if (!d.drafts.length) html += '<div class="nous-em-empty">Nenhum rascunho.</div>';
 			d.drafts.forEach(function (x) {
@@ -323,10 +323,10 @@
 	/* ---------------------------------------------------------- Newsletters */
 	function renderNews() {
 		if (!account) { renderAccounts(); return; }
-		loading('Procurando listas e newsletters nos ultimos 80 e-mails...');
+		loading('Procurando listas e newsletters nos últimos 80 e-mails...');
 		api('GET', q('/newsletters')).then(function (d) {
 			var html = '<div class="nous-em-hint">Remetentes que mandam e-mail em massa e oferecem descadastro. ' +
-				'Nada e\' apagado nem movido: voce escolhe de quais sair.</div>';
+				'Nada é apagado nem movido: você escolhe de quais sair.</div>';
 			if (!d.newsletters.length) html += '<div class="nous-em-empty">Nenhuma lista encontrada.</div>';
 			d.newsletters.forEach(function (n, i) {
 				html += '<div class="nous-em-row" style="cursor:default"><div class="nous-em-top"><span class="nous-em-from">' + esc(nameOf(n.sender)) + '</span>' +
@@ -346,7 +346,7 @@
 	/* ---------------------------------------------------------- Contatos */
 	function renderContacts(query) {
 		api('GET', '/contacts' + (query ? '?q=' + encodeURIComponent(query) : '')).then(function (d) {
-			var html = '<div class="nous-em-hint">O Nous aprende contatos dos e-mails que voce recebe. Com eles, no chat: ' +
+			var html = '<div class="nous-em-hint">O Nous aprende contatos dos e-mails que você recebe. Com eles, no chat: ' +
 				'"manda um e-mail pra Maria...".</div><div class="nous-em-form">' +
 				'<input id="nous-em-cq" placeholder="Buscar..." value="' + esc(query || '') + '">' +
 				'<div style="display:flex;gap:6px"><input id="nous-em-cn" placeholder="Nome"><input id="nous-em-ce" placeholder="e-mail"></div>' +
@@ -358,8 +358,8 @@
 				html += '<div class="nous-em-row" style="cursor:default;display:flex;gap:6px;align-items:center"><div style="flex:1;min-width:0">' +
 					'<div class="nous-em-from">' + esc(c.name || '(sem nome)') + '</div><div class="nous-em-sub">' + esc(c.email) +
 					(c.phone ? ' · ' + esc(c.phone) : '') + (c.seen ? ' · ' + c.seen + ' e-mail(s)' : '') + '</div></div>' +
-					'<button class="nous-em-btn ghost" data-write="' + esc(c.email) + '" data-n="' + esc(c.name) + '" type="button">✉</button>' +
-					'<button class="nous-em-btn danger" data-cdel="' + c.id + '" type="button">🗑</button></div>';
+					'<button class="nous-em-btn ghost" data-write="' + esc(c.email) + '" data-n="' + esc(c.name) + '" type="button">' + NousIcone('mail') + '</button>' +
+					'<button class="nous-em-btn danger" data-cdel="' + c.id + '" type="button">' + NousIcone('lixo') + '</button></div>';
 			});
 			box().innerHTML = html;
 			var cq = box().querySelector('#nous-em-cq'), t = null;
@@ -392,27 +392,27 @@
 			html += '<div class="nous-em-lbl">Contas conectadas</div>';
 			accounts.forEach(function (a) {
 				html += '<div class="nous-em-row" style="cursor:default;display:flex;gap:6px;align-items:center"><div style="flex:1">' +
-					'<div class="nous-em-from">' + esc(a.user) + (a.padrao ? ' <span class="nous-em-cat">padrao</span>' : '') + '</div>' +
+					'<div class="nous-em-from">' + esc(a.user) + (a.padrao ? ' <span class="nous-em-cat">padrão</span>' : '') + '</div>' +
 					'<div class="nous-em-sub">' + esc(a.imap) + '</div></div>' +
-					(a.padrao ? '' : '<button class="nous-em-btn ghost" data-def="' + esc(a.user) + '" type="button">Tornar padrao</button>') +
+					(a.padrao ? '' : '<button class="nous-em-btn ghost" data-def="' + esc(a.user) + '" type="button">Tornar padrão</button>') +
 					'<button class="nous-em-btn danger" data-rm="' + esc(a.user) + '" type="button">Remover</button></div>';
 			});
 		}
 		html += '<div class="nous-em-lbl" style="margin-top:10px">' + (accounts.length ? 'Adicionar outra conta' : 'Conectar sua conta de e-mail') + '</div>' +
-			'<div class="nous-em-hint">Tudo e\' processado pelo modelo local: seus e-mails nao saem da maquina.</div>' +
-			'<div class="nous-em-form"><span class="nous-em-lbl">Endereco de e-mail</span><input id="nous-em-addr" type="email" placeholder="voce@gmail.com">' +
-			'<span class="nous-em-lbl">Senha de aplicativo (nao a senha principal)</span><input id="nous-em-pwd" type="password" placeholder="xxxx xxxx xxxx xxxx">' +
-			'<div class="nous-em-hint">Gere em: Gmail > Seguranca > Senhas de app. Outlook > Conta > Seguranca > Senha de app.</div>' +
+			'<div class="nous-em-hint">Tudo é processado pelo modelo local: seus e-mails não saem da máquina.</div>' +
+			'<div class="nous-em-form"><span class="nous-em-lbl">Endereço de e-mail</span><input id="nous-em-addr" type="email" placeholder="você@gmail.com">' +
+			'<span class="nous-em-lbl">Senha de aplicativo (não a senha principal)</span><input id="nous-em-pwd" type="password" placeholder="xxxx xxxx xxxx xxxx">' +
+			'<div class="nous-em-hint">Gere em: Gmail > Segurança > Senhas de app. Outlook > Conta > Segurança > Senha de app.</div>' +
 			'<details style="margin:6px 0"><summary class="nous-em-hint" style="cursor:pointer">Outro provedor (servidores manuais)</summary>' +
 			'<span class="nous-em-lbl">Servidor de entrada (IMAP)</span><input id="nous-em-imap" placeholder="imap.seuprovedor.com.br">' +
 			'<span class="nous-em-lbl">Porta de entrada</span><input id="nous-em-imapp" inputmode="numeric" placeholder="993">' +
-			'<span class="nous-em-lbl">Servidor de saida (SMTP)</span><input id="nous-em-smtp" placeholder="smtp.seuprovedor.com.br">' +
-			'<span class="nous-em-lbl">Porta de saida</span><input id="nous-em-smtpp" inputmode="numeric" placeholder="465 ou 587"></details>' +
+			'<span class="nous-em-lbl">Servidor de saída (SMTP)</span><input id="nous-em-smtp" placeholder="smtp.seuprovedor.com.br">' +
+			'<span class="nous-em-lbl">Porta de saída</span><input id="nous-em-smtpp" inputmode="numeric" placeholder="465 ou 587"></details>' +
 			'<button class="nous-em-btn" id="nous-em-conn" type="button">Conectar</button><span class="nous-em-msg" id="nous-em-cerr"></span></div>';
 		box().innerHTML = html;
 		box().querySelector('#nous-em-conn').addEventListener('click', function () {
 			var b = this, err = box().querySelector('#nous-em-cerr');
-			b.disabled = true; err.textContent = 'Testando a conexao...';
+			b.disabled = true; err.textContent = 'Testando a conexão...';
 			function campo(id) { return box().querySelector(id).value.trim(); }
 			var dados = { user: campo('#nous-em-addr'), app_password: campo('#nous-em-pwd'), account: null };
 			if (campo('#nous-em-imap')) dados.imap = campo('#nous-em-imap');

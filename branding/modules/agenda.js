@@ -17,8 +17,8 @@
 	var DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 	var MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho',
 		'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-	var REPEAT_LABEL = { '': 'Nao repete', diario: 'Todo dia', dias_uteis: 'Dias uteis',
-		semanal: 'Toda semana', mensal: 'Todo mes', anual: 'Todo ano' };
+	var REPEAT_LABEL = { '': 'Não repete', diario: 'Todo dia', dias_uteis: 'Dias úteis',
+		semanal: 'Toda semana', mensal: 'Todo mês', anual: 'Todo ano' };
 	var KIND_LABEL = { pergunta: 'Pergunta ao Nous', pesquisa: 'Pesquisa na web',
 		emails: 'Resumo dos e-mails', resumo_dia: 'Bom dia (agenda + e-mails)' };
 	var AVISO_LABEL = { sempre: 'Sempre que rodar', mudou: 'Só se o resultado mudar',
@@ -54,7 +54,7 @@
 		var t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
 		var diff = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - t0) / 86400000);
 		if (diff === 0) return 'Hoje';
-		if (diff === 1) return 'Amanha';
+		if (diff === 1) return 'Amanhã';
 		return DIAS[d.getDay()] + ' ' + d2(d.getDate()) + '/' + d2(d.getMonth() + 1);
 	}
 	function localInput(ts) {
@@ -67,8 +67,8 @@
 		el.className = 'nous-ag-msg' + (bad ? ' nous-ag-bad' : '');
 	}
 	function offline(box) {
-		box.innerHTML = '<div class="nous-ag-empty">O servico da agenda nao esta no ar.<br>' +
-			'Abra o Nous pelo atalho da area de trabalho e tente de novo.</div>';
+		box.innerHTML = '<div class="nous-ag-empty">O serviço da agenda não está no ar.<br>' +
+			'Abra o Nous pelo atalho da área de trabalho e tente de novo.</div>';
 	}
 
 	/* ---------------------------------------------------------- estilo */
@@ -79,72 +79,72 @@
 			'#nous-agenda-open{width:100%;margin-top:5px;padding:6px;border:1px solid ' + g + '.25);' +
 			'border-radius:8px;cursor:pointer;background:transparent;color:var(--nous-acc-txt);font-weight:600;font-size:12px}' +
 			'#nous-agenda-open:hover{background:' + g + '.12)}' +
-			'#nous-ag-ov{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);display:flex;' +
-			'align-items:center;justify-content:center;backdrop-filter:blur(3px)}' +
+			'#nous-ag-ov{position:fixed;inset:0;z-index:10001;background:var(--nd-veu);display:flex;' +
+			'align-items:center;justify-content:center}' +
 			'#nous-ag-ov.nous-hidden{display:none}' +
 			'#nous-ag{width:560px;max-width:95vw;height:82vh;display:flex;flex-direction:column;' +
-			'font-family:Inter,system-ui,sans-serif;font-size:13px;color:#eee;background:rgba(18,18,22,.97);' +
-			'border:1px solid ' + g + '.4);border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.55);overflow:hidden}' +
+			'font-family:var(--nous-letra);font-size:13px;color:var(--nd-txt);background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);' +
+			'border:1px solid ' + g + '.4);border-radius:16px;box-shadow:0 16px 48px var(--nd-sombra);overflow:hidden}' +
 			'#nous-ag-head{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}' +
 			'#nous-ag-head span{flex:1;font-weight:700;font-size:15px;color:var(--nous-acc-txt)}' +
-			'#nous-ag-close{background:none;border:none;color:#888;cursor:pointer;font-size:19px}' +
+			'#nous-ag-close{background:none;border:none;color:var(--nd-mut);cursor:pointer;font-size:19px}' +
 			'#nous-ag-tabs{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid ' + g + '.15)}' +
-			'.nous-ag-tab{background:none;border:none;border-bottom:2px solid transparent;color:#aaa;' +
+			'.nous-ag-tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--nd-mut);' +
 			'padding:8px 10px;cursor:pointer;font-size:12px;font-weight:600}' +
 			'.nous-ag-tab.on{color:var(--nous-acc-txt);border-bottom-color:var(--nous-acc)}' +
 			'#nous-ag-body{flex:1;overflow-y:auto;padding:12px 16px 16px}' +
 			'#nous-ag-body::-webkit-scrollbar{width:6px}' +
 			'#nous-ag-body::-webkit-scrollbar-thumb{background:' + g + '.3);border-radius:4px}' +
-			'.nous-ag-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;' +
+			'.nous-ag-h{font-size:13px;font-weight:600;' +
 			'color:var(--nous-acc-txt);margin:12px 0 6px}' +
 			'.nous-ag-h:first-child{margin-top:0}' +
 			'.nous-ag-item{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:9px;' +
-			'background:rgba(255,255,255,.04);margin-bottom:5px}' +
+			'background:rgba(var(--nd-tom),.04);margin-bottom:5px}' +
 			'.nous-ag-item.late{background:rgba(220,60,60,.1)}' +
-			'.nous-ag-item.done .nous-ag-tt{text-decoration:line-through;opacity:.5}' +
+			'.nous-ag-item.done .nous-ag-tt{text-decoration:line-through;opacity:.75}' +
 			'.nous-ag-time{font-variant-numeric:tabular-nums;color:var(--nous-acc-txt);font-size:12px;min-width:44px}' +
 			'.nous-ag-main{flex:1;min-width:0}' +
 			'.nous-ag-tt{font-weight:600;font-size:13px;word-wrap:break-word}' +
-			'.nous-ag-sub{font-size:11px;opacity:.6;margin-top:2px;white-space:pre-wrap;word-wrap:break-word}' +
-			'.nous-ag-act{background:none;border:none;color:#888;cursor:pointer;font-size:13px;padding:0 3px}' +
+			'.nous-ag-sub{font-size:12px;opacity:.85;margin-top:2px;white-space:pre-wrap;word-wrap:break-word}' +
+			'.nous-ag-act{background:none;border:none;color:var(--nd-mut);cursor:pointer;font-size:13px;padding:0 3px}' +
 			'.nous-ag-act:hover{color:var(--nous-acc-txt)}' +
-			'.nous-ag-empty{opacity:.6;text-align:center;padding:18px 8px;font-size:12px;line-height:1.5}' +
-			'.nous-ag-form{background:rgba(255,255,255,.03);border:1px solid ' + g + '.2);border-radius:10px;' +
+			'.nous-ag-empty{opacity:.85;text-align:center;padding:18px 8px;font-size:12px;line-height:1.5}' +
+			'.nous-ag-form{background:rgba(var(--nd-tom),.03);border:1px solid ' + g + '.2);border-radius:10px;' +
 			'padding:10px;margin-bottom:10px}' +
 			'.nous-ag-form input,.nous-ag-form select,.nous-ag-form textarea{box-sizing:border-box;width:100%;' +
-			'padding:6px 8px;margin:3px 0 7px;background:rgba(255,255,255,.07);border:1px solid ' + g + '.28);' +
-			'border-radius:7px;color:#eee;font-size:12px;outline:none;font-family:inherit;color-scheme:dark}' +
+			'padding:6px 8px;margin:3px 0 7px;background:rgba(var(--nd-tom),.07);border:1px solid ' + g + '.28);' +
+			'border-radius:7px;color:var(--nd-txt);font-size:12px;outline:none;font-family:inherit;color-scheme:var(--nd-esquema)}' +
 			'.nous-ag-form textarea{min-height:60px;resize:vertical}' +
 			'.nous-ag-form input[type=checkbox]{width:auto;margin:0 6px 0 0}' +
 			'.nous-ag-row{display:flex;gap:8px}.nous-ag-row>*{flex:1}' +
-			'.nous-ag-lbl{font-size:11px;opacity:.65}' +
+			'.nous-ag-lbl{font-size:12px;opacity:.85}' +
 			'.nous-ag-btn{padding:6px 12px;border:1px solid ' + g + '.45);border-radius:8px;cursor:pointer;' +
 			'background:' + g + '.18);color:var(--nous-acc-txt);font-weight:600;font-size:12px}' +
 			'.nous-ag-btn:hover{background:' + g + '.32)}' +
 			'.nous-ag-btn.ghost{background:transparent}' +
-			'.nous-ag-msg{font-size:11px;margin-top:6px;opacity:.8}.nous-ag-bad{color:#f08080;opacity:1}' +
-			'.nous-ag-hint{font-size:11px;opacity:.55;line-height:1.5;margin:4px 0 8px}' +
+			'.nous-ag-msg{font-size:11px;margin-top:6px;opacity:.8}.nous-ag-bad{color:var(--nd-perigo);opacity:1}' +
+			'.nous-ag-hint{font-size:12px;opacity:.85;line-height:1.5;margin:4px 0 8px}' +
 			'.nous-ag-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px}' +
-			'.nous-ag-cal div{text-align:center;font-size:11px;opacity:.5;padding:2px 0}' +
-			'.nous-ag-cal button{position:relative;height:38px;border:1px solid rgba(255,255,255,.06);' +
-			'border-radius:7px;background:rgba(255,255,255,.03);color:#ddd;cursor:pointer;font-size:12px}' +
-			'.nous-ag-cal button.out{opacity:.3}.nous-ag-cal button.today{border-color:var(--nous-acc);color:var(--nous-acc-txt)}' +
+			'.nous-ag-cal div{text-align:center;font-size:11px;opacity:.8;padding:2px 0}' +
+			'.nous-ag-cal button{position:relative;height:38px;border:1px solid rgba(var(--nd-tom),.06);' +
+			'border-radius:7px;background:rgba(var(--nd-tom),.03);color:var(--nd-txt);cursor:pointer;font-size:12px}' +
+			'.nous-ag-cal button.out{opacity:.5}.nous-ag-cal button.today{border-color:var(--nous-acc);color:var(--nous-acc-txt)}' +
 			'.nous-ag-cal button.sel{background:' + g + '.25)}' +
 			'.nous-ag-cal button i{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);' +
 			'width:5px;height:5px;border-radius:50%;background:var(--nous-sec)}' +
 			'.nous-ag-calhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}' +
 			'.nous-ag-calhead b{flex:1;text-align:center;text-transform:capitalize}' +
 			'.nous-ag-list{opacity:.9}.nous-ag-chk{display:flex;gap:6px;align-items:center;cursor:pointer;margin:2px 0}' +
-			'.nous-ag-chk.on{text-decoration:line-through;opacity:.55}.nous-ag-chk input{accent-color:var(--nous-acc);margin:0}' +
-			'#nous-ag-gear{background:none;border:none;color:#888;cursor:pointer;font-size:16px}#nous-ag-gear:hover{color:var(--nous-acc-txt)}' +
+			'.nous-ag-chk.on{text-decoration:line-through;opacity:.75}.nous-ag-chk input{accent-color:var(--nous-acc);margin:0}' +
+			'#nous-ag-gear{background:none;border:none;color:var(--nd-mut);cursor:pointer;font-size:16px}#nous-ag-gear:hover{color:var(--nous-acc-txt)}' +
 			'.nous-ag-tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:9px;' +
 			'background:' + g + '.18);color:var(--nous-acc-txt);margin-left:5px;font-weight:600}' +
 			'#nous-ag-toasts{position:fixed;top:16px;right:16px;z-index:10002;display:flex;flex-direction:column;gap:8px;' +
-			'font-family:Inter,system-ui,sans-serif}' +
-			'.nous-ag-toast{width:300px;padding:10px 12px;border-radius:12px;cursor:pointer;color:#eee;font-size:12px;' +
+			'font-family:var(--nous-letra)}' +
+			'.nous-ag-toast{width:300px;padding:10px 12px;border-radius:12px;cursor:pointer;color:var(--nd-txt);font-size:12px;' +
 			'background:rgba(18,18,22,.96);border:1px solid ' + g + '.55);box-shadow:0 10px 30px rgba(0,0,0,.45)}' +
 			'.nous-ag-toast b{display:block;color:var(--nous-acc-txt);font-size:13px;margin-bottom:3px}' +
-			'.nous-ag-toast span{opacity:.75;white-space:pre-wrap}';
+			'.nous-ag-toast span{opacity:.85;white-space:pre-wrap}';
 		var st = document.createElement('style');
 		st.id = 'nous-ag-style';
 		st.textContent = css;
@@ -158,7 +158,7 @@
 		var b = document.createElement('button');
 		b.id = 'nous-agenda-open';
 		b.type = 'button';
-		b.textContent = '📅 Agenda';
+		b.innerHTML = NousIcone('cal') + ' Agenda';
 		b.addEventListener('click', function () { open('hoje'); });
 		body.appendChild(b);
 	}
@@ -169,8 +169,8 @@
 		ov.id = 'nous-ag-ov';
 		ov.className = 'nous-hidden';
 		ov.innerHTML =
-			'<div id="nous-ag"><div id="nous-ag-head"><span>📅 Agenda</span>' +
-			'<button id="nous-ag-gear" type="button" title="Onde receber os avisos">⚙</button>' +
+			'<div id="nous-ag"><div id="nous-ag-head"><span>' + NousIcone('cal') + ' Agenda</span>' +
+			'<button id="nous-ag-gear" type="button" title="Onde receber os avisos">' + NousIcone('engrenagem') + '</button>' +
 			'<button id="nous-ag-close" type="button" aria-label="Fechar">&#x2715;</button></div>' +
 			'<div id="nous-ag-tabs">' +
 			['hoje:Hoje', 'notas:Notas', 'cal:Calendario', 'tarefas:Tarefas'].map(function (t) {
@@ -224,16 +224,16 @@
 			var s = d.settings;
 			box.innerHTML = '<div class="nous-ag-h">Onde receber os avisos</div>' +
 				'<div class="nous-ag-hint">Lembretes, compromissos e tarefas prontas sempre aparecem no Windows e aqui no Nous. ' +
-				'Se quiser, eles tambem chegam:</div><div class="nous-ag-form">' +
+				'Se quiser, eles também chegam:</div><div class="nous-ag-form">' +
 				'<label class="nous-ag-lbl" style="font-size:12px;opacity:1"><input id="nous-ag-se" type="checkbox"' +
-				(s.aviso_email === '1' ? ' checked' : '') + '>No seu e-mail (precisa do Assistente de Email conectado)</label></div>' +
+				(s.aviso_email === '1' ? ' checked' : '') + '>No seu e-mail (precisa do Assistente de E-mail conectado)</label></div>' +
 				'<div class="nous-ag-form"><b style="font-size:12px">No celular, de graca (app ntfy)</b>' +
-				'<div class="nous-ag-hint">1. Instale o app <b>ntfy</b> (Android ou iPhone).<br>2. No app, toque em <b>+</b> e assine o codigo abaixo.<br>' +
-				'O codigo funciona como uma senha: quem souber dele recebe seus avisos.<br>' +
+				'<div class="nous-ag-hint">1. Instale o app <b>ntfy</b> (Android ou iPhone).<br>2. No app, toque em <b>+</b> e assine o código abaixo.<br>' +
+				'O código funciona como uma senha: quem souber dele recebe seus avisos.<br>' +
 				'Por segurança, o celular recebe só um aviso curto: "Tarefa concluída: nome da tarefa" ou "Nous: você tem um lembrete". ' +
 				'Esse aviso passa pelo servidor público ntfy.sh, a não ser que você use um servidor seu.</div>' +
 				'<div class="nous-ag-row"><input id="nous-ag-st" value="' + esc(s.ntfy_topico || '') + '" placeholder="desligado">' +
-				'<button class="nous-ag-btn ghost" id="nous-ag-sg" type="button" style="flex:.45">Gerar codigo</button></div>' +
+				'<button class="nous-ag-btn ghost" id="nous-ag-sg" type="button" style="flex:.45">Gerar código</button></div>' +
 				'<span class="nous-ag-lbl">Servidor próprio (opcional)</span>' +
 				'<input id="nous-ag-sv" value="' + esc(s.ntfy_servidor || '') + '" placeholder="https://ntfy.sh">' +
 				'<span class="nous-ag-lbl">Token do servidor (opcional)</span>' +
@@ -302,7 +302,7 @@
 			order.sort();
 			var html = quickAddHtml();
 			if (!order.length) {
-				html += '<div class="nous-ag-empty">Nada marcado para os proximos 7 dias.<br>' +
+				html += '<div class="nous-ag-empty">Nada marcado para os próximos 7 dias.<br>' +
 					'Dica: no chat, diga "me lembre de pagar a luz sexta as 9h".</div>';
 			}
 			order.forEach(function (k) {
@@ -384,9 +384,9 @@
 			return '<option value="' + k + '"' + ((n.repeat || '') === k ? ' selected' : '') + '>' + REPEAT_LABEL[k] + '</option>';
 		}).join('');
 		return '<div class="nous-ag-form" id="nous-ag-nf">' +
-			'<input id="nous-ag-nt" placeholder="Titulo" value="' + esc(n.title || '') + '">' +
+			'<input id="nous-ag-nt" placeholder="Título" value="' + esc(n.title || '') + '">' +
 			'<textarea id="nous-ag-nb" placeholder="Texto da nota">' + esc(n.body || '') + '</textarea>' +
-			'<button class="nous-ag-btn ghost" id="nous-ag-nl" type="button" style="margin:-3px 0 8px">☑ Item de lista</button>' +
+			'<button class="nous-ag-btn ghost" id="nous-ag-nl" type="button" style="margin:-3px 0 8px">' + NousIcone('lista') + ' Item de lista</button>' +
 			'<div class="nous-ag-row"><div><span class="nous-ag-lbl">Avisar em (opcional)</span>' +
 			'<input id="nous-ag-nr" type="datetime-local" value="' + (n.remind_at ? localInput(n.remind_at) : '') + '"></div>' +
 			'<div><span class="nous-ag-lbl">Repetir</span><select id="nous-ag-np">' + rep + '</select></div></div>' +
@@ -399,25 +399,25 @@
 		api('GET', qs('/notes', query ? { q: query } : {})).then(function (d) {
 			var html = noteForm(editNote) +
 				'<input id="nous-ag-nq" placeholder="Buscar nas notas..." value="' + esc(query || '') + '" ' +
-				'style="box-sizing:border-box;width:100%;padding:6px 8px;margin-bottom:8px;background:rgba(255,255,255,.07);' +
-				'border:1px solid rgba(var(--nous-acc-rgb),.28);border-radius:7px;color:#eee;font-size:12px;outline:none">';
+				'style="box-sizing:border-box;width:100%;padding:6px 8px;margin-bottom:8px;background:rgba(var(--nd-tom),.07);' +
+				'border:1px solid rgba(var(--nous-acc-rgb),.28);border-radius:7px;color:var(--nd-txt);font-size:12px;outline:none">';
 			if (!d.notes.length) html += '<div class="nous-ag-empty">' + (query ? 'Nada encontrado.' : 'Nenhuma nota ainda.') + '</div>';
 			d.notes.forEach(function (n) {
-				var when = n.remind_at ? '⏰ ' + dayLabel(n.remind_at, Date.now() / 1000) + ' ' + hm(n.remind_at) : '';
+				var when = n.remind_at ? NousIcone('relogio') + ' ' + dayLabel(n.remind_at, Date.now() / 1000) + ' ' + hm(n.remind_at) : '';
 				html += '<div class="nous-ag-item' + (n.done ? ' done' : '') + '">' +
 					'<button class="nous-ag-act" title="Concluir" data-toggle="' + n.id + '" data-v="' + (n.done ? 0 : 1) + '">' +
 					(n.done ? '☑' : '☐') + '</button>' +
-					'<div class="nous-ag-main"><div class="nous-ag-tt">' + (n.pinned ? '📌 ' : '') + esc(n.title || '(sem titulo)') +
+					'<div class="nous-ag-main"><div class="nous-ag-tt">' + (n.pinned ? NousIcone('pino') + ' ' : '') + esc(n.title || '(sem título)') +
 					(n.tags ? '<span class="nous-ag-tag">' + esc(n.tags) + '</span>' : '') +
 					(n.repeat ? '<span class="nous-ag-tag">' + REPEAT_LABEL[n.repeat] + '</span>' : '') + '</div>' +
 					(when ? '<div class="nous-ag-sub">' + when + '</div>' : '') +
 					bodyHtml(n) +
 					'</div>' +
-					'<button class="nous-ag-act" title="Usar no chat" data-chat="' + n.id + '">💬</button>' +
+					'<button class="nous-ag-act" title="Usar no chat" data-chat="' + n.id + '">' + NousIcone('balao') + '</button>' +
 					'<button class="nous-ag-act" title="' + (n.pinned ? 'Desafixar' : 'Fixar no topo') + '" data-pin="' + n.id +
-					'" data-v="' + (n.pinned ? 0 : 1) + '"' + (n.pinned ? '' : ' style="opacity:.3;filter:grayscale(1)"') + '>📌</button>' +
-					'<button class="nous-ag-act" title="Editar" data-edit="' + n.id + '">✎</button>' +
-					'<button class="nous-ag-act" title="Apagar" data-del="' + n.id + '">🗑</button></div>';
+					'" data-v="' + (n.pinned ? 0 : 1) + '"' + (n.pinned ? '' : ' style="opacity:.3;filter:grayscale(1)"') + '>' + NousIcone('pino') + '</button>' +
+					'<button class="nous-ag-act" title="Editar" data-edit="' + n.id + '">' + NousIcone('lapis') + '</button>' +
+					'<button class="nous-ag-act" title="Apagar" data-del="' + n.id + '">' + NousIcone('lixo') + '</button></div>';
 			});
 			box.innerHTML = html;
 			var byId = {};
@@ -541,8 +541,8 @@
 					(e.location ? '<div class="nous-ag-sub">' + esc(e.location) + '</div>' : '') +
 					(e.description ? '<div class="nous-ag-sub">' + esc(e.description.slice(0, 300)) + '</div>' : '') + '</div>' +
 					(e.source === 'local' || e.source.indexOf('dav:') === 0 ?
-						'<button class="nous-ag-act" title="Editar" data-eedit="' + e.id + '">✎</button>' +
-						'<button class="nous-ag-act" title="Apagar" data-edel="' + e.id + '">🗑</button>' : '') + '</div>';
+						'<button class="nous-ag-act" title="Editar" data-eedit="' + e.id + '">' + NousIcone('lapis') + '</button>' +
+						'<button class="nous-ag-act" title="Apagar" data-edel="' + e.id + '">' + NousIcone('lixo') + '</button>' : '') + '</div>';
 			});
 			html += eventForm(accounts) + davHtml(accounts) + subsHtml(subs);
 			box.innerHTML = html;
@@ -551,7 +551,7 @@
 	}
 
 	function davCalOptions(accounts, selected) {
-		var out = '<option value="">So neste computador</option>';
+		var out = '<option value="">Só neste computador</option>';
 		accounts.forEach(function (a) {
 			(a.calendars || []).forEach(function (c) {
 				if (!c.enabled) return;
@@ -576,7 +576,7 @@
 		var rep = repKeys.map(function (k) {
 			return '<option value="' + k + '"' + (k === rrKey ? ' selected' : '') + '>' + REPEAT_LABEL[k] + '</option>';
 		}).join('');
-		if (rrKey === '__keep') rep = '<option value="__keep" selected>Como esta (repeticao personalizada)</option>' + rep;
+		if (rrKey === '__keep') rep = '<option value="__keep" selected>Como está (repetição personalizada)</option>' + rep;
 		accounts.forEach(function (a) {
 			(a.calendars || []).forEach(function (c) { if (c.enabled && c.is_default && !defCal) defCal = c.id; });
 		});
@@ -603,7 +603,7 @@
 			opt('30', '30 min antes') + opt('60', '1 hora antes') + opt('1440', '1 dia antes') + '</select></div></div>' +
 			'<input id="nous-ag-el" placeholder="Local (opcional)" value="' + esc(ed ? ed.location : '') + '">' + calSel +
 			'<label class="nous-ag-lbl"><input id="nous-ag-ew" type="checkbox"' + (allDay ? ' checked' : '') + '>Dia inteiro</label><br><br>' +
-			'<button class="nous-ag-btn" id="nous-ag-eb" type="button">' + (ed ? 'Salvar alteracoes' : 'Salvar compromisso') + '</button>' +
+			'<button class="nous-ag-btn" id="nous-ag-eb" type="button">' + (ed ? 'Salvar alterações' : 'Salvar compromisso') + '</button>' +
 			(ed ? ' <button class="nous-ag-btn ghost" id="nous-ag-ex" type="button">Cancelar</button>' : '') +
 			'<span class="nous-ag-msg" id="nous-ag-em"></span></div>';
 	}
@@ -618,7 +618,7 @@
 	function davStatus(a) {
 		var now = Date.now() / 1000;
 		var t = a.last_ok ? 'Sincronizado ' + dayLabel(a.last_ok, now).toLowerCase() + ' ' + hm(a.last_ok) +
-			(a.last_summary ? ' - ' + a.last_summary : '') : (a.last_sync ? 'Ainda nao conseguiu sincronizar' : 'Ainda nao sincronizou');
+			(a.last_summary ? ' - ' + a.last_summary : '') : (a.last_sync ? 'Ainda não conseguiu sincronizar' : 'Ainda não sincronizou');
 		if (a.pending) t += ' - ' + a.pending + ' alteracao(oes) aguardando para subir';
 		return t;
 	}
@@ -627,13 +627,13 @@
 		var html = '<div class="nous-ag-h">Sincronizar com o servidor (CalDAV)</div><div class="nous-ag-form">';
 		if (!accounts.length) {
 			html += '<div class="nous-ag-hint">Mantenha o Nous e a sua agenda do iCloud, Nextcloud ou Fastmail iguais nos dois sentidos: ' +
-				'o que voce criar, mudar ou apagar aqui sobe, e o que mudar la desce. Use uma <b>senha de app</b> ' +
-				'(criada nas configuracoes de seguranca do servico), nao a sua senha normal. ' +
-				'<b>Google Agenda:</b> o Google nao aceita senha de app no CalDAV, entao la so e possivel trazer a agenda ' +
-				'(somente leitura) pelo endereco secreto iCal, logo abaixo em "Outros calendarios".</div>' +
-				'<span class="nous-ag-lbl">Servico</span><select id="nous-dv-p">' +
+				'o que você criar, mudar ou apagar aqui sobe, e o que mudar lá desce. Use uma <b>senha de app</b> ' +
+				'(criada nas configurações de segurança do serviço), não a sua senha normal. ' +
+				'<b>Google Agenda:</b> o Google não aceita senha de app no CalDAV, então lá só e possível trazer a agenda ' +
+				'(somente leitura) pelo endereço secreto iCal, logo abaixo em "Outros calendários".</div>' +
+				'<span class="nous-ag-lbl">Serviço</span><select id="nous-dv-p">' +
 				Object.keys(DAV_PRESETS).map(function (k) { return '<option value="' + k + '">' + DAV_PRESETS[k][1] + '</option>'; }).join('') +
-				'</select><input id="nous-dv-u" placeholder="Endereco do servidor (https://...)" value="' + DAV_PRESETS.icloud[0] + '">' +
+				'</select><input id="nous-dv-u" placeholder="Endereço do servidor (https://...)" value="' + DAV_PRESETS.icloud[0] + '">' +
 				'<input id="nous-dv-n" placeholder="Usuario (e-mail ou Apple ID)" autocomplete="off">' +
 				'<input id="nous-dv-s" type="password" placeholder="Senha de app" autocomplete="new-password">' +
 				'<button class="nous-ag-btn" id="nous-dv-go" type="button">Conectar</button>';
@@ -644,18 +644,18 @@
 				'<span class="nous-ag-tag">' + esc(a.username) + '</span></div>' +
 				'<div class="nous-ag-sub' + (a.last_error ? ' nous-ag-bad' : '') + '">' +
 				esc(a.last_error ? 'Problema: ' + a.last_error : davStatus(a)) + '</div></div></div>' +
-				'<div class="nous-ag-hint" style="margin-top:8px">' + (any ? 'Calendarios sincronizados (a bolinha marca onde ficam os compromissos novos):' :
-					'Conectado! Marque os calendarios que o Nous deve sincronizar:') + '</div>';
+				'<div class="nous-ag-hint" style="margin-top:8px">' + (any ? 'Calendários sincronizados (a bolinha marca onde ficam os compromissos novos):' :
+					'Conectado! Marque os calendários que o Nous deve sincronizar:') + '</div>';
 			cals.forEach(function (c) {
 				html += '<div class="nous-ag-chk" style="justify-content:space-between"><label style="display:flex;gap:6px;align-items:center;flex:1">' +
 					'<input type="checkbox" data-dcal="' + c.id + '"' + (c.enabled ? ' checked' : '') + '> ' + esc(c.name) + '</label>' +
-					'<label title="Calendario padrao para compromissos novos" style="font-size:11px;opacity:.7"><input type="radio" name="nous-dv-def" data-ddef="' + c.id + '"' +
+					'<label title="Calendário padrão para compromissos novos" style="font-size:11px;opacity:.7"><input type="radio" name="nous-dv-def" data-ddef="' + c.id + '"' +
 					(c.is_default ? ' checked' : '') + '></label></div>' +
 					(c.last_error ? '<div class="nous-ag-sub nous-ag-bad">' + esc(c.last_error) + '</div>' : '');
 			});
-			html += '<div class="nous-ag-hint">Desmarcar um calendario tira os compromissos dele do Nous (no servidor nada e apagado). ' +
-				'Se o mesmo compromisso mudar aqui e la ao mesmo tempo, vale o do servidor e a sua versao fica guardada ' +
-				'com "(versao do Nous)" no nome, com um aviso.</div>' +
+			html += '<div class="nous-ag-hint">Desmarcar um calendário tira os compromissos dele do Nous (no servidor nada e apagado). ' +
+				'Se o mesmo compromisso mudar aqui e lá ao mesmo tempo, vale o do servidor e a sua versão fica guardada ' +
+				'com "(versão do Nous)" no nome, com um aviso.</div>' +
 				'<button class="nous-ag-btn" data-dsave="' + a.id + '" type="button">Salvar escolha</button> ' +
 				'<button class="nous-ag-btn ghost" data-dsync="' + a.id + '" type="button">Sincronizar agora</button> ' +
 				'<button class="nous-ag-btn ghost" data-ddis="' + a.id + '" type="button">Desconectar</button>';
@@ -728,10 +728,10 @@
 	}
 
 	function subsHtml(subs) {
-		var html = '<div class="nous-ag-h">Outros calendarios</div><div class="nous-ag-form">' +
-			'<div class="nous-ag-hint">Traga o Google Agenda, o Outlook ou o iCloud: copie o endereco ' +
-			'<b>iCal</b> da sua agenda (no Google: Configuracoes &gt; sua agenda &gt; "Endereco secreto no formato iCal") ' +
-			'e cole aqui. O Nous atualiza de hora em hora (so leitura).</div>' +
+		var html = '<div class="nous-ag-h">Outros calendários</div><div class="nous-ag-form">' +
+			'<div class="nous-ag-hint">Traga o Google Agenda, o Outlook ou o iCloud: copie o endereço ' +
+			'<b>iCal</b> da sua agenda (no Google: Configurações &gt; sua agenda &gt; "Endereço secreto no formato iCal") ' +
+			'e cole aqui. O Nous atualiza de hora em hora (só leitura).</div>' +
 			'<div class="nous-ag-row"><input id="nous-ag-sn" placeholder="Nome (ex.: Trabalho)" style="flex:.5">' +
 			'<input id="nous-ag-su" placeholder="https://... .ics"></div>' +
 			'<button class="nous-ag-btn" id="nous-ag-sb" type="button">Assinar</button> ' +
@@ -741,7 +741,7 @@
 			var st = s.last_error ? 'erro: ' + s.last_error : (s.last_sync ? 'atualizado ' + dayLabel(s.last_sync, Date.now() / 1000).toLowerCase() + ' ' + hm(s.last_sync) : 'aguardando');
 			html += '<div class="nous-ag-item" style="margin-top:6px"><div class="nous-ag-main"><div class="nous-ag-tt">' + esc(s.name) + '</div>' +
 				'<div class="nous-ag-sub">' + esc(st) + '</div></div>' +
-				'<button class="nous-ag-act" title="Remover" data-sdel="' + s.id + '">🗑</button></div>';
+				'<button class="nous-ag-act" title="Remover" data-sdel="' + s.id + '">' + NousIcone('lixo') + '</button></div>';
 		});
 		html += '<div class="nous-ag-row" style="margin-top:8px"><label class="nous-ag-btn ghost" style="text-align:center">' +
 			'Importar arquivo .ics<input id="nous-ag-if" type="file" accept=".ics,text/calendar" style="display:none"></label>' +
@@ -762,7 +762,7 @@
 		});
 		box.querySelectorAll('[data-edel]').forEach(function (b) {
 			b.addEventListener('click', function () {
-				window.NousUI.pede('Apagar este compromisso (e as repeticoes)?').then(function (sim) {
+				window.NousUI.pede('Apagar este compromisso (e as repetições)?').then(function (sim) {
 					if (!sim) return;
 					api('POST', '/events/delete', { id: b.getAttribute('data-edel') }).then(function () { renderCal(box); });
 				});
@@ -779,7 +779,7 @@
 		bindDav(box);
 		box.querySelectorAll('[data-sdel]').forEach(function (b) {
 			b.addEventListener('click', function () {
-				window.NousUI.pede('Remover este calendario do Nous?').then(function (sim) {
+				window.NousUI.pede('Remover este calendário do Nous?').then(function (sim) {
 					if (!sim) return;
 					api('POST', '/subs/delete', { id: b.getAttribute('data-sdel') }).then(function () { renderCal(box); });
 				});
@@ -811,10 +811,10 @@
 		});
 		box.querySelector('#nous-ag-sb').addEventListener('click', function () {
 			var m = box.querySelector('#nous-ag-sm');
-			msg(m, 'Baixando o calendario...');
+			msg(m, 'Baixando o calendário...');
 			api('POST', '/subs', { name: box.querySelector('#nous-ag-sn').value, url: box.querySelector('#nous-ag-su').value, remind_min: 30 })
 				.then(function (d) {
-					if (d.imported < 0) msg(m, 'Assinado, mas o endereco nao respondeu. Confira se e o endereco iCal.', true);
+					if (d.imported < 0) msg(m, 'Assinado, mas o endereço não respondeu. Confira se e o endereço iCal.', true);
 					else setTimeout(function () { renderCal(box); }, 300);
 				})
 				.catch(function (err) { msg(m, err.message, true); });
@@ -833,7 +833,7 @@
 			}).then(function (d) {
 				window.NousUI.aviso(d.imported + ' compromisso(s) importado(s).');
 				renderCal(box);
-			}).catch(function (err) { window.NousUI.aviso('Nao consegui importar: ' + err.message); });
+			}).catch(function (err) { window.NousUI.aviso('Não consegui importar: ' + err.message); });
 		});
 	}
 
@@ -852,19 +852,19 @@
 			return '<option value="' + (i + 1) + '">' + d + '</option>';
 		}).join('');
 		return '<div class="nous-ag-h">Nova tarefa</div><div class="nous-ag-form" id="nous-ag-tf">' +
-			'<div class="nous-ag-hint">O Nous faz sozinho, no horario marcado, mesmo com o navegador fechado. ' +
+			'<div class="nous-ag-hint">O Nous faz sozinho, no horário marcado, mesmo com o navegador fechado. ' +
 			'O resultado vira uma nota e um aviso.</div>' +
-			'<div class="nous-ag-row"><button class="nous-ag-btn ghost" data-tpl="bomdia" type="button">☀ Bom dia as 8h</button>' +
-			'<button class="nous-ag-btn ghost" data-tpl="emails" type="button">✉ E-mails as 18h</button></div><br>' +
-			'<input id="nous-ag-tn" placeholder="Nome (ex.: Noticias de IA)">' +
+			'<div class="nous-ag-row"><button class="nous-ag-btn ghost" data-tpl="bomdia" type="button">' + NousIcone('sol') + ' Bom dia às 8h</button>' +
+			'<button class="nous-ag-btn ghost" data-tpl="emails" type="button">' + NousIcone('mail') + ' E-mails às 18h</button></div><br>' +
+			'<input id="nous-ag-tn" placeholder="Nome (ex.: Notícias de IA)">' +
 			'<span class="nous-ag-lbl">O que fazer</span><select id="nous-ag-tk">' + kinds + '</select>' +
-			'<textarea id="nous-ag-tp" placeholder="Ex.: pesquise as principais noticias de inteligencia artificial da semana"></textarea>' +
+			'<textarea id="nous-ag-tp" placeholder="Ex.: pesquise as principais notícias de inteligência artificial da semana"></textarea>' +
 			'<div class="nous-ag-row"><div><span class="nous-ag-lbl">Quando</span><select id="nous-ag-tq">' +
 			'<option value="diario">Todo dia</option><option value="dias_uteis">Segunda a sexta</option>' +
-			'<option value="semanal">Toda semana</option><option value="mensal">Todo mes</option>' +
+			'<option value="semanal">Toda semana</option><option value="mensal">Todo mês</option>' +
 			'<option value="uma_vez">Uma vez</option></select></div>' +
 			'<div id="nous-ag-tw-wrap" style="display:none"><span class="nous-ag-lbl">Dia</span><select id="nous-ag-tw">' + wd + '</select></div>' +
-			'<div id="nous-ag-tm-wrap" style="display:none"><span class="nous-ag-lbl">Dia do mes</span><input id="nous-ag-tm" type="number" min="1" max="31" value="1"></div>' +
+			'<div id="nous-ag-tm-wrap" style="display:none"><span class="nous-ag-lbl">Dia do mês</span><input id="nous-ag-tm" type="number" min="1" max="31" value="1"></div>' +
 			'<div id="nous-ag-to-wrap" style="display:none"><span class="nous-ag-lbl">Data</span><input id="nous-ag-to" type="date"></div>' +
 			'<div><span class="nous-ag-lbl">Hora</span><input id="nous-ag-th" type="time" value="08:00"></div></div>' +
 			'<span class="nous-ag-lbl">Quando me avisar</span><select id="nous-ag-ta">' + avisos + '</select>' +
@@ -872,7 +872,7 @@
 			'lendo o resultado; na dúvida, ele avisa. Sem aviso, também não vira nota nem e-mail.</div>' +
 			'<span class="nous-ag-lbl">Quando terminar, rodar em seguida (recebe este resultado)</span>' +
 			'<select id="nous-ag-tc">' + chain + '</select>' +
-			'<label class="nous-ag-lbl"><input id="nous-ag-te" type="checkbox">Enviar o resultado para o meu e-mail (precisa do Assistente de Email)</label><br><br>' +
+			'<label class="nous-ag-lbl"><input id="nous-ag-te" type="checkbox">Enviar o resultado para o meu e-mail (precisa do Assistente de E-mail)</label><br><br>' +
 			'<button class="nous-ag-btn" id="nous-ag-tb" type="button">Criar tarefa</button>' +
 			'<span class="nous-ag-msg" id="nous-ag-tmsg"></span></div>';
 	}
@@ -881,8 +881,8 @@
 	function lastInfo(t) {
 		if (t.last_status === 'tentando') return 'sem resposta do motor de IA, vou tentar de novo às ' + hm(t.next_run);
 		if (t.last_status === 'pulada') return esc(t.last_error || 'não rodou na hora marcada');
-		if (!t.last_run) return 'ainda nao rodou';
-		var quando = 'ultima vez: ' + dayLabel(t.last_run, Date.now() / 1000).toLowerCase() + ' ' + hm(t.last_run);
+		if (!t.last_run) return 'ainda não rodou';
+		var quando = 'última vez: ' + dayLabel(t.last_run, Date.now() / 1000).toLowerCase() + ' ' + hm(t.last_run);
 		if (t.last_status === 'erro') return quando + ' (falhou' + (t.last_error ? ': ' + esc(t.last_error) : '') + ')';
 		if (t.last_status === 'sem_novidade') return quando + ' (sem novidade, não avisei)';
 		return quando;
@@ -899,14 +899,14 @@
 				if (t.then_task && names[t.then_task]) t.quando += ' · depois: ' + names[t.then_task];
 				var last = running ? 'rodando agora...' : lastInfo(t);
 				html += '<div class="nous-ag-item"><button class="nous-ag-act" title="' + (t.enabled ? 'Pausar' : 'Ativar') +
-					'" data-ton="' + t.id + '" data-v="' + (t.enabled ? 0 : 1) + '">' + (t.enabled ? '⏸' : '▶') + '</button>' +
+					'" data-ton="' + t.id + '" data-v="' + (t.enabled ? 0 : 1) + '">' + NousIcone(t.enabled ? 'pausar' : 'tocar') + '</button>' +
 					'<div class="nous-ag-main"><div class="nous-ag-tt">' + esc(t.name) + '<span class="nous-ag-tag">' + KIND_LABEL[t.kind] + '</span>' +
 					(t.aviso && t.aviso !== 'sempre' ? '<span class="nous-ag-tag">' + AVISO_LABEL[t.aviso] + '</span>' : '') + '</div>' +
 					'<div class="nous-ag-sub">' + esc(t.quando) + (t.enabled ? '' : ' (pausada)') + ' · ' + last + '</div>' +
 					(t.prompt ? '<div class="nous-ag-sub">' + esc(t.prompt.slice(0, 200)) + '</div>' : '') + '</div>' +
-					(t.last_note ? '<button class="nous-ag-act" title="Ver resultado" data-tview="1">📄</button>' : '') +
-					'<button class="nous-ag-act" title="Rodar agora" data-trun="' + t.id + '">⚡</button>' +
-					'<button class="nous-ag-act" title="Apagar" data-tdel="' + t.id + '">🗑</button></div>';
+					(t.last_note ? '<button class="nous-ag-act" title="Ver resultado" data-tview="1">' + NousIcone('doc') + '</button>' : '') +
+					'<button class="nous-ag-act" title="Rodar agora" data-trun="' + t.id + '">' + NousIcone('raio') + '</button>' +
+					'<button class="nous-ag-act" title="Apagar" data-tdel="' + t.id + '">' + NousIcone('lixo') + '</button></div>';
 			});
 			box.innerHTML = html + taskForm(d.tasks);
 			bindTasks(box, d.running.length > 0);
@@ -994,7 +994,7 @@
 				items.forEach(function (n) {
 					var el = document.createElement('div');
 					el.className = 'nous-ag-toast';
-					var icon = n.kind === 'tarefa' ? '⚡ ' : n.kind === 'compromisso' ? '📅 ' : n.kind === 'sincronizacao' ? '🔄 ' : '⏰ ';
+					var icon = NousIcone(n.kind === 'tarefa' ? 'raio' : n.kind === 'compromisso' ? 'cal' : n.kind === 'sincronizacao' ? 'girar' : 'relogio') + ' ';
 					el.innerHTML = '<b>' + icon + esc(n.title) + '</b>' + (n.body ? '<span>' + esc(n.body.slice(0, 220)) + '</span>' : '');
 					el.addEventListener('click', function () {
 						el.remove();

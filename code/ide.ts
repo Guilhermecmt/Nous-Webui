@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import * as pty from '@lydell/node-pty';
 import * as F from './ferramentas.ts';
-import { FOLHA_PALETAS } from './aparencia.ts';
+import { FOLHA_PALETAS, LETRA } from './aparencia.ts';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const NM = path.join(AQUI, 'node_modules');
@@ -30,10 +30,11 @@ const ESTATICOS: [string, string][] = [
 export function estatico(url: string, res: http.ServerResponse): boolean {
   let rota = url.split('?')[0];
   if (rota === '/' || rota === '/index.html') rota = '/ide/index.html';
-  /* as paletas de cores do Nous (branding/nous-paletas.css): so' esse arquivo da pasta */
-  if (rota === '/tema/nous-paletas.css' && fs.existsSync(FOLHA_PALETAS)) {
-    res.writeHead(200, { 'Content-Type': TIPOS['.css'], 'Cache-Control': 'no-cache' });
-    fs.createReadStream(FOLHA_PALETAS).pipe(res);
+  /* as cores e a letra do Nous (branding/): so' esses dois arquivos da pasta */
+  const tema = ({ '/tema/nous-paletas.css': FOLHA_PALETAS, '/tema/instrument.woff2': LETRA } as Record<string, string>)[rota];
+  if (tema && fs.existsSync(tema)) {
+    res.writeHead(200, { 'Content-Type': TIPOS[path.extname(tema)], 'Cache-Control': 'no-cache' });
+    fs.createReadStream(tema).pipe(res);
     return true;
   }
   for (const [pref, dir] of ESTATICOS) {
@@ -85,12 +86,12 @@ export function renomear(raiz: string, de: string, para: string) {
 /* Apagar manda para a Lixeira do Windows (da para recuperar). */
 export function apagar(raiz: string, caminho: string): Promise<void> {
   const abs = F.resolver(raiz, caminho);
-  if (abs === path.resolve(raiz)) return Promise.reject(new Error('nao da para apagar a pasta do projeto'));
+  if (abs === path.resolve(raiz)) return Promise.reject(new Error('não dá para apagar a pasta do projeto'));
   const pasta = fs.statSync(abs).isDirectory();
   const ps = `Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::Delete${pasta ? 'Directory' : 'File'}($env:ALVO, 'OnlyErrorDialogs', 'SendToRecycleBin')`;
   return new Promise((ok, erro) => {
     execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { env: { ...process.env, ALVO: abs }, windowsHide: true },
-      (e) => (e ? erro(new Error('nao consegui apagar: ' + e.message)) : ok()));
+      (e) => (e ? erro(new Error('não consegui apagar: ' + e.message)) : ok()));
   });
 }
 
@@ -194,7 +195,7 @@ export async function gitDescartar(raiz: string, caminho: string, novo: boolean)
 /* Abre um arquivo do projeto no programa padrao do Windows (entregas do agente). */
 export function abrirNoSistema(raiz: string, caminho: string) {
   const abs = F.resolver(raiz, caminho);
-  if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) throw new Error('arquivo nao encontrado: ' + caminho);
+  if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) throw new Error('arquivo não encontrado: ' + caminho);
   spawn('explorer.exe', [abs], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
 }
 

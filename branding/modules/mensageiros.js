@@ -249,7 +249,7 @@
 		var b = document.createElement('button');
 		b.id = 'nous-msg-open';
 		b.type = 'button';
-		b.textContent = '💬 Telegram e WhatsApp';
+		b.innerHTML = NousIcone('balao') + ' Telegram e WhatsApp';
 		b.addEventListener('click', abrir);
 		body.appendChild(b);
 	}

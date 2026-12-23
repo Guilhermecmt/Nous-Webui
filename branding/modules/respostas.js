@@ -10,10 +10,10 @@
 	'use strict';
 
 	var PEDIDOS = {
-		curto: ['Reescreva a sua ultima resposta de forma mais curta e direta, mantendo o essencial.',
+		curto: ['Reescreva a sua última resposta de forma mais curta e direta, mantendo o essencial.',
 			'Reescreva este texto de forma mais curta e direta, mantendo o essencial:'],
-		simples: ['Explique a sua ultima resposta de um jeito mais simples, com palavras do dia a dia, como para alguem que nao conhece o assunto.',
-			'Explique este texto de um jeito mais simples, com palavras do dia a dia, como para alguem que nao conhece o assunto:']
+		simples: ['Explique a sua última resposta de um jeito mais simples, com palavras do dia a dia, como para alguém que não conhece o assunto.',
+			'Explique este texto de um jeito mais simples, com palavras do dia a dia, como para alguém que não conhece o assunto:']
 	};
 
 	function injectStyle() {
@@ -24,7 +24,7 @@
 			'.nous-rw{display:inline-flex;flex-wrap:wrap;gap:2px;align-self:center;margin-left:4px;min-width:0;transition:opacity .15s}' +
 			'.nous-rw.nous-rw-hover{opacity:0}[id^="message-"]:hover .nous-rw.nous-rw-hover{opacity:1}' +
 			'.nous-rw button{padding:3px 7px;border:none;border-radius:8px;background:none;cursor:pointer;' +
-			'font:500 11.5px Inter,system-ui,sans-serif;color:var(--nous-acc-txt);white-space:nowrap}' +
+			'font:500 11.5px var(--nous-letra);color:var(--nous-acc-txt);white-space:nowrap}' +
 			'.dark .nous-rw button{color:var(--nous-acc-txt)}.nous-rw button:hover{background:rgba(var(--nous-acc-rgb),.14)}' +
 			/* celular: so' o icone (o texto fica no title); sem isto a fileira alargava a pagina */
 			'@media (max-width:640px){.nous-rw .nous-rw-t{display:none}.nous-rw button{padding:3px 6px;font-size:14px}}';
@@ -112,9 +112,9 @@
 			if (!box) {
 				box = document.createElement('span');
 				box.className = 'nous-rw';
-				box.innerHTML = '<button type="button" data-rw="curto" title="Mais curto: pedir uma versao mais curta">✂<span class="nous-rw-t"> Mais curto</span></button>' +
-					'<button type="button" data-rw="simples" title="Mais simples: pedir uma explicacao mais simples">🙂<span class="nous-rw-t"> Mais simples</span></button>' +
-					'<button type="button" data-rw="doc" title="Documento: abrir esta resposta para editar e baixar em Word/PDF">📝<span class="nous-rw-t"> Documento</span></button>';
+				box.innerHTML = '<button type="button" data-rw="curto" title="Mais curto: pedir uma versão mais curta">' + NousIcone('tesoura') + '<span class="nous-rw-t"> Mais curto</span></button>' +
+					'<button type="button" data-rw="simples" title="Mais simples: pedir uma explicação mais simples">' + NousIcone('rosto') + '<span class="nous-rw-t"> Mais simples</span></button>' +
+					'<button type="button" data-rw="doc" title="Documento: abrir esta resposta para editar e baixar em Word/PDF">' + NousIcone('doc') + '<span class="nous-rw-t"> Documento</span></button>';
 				box.addEventListener('click', function (e) {
 					var b = e.target.closest('[data-rw]');
 					if (b) acao(b.getAttribute('data-rw'), msg);

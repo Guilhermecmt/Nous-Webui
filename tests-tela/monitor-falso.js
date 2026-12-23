@@ -51,14 +51,13 @@ const MONITOR = {
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
 
-const PALETAS = [['ouro', 'Ouro'], ['pitaya', 'Pitaya'], ['maracuja', 'Maracujá'], ['melancia', 'Melancia'],
-  ['ametista', 'Ametista e Sol'], ['ceu', 'Céu e Flamingo'], ['mata', 'Mata']].map(([id, nome]) => ({ id, nome, tag: '' }));
+const PALETAS = require('../branding/fundos.json').fundos.map(({ id, nome, tag, modo }) => ({ id, nome, tag, modo }));
 
 /* inicio.paleta: o que o "aparencia.json" guarda; inicio.atrasoAparencia: ms ate'
  * responder /aparencia; inicio.aparenciaFora: /aparencia nao responde (monitor fora) */
 async function ligarMonitor(page, inicio) {
   const m = { mensageiros: 'desligado', celular: 'desligado', extra: {}, recebidos: [], corpos: [], instalados: ['modelo-a', 'modelo-b'],
-    paleta: 'ouro', atrasoAparencia: 0, aparenciaFora: false };
+    paleta: 'serra', atrasoAparencia: 0, aparenciaFora: false };
   Object.assign(m, inicio);
 
   await page.route(/^http:\/\/127\.0\.0\.1:899\d\//, async (rota) => {

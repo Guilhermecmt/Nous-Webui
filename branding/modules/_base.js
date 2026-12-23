@@ -40,21 +40,21 @@
 			'#nous-toasts{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:10050;display:flex;' +
 			'flex-direction:column;gap:8px;align-items:center;pointer-events:none;max-width:92vw}' +
 			'.nous-toast{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 14px;border-radius:12px;' +
-			'font:500 13px Inter,system-ui,sans-serif;color:var(--nd-txt);background:var(--nd-bg);border:1px solid ' + g + '.45);' +
+			'font:500 13px var(--nous-letra);color:var(--nd-txt);background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid ' + g + '.45);' +
 			'box-shadow:0 10px 30px var(--nd-sombra);animation:nous-toast-in .18s ease-out}' +
 			'.nous-toast.erro{border-color:rgba(220,80,80,.6)}.nous-toast.erro .nous-toast-i{color:var(--nd-perigo)}' +
 			'.nous-toast-i{color:var(--nd-texto-ouro);font-weight:700}' +
 			'.nous-toast button{border:1px solid ' + g + '.5);background:' + g + '.18);color:var(--nd-texto-ouro);border-radius:8px;' +
-			'padding:4px 10px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}.nous-toast button:hover{background:' + g + '.32)}' +
+			'padding:4px 10px;font:600 12px var(--nous-letra);cursor:pointer}.nous-toast button:hover{background:' + g + '.32)}' +
 			'.nous-toast.sai{opacity:0;transform:translateY(6px);transition:all .2s}' +
 			'@keyframes nous-toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
 			'#nous-cf-ov{position:fixed;inset:0;z-index:10040;background:var(--nd-veu);display:flex;align-items:center;justify-content:center;' +
-			'backdrop-filter:blur(2px)}' +
-			'#nous-cf{width:380px;max-width:90vw;padding:18px 18px 14px;border-radius:16px;background:var(--nd-bg);' +
-			'border:1px solid ' + g + '.45);box-shadow:0 16px 48px var(--nd-sombra);font:13px/1.55 Inter,system-ui,sans-serif;color:var(--nd-txt)}' +
-			'#nous-cf h3{margin:0 0 6px;font:600 15px Cinzel,Georgia,serif;letter-spacing:.04em;color:var(--nd-texto-ouro)}' +
+			'}' +
+			'#nous-cf{width:380px;max-width:90vw;padding:18px 18px 14px;border-radius:16px;background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);' +
+			'border:1px solid ' + g + '.45);box-shadow:0 16px 48px var(--nd-sombra);font:13px/1.55 var(--nous-letra);color:var(--nd-txt)}' +
+			'#nous-cf h3{margin:0 0 6px;font:600 16px var(--nous-letra);letter-spacing:-.01em;color:var(--nd-txt)}' +
 			'#nous-cf p{margin:0 0 14px;opacity:.85}#nous-cf .nous-cf-row{display:flex;gap:8px;justify-content:flex-end}' +
-			'#nous-cf button{padding:7px 14px;border-radius:9px;cursor:pointer;font:600 13px Inter,system-ui,sans-serif;' +
+			'#nous-cf button{padding:7px 14px;border-radius:9px;cursor:pointer;font:600 13px var(--nous-letra);' +
 			'border:1px solid ' + g + '.45);background:transparent;color:var(--nd-texto-ouro)}' +
 			'#nous-cf button.ok{background:' + g + '.25)}#nous-cf button.ok:hover{background:' + g + '.4)}' +
 			'#nous-cf button.ok.perigo{background:rgba(200,60,60,.14);border-color:rgba(220,80,80,.6);color:var(--nd-perigo)}' +
@@ -63,11 +63,11 @@
 
 			/* dialogo: a moldura e as pecas que as janelas repetiam */
 			'.nous-dlg-ov{position:fixed;inset:0;z-index:10001;background:var(--nd-veu);display:flex;align-items:center;' +
-			'justify-content:center;backdrop-filter:blur(3px)}.nous-dlg-ov.nous-hidden{display:none}' +
-			'.nous-dlg{width:500px;max-width:95vw;max-height:88vh;overflow-y:auto;font:13px/1.55 Inter,system-ui,sans-serif;color:var(--nd-txt);' +
-			'background:var(--nd-bg);border:1px solid ' + g + '.4);border-radius:16px;box-shadow:0 16px 48px var(--nd-sombra);outline:none}' +
+			'justify-content:center;}.nous-dlg-ov.nous-hidden{display:none}' +
+			'.nous-dlg{width:500px;max-width:95vw;max-height:88vh;overflow-y:auto;font:13px/1.55 var(--nous-letra);color:var(--nd-txt);' +
+			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid ' + g + '.4);border-radius:16px;box-shadow:0 16px 48px var(--nd-sombra);outline:none}' +
 			'.nous-dlg-head{display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid var(--nd-linha)}' +
-			'.nous-dlg-tit{flex:1;font:600 16px Cinzel,Georgia,serif;letter-spacing:.05em;color:var(--nd-texto-ouro)}' +
+			'.nous-dlg-tit{flex:1;font:600 16px var(--nous-letra);letter-spacing:-.01em;color:var(--nd-txt)}' +
 			'.nous-dlg-x{background:none;border:none;color:var(--nd-mut);cursor:pointer;font-size:19px}.nous-dlg-x:hover{color:var(--nd-txt)}' +
 			'.nous-dlg button:focus-visible,.nous-dlg a:focus-visible{outline:2px solid var(--nd-ouro);outline-offset:2px}' +
 			'.nous-dlg-corpo{padding:14px 16px 18px}.nous-dlg-corpo p{margin:0 0 10px}' +
@@ -76,10 +76,10 @@
 			'.nous-dlg-aviso.erro{border-color:rgba(220,80,80,.55);background:rgba(200,60,60,.12)}' +
 			'.nous-dlg-aviso b{color:var(--nd-texto-ouro)}.nous-dlg-mut{font-size:12px;color:var(--nd-mut)}' +
 			'.nous-dlg-btn{padding:8px 14px;border:1px solid ' + g + '.5);border-radius:9px;cursor:pointer;background:' + g + '.16);' +
-			'color:var(--nd-texto-ouro);font:600 13px Inter,system-ui,sans-serif;margin:2px 8px 2px 0}.nous-dlg-btn:hover{background:' + g + '.3)}' +
+			'color:var(--nd-texto-ouro);font:600 13px var(--nous-letra);margin:2px 8px 2px 0}.nous-dlg-btn:hover{background:' + g + '.3)}' +
 			'.nous-dlg-btn:disabled{opacity:.5;cursor:default}.nous-dlg-btn.sec{background:transparent}' +
 			'.nous-dlg-btn.perigo{border-color:rgba(220,80,80,.6);color:var(--nd-perigo);background:transparent}' +
-			'.nous-dlg-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--nd-texto-ouro);margin:16px 0 6px}' +
+			'.nous-dlg-h{font-size:13px;font-weight:600;color:var(--nd-texto-ouro);margin:16px 0 6px}' +
 			'.nous-dlg-in{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid ' + g + '.35);border-radius:9px;background:var(--nd-campo);' +
 			'color:var(--nd-txt);font:13px ui-monospace,Consolas,monospace;margin:4px 0 8px}' +
 			'.nous-dlg-qr{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}' +
@@ -87,7 +87,7 @@
 			'.nous-dlg-ap{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--nd-linha)}' +
 			'.nous-dlg-ap div:first-child{flex:1;min-width:0}.nous-dlg-ap b{display:block}' +
 			'.nous-dlg-ap button{padding:4px 10px;border:1px solid rgba(220,80,80,.5);border-radius:8px;background:transparent;' +
-			'color:var(--nd-perigo);cursor:pointer;font:600 12px Inter,system-ui,sans-serif}' +
+			'color:var(--nd-perigo);cursor:pointer;font:600 12px var(--nous-letra)}' +
 			'.nous-dlg-pt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#3fbf78}' +
 			'.nous-dlg-pt.off{background:#888}.nous-dlg-pt.erro{background:#e06060}';
 		document.head.appendChild(st);
@@ -328,7 +328,7 @@
 		var verbo = (titulo.match(/^(Apagar|Remover|Enviar|Descadastrar|Zerar|Excluir)/i) || [])[1];
 		var perigo = /^(Apagar|Remover|Descadastrar|Zerar|Excluir)/i.test(titulo);
 		if (/nao pode ser desfeit|não pode ser desfeit/i.test(texto)) perigo = true;
-		return confirmar(resto || (perigo ? 'Nao da para desfazer.' : ''), Object.assign({
+		return confirmar(resto || (perigo ? 'Não da para desfazer.' : ''), Object.assign({
 			titulo: titulo, ok: verbo ? verbo.charAt(0).toUpperCase() + verbo.slice(1).toLowerCase() : 'Continuar', perigo: perigo
 		}, op || {}));
 	}
@@ -340,14 +340,14 @@
 		return toast(texto, { tipo: tipo, ms: tipo === 'erro' ? 6000 : 3500 });
 	}
 
-	/* titulos de todos os paineis na fonte da marca (Cinzel, a do NOUS) */
+	/* titulos de todos os paineis na letra do Nous */
 	function injectTitulos() {
 		if (document.getElementById('nous-titulos-style')) return;
 		var st = document.createElement('style');
 		st.id = 'nous-titulos-style';
 		st.textContent = ['voice', 'email', 'gal', 'mem', 'store', 'ag', 'cp', 'dg', 'pdf', 'em', 'sk', 'rp', 'ed'].map(function (k) {
 			return '#nous-' + k + '-head span:first-of-type';
-		}).join(',') + '{font-family:Cinzel,Georgia,serif!important;font-weight:600!important;letter-spacing:.05em}';
+		}).join(',') + '{font-family:var(--nous-letra)!important;font-weight:600!important;letter-spacing:-.01em;color:var(--nd-txt)!important}';
 		document.head.appendChild(st);
 	}
 

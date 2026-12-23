@@ -74,7 +74,7 @@ def listar():
             continue
         d = ler(f[:-5])
         if d:
-            out.append({"id": d["id"], "titulo": d.get("titulo") or "Sem titulo",
+            out.append({"id": d["id"], "titulo": d.get("titulo") or "Sem título",
                         "atualizado": d.get("atualizado", 0), "palavras": _palavras(d.get("texto")),
                         "inicio": re.sub(r"\s+", " ", re.sub(r"[#*_>`|-]", "", d.get("texto") or ""))[:120].strip()})
     out.sort(key=lambda x: -x["atualizado"])
@@ -91,7 +91,7 @@ def resumo(doc):
 def salvar(did, titulo, texto, motivo=""):
     """Cria (did vazio) ou atualiza. motivo != "" tira uma foto da versao anterior."""
     agora = int(time.time())
-    titulo = re.sub(r"\s+", " ", titulo or "").strip()[:120] or "Sem titulo"
+    titulo = re.sub(r"\s+", " ", titulo or "").strip()[:120] or "Sem título"
     texto = (texto or "")[:500000]
     doc = ler(did) if did else None
     if not doc:
@@ -155,7 +155,7 @@ def prompt(texto, instrucao, ini=None, fim=None):
     elif not texto.strip():
         # documento vazio + pedido livre: "escreva uma carta pedindo reembolso..."
         if instrucao in ATALHOS.values():
-            raise ValueError("O documento esta vazio. Escreva algo, cole topicos ou diga o que quer que a IA escreva.")
+            raise ValueError("O documento está vazio. Escreva algo, cole tópicos ou diga o que quer que a IA escreva.")
         pre, alvo, suf = "", texto, ""
         user = (f"Escreva do zero o texto pedido abaixo, completo e pronto para usar, em Markdown. "
                 f"Onde faltar um dado (nome, data, valor), deixe entre colchetes, ex.: [seu nome].\n\nPEDIDO: {instrucao}")
@@ -163,7 +163,7 @@ def prompt(texto, instrucao, ini=None, fim=None):
         pre, alvo, suf = "", texto, ""
         user = f"INSTRUCAO: {instrucao}\n\nTEXTO:\n<<<\n{alvo}\n>>>"
     if len(alvo) > MAX_TRECHO:
-        raise ValueError("Trecho grande demais para o modelo de uma vez. Selecione uma parte do texto e peca de novo.")
+        raise ValueError("Trecho grande demais para o modelo de uma vez. Selecione uma parte do texto e peça de novo.")
     return [{"role": "system", "content": SISTEMA}, {"role": "user", "content": user}], pre, alvo, suf
 
 
@@ -185,9 +185,9 @@ def porque_regra(antes, depois):
     None = precisa do modelo (o modelo pequeno erra essas faceis)."""
     a, b = antes.strip(), depois.strip()
     if a == b:
-        return "So' espaco ou quebra de linha."
+        return "Só espaço ou quebra de linha."
     if a and b and a.lower() == b.lower():
-        return "Maiuscula/minuscula: " + ("comeco de frase ou nome proprio pede maiuscula." if b[:1].isupper() else "aqui vai minuscula.")
+        return "Maiúscula/minúscula: " + ("começo de frase ou nome próprio pede maiúscula." if b[:1].isupper() else "aqui vai minúscula.")
     if a and b and _sem_acento(a) == _sem_acento(b):
         return f'Acentuacao: o certo e\' "{b}".'
     so_pont = re.compile(r"^[\s.,;:!?…\"'()—–-]*$")

@@ -147,7 +147,7 @@ def add_routes(app, data_dir_fn):
     def so_computador(fn):
         async def h(request):
             if request.headers.get("X-Nous-Portao"):
-                return web.json_response({"erro": "Isto so' funciona no computador."}, status=403)
+                return web.json_response({"erro": "Isto só funciona no computador."}, status=403)
             return await fn(request)
         return h
 
@@ -260,6 +260,6 @@ def add_routes(app, data_dir_fn):
             if tem_canal(dd()):
                 subir(dd())
         except Exception as e:  # noqa: BLE001
-            print("[Nous][mensageiros] nao subiu: %s" % type(e).__name__, file=sys.stderr)
+            print("[Nous][mensageiros] não subiu: %s" % type(e).__name__, file=sys.stderr)
 
     app.on_startup.append(ao_iniciar)

@@ -11,7 +11,7 @@
 	var UI = window.NousUI || {};
 	var esc = UI.esc || function (s) { return String(s || ''); };
 	var ov = null;
-	var dlg = UI.dialogo({ id: 'nous-rp', titulo: '🔎 Relatorios de pesquisa' });
+	var dlg = UI.dialogo({ id: 'nous-rp', titulo: 'Relatórios de pesquisa' });
 
 	function injectStyle() {
 		if (document.getElementById('nous-rp-style')) return;
@@ -20,11 +20,11 @@
 			'#nous-reports-open{width:100%;margin-top:5px;padding:6px;border:1px solid ' + g + '.25);' +
 			'border-radius:8px;cursor:pointer;background:transparent;color:var(--nd-texto-ouro);font-weight:600;font-size:12px}' +
 			'#nous-reports-open:hover{background:' + g + '.12)}' +
-			'#nous-rp{width:600px;max-width:95vw;max-height:80vh;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;' +
-			'font-size:13px;color:var(--nd-txt);background:var(--nd-bg);border:1px solid ' + g + '.4);border-radius:16px;' +
+			'#nous-rp{width:600px;max-width:95vw;max-height:80vh;display:flex;flex-direction:column;font-family:var(--nous-letra);' +
+			'font-size:13px;color:var(--nd-txt);background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid ' + g + '.4);border-radius:16px;' +
 			'box-shadow:0 16px 48px var(--nd-sombra);overflow:hidden}' +
 			'#nous-rp-head{display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid ' + g + '.15)}' +
-			'#nous-rp-head span{flex:1;font:600 15px Cinzel,Georgia,serif;letter-spacing:.05em;color:var(--nd-texto-ouro)}' +
+			'#nous-rp-head span{flex:1;font:600 15px var(--nous-letra);letter-spacing:-.01em;color:var(--nd-texto-ouro)}' +
 			'.nous-rp-acts{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-self:center;max-width:52%}' +
 			'#nous-rp-body{overflow-y:auto;padding:12px 16px 16px}' +
 			'.nous-rp-item{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border-radius:10px;' +
@@ -47,7 +47,7 @@
 		var b = document.createElement('button');
 		b.id = 'nous-reports-open';
 		b.type = 'button';
-		b.textContent = '🔎 Relatorios';
+		b.innerHTML = NousIcone('lupa') + ' Relatórios';
 		b.addEventListener('click', open);
 		body.appendChild(b);
 	}
@@ -63,8 +63,8 @@
 		fetch(MON + '/research', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
 			var list = d.reports || [];
 			if (!list.length) {
-				box.innerHTML = '<div class="nous-rp-empty">Nenhum relatorio ainda.<br>Escolha "Pesquisa Profunda (Nous)" ' +
-					'no seletor de modelos e faca uma pergunta: o relatorio completo aparece aqui.</div>';
+				box.innerHTML = '<div class="nous-rp-empty">Nenhum relatório ainda.<br>Escolha "Pesquisa Profunda (Nous)" ' +
+					'no seletor de modelos e faça uma pergunta: o relatório completo aparece aqui.</div>';
 				return;
 			}
 			box.innerHTML = list.map(function (r) {
@@ -74,12 +74,12 @@
 					dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) +
 					' · ' + r.n_sources + ' fontes' + (r.domains && r.domains.length ? ' · ' + esc(r.domains.slice(0, 3).join(', ')) : '') +
 					'</div></a><span class="nous-rp-acts">' +
-					'<button class="nous-rp-exp" type="button" title="Conversar com a IA sobre este relatorio" data-exp="chat" data-rid="' + esc(r.id) + '">💬 Conversar</button>' +
+					'<button class="nous-rp-exp" type="button" title="Conversar com a IA sobre este relatório" data-exp="chat" data-rid="' + esc(r.id) + '">' + NousIcone('balao') + ' Conversar</button>' +
 					'<button class="nous-rp-exp" type="button" title="Baixar em PDF" data-exp="pdf" data-rid="' + esc(r.id) + '">PDF</button>' +
 					'<button class="nous-rp-exp" type="button" title="Baixar em Word" data-exp="docx" data-rid="' + esc(r.id) + '">Word</button>' +
-					'<button class="nous-rp-exp" type="button" title="Abrir nos Documentos para editar" data-exp="doc" data-rid="' + esc(r.id) + '">✎ Editar</button>' +
-					'<button class="nous-rp-exp" type="button" title="Copiar o texto com as fontes" data-exp="copiar" data-rid="' + esc(r.id) + '">📋</button>' +
-					'<button class="nous-rp-del" type="button" title="Apagar" aria-label="Apagar relatorio" data-id="' + esc(r.id) + '">🗑</button></span></div>';
+					'<button class="nous-rp-exp" type="button" title="Abrir nos Documentos para editar" data-exp="doc" data-rid="' + esc(r.id) + '">' + NousIcone('lapis') + ' Editar</button>' +
+					'<button class="nous-rp-exp" type="button" title="Copiar o texto com as fontes" data-exp="copiar" data-rid="' + esc(r.id) + '">' + NousIcone('copiar') + '</button>' +
+					'<button class="nous-rp-del" type="button" title="Apagar" aria-label="Apagar relatório" data-id="' + esc(r.id) + '">' + NousIcone('lixo') + '</button></span></div>';
 			}).join('');
 			function toast(t, op) { if (UI.toast) UI.toast(t, op); else if (op && op.tipo === 'erro') window.alert(t); }
 			box.querySelectorAll('[data-exp]').forEach(function (b) {
@@ -95,7 +95,7 @@
 							return r.json().then(function (d) { throw new Error(d.error || 'falhou'); });
 						}).then(function (res) {
 							if (fmt === 'doc') {
-								if (!window.NousDocs) throw new Error('os Documentos nao carregaram');
+								if (!window.NousDocs) throw new Error('os Documentos não carregaram');
 								dlg.fechar();
 								window.NousDocs.novo(q.slice(0, 100), res);
 								return;
@@ -113,11 +113,11 @@
 									document.execCommand('selectAll', false, null);
 									document.execCommand('insertText', false, m);
 								}
-								toast('O relatorio foi para o chat: escreva a sua pergunta no fim e envie.', { tipo: 'info' });
+								toast('O relatório foi para o chat: escreva a sua pergunta no fim e envie.', { tipo: 'info' });
 								return;
 							}
 							if (fmt === 'copiar') {
-								return navigator.clipboard.writeText(res).then(function () { toast('Relatorio copiado, com as fontes.'); });
+								return navigator.clipboard.writeText(res).then(function () { toast('Relatório copiado, com as fontes.'); });
 							}
 							var a = document.createElement('a');
 							a.href = URL.createObjectURL(res);
@@ -126,25 +126,25 @@
 							a.click();
 							setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 							toast('Baixado em ' + (fmt === 'pdf' ? 'PDF' : 'Word') + '.');
-						}).catch(function (e) { toast('Nao consegui: ' + e.message, { tipo: 'erro' }); })
+						}).catch(function (e) { toast('Não consegui: ' + e.message, { tipo: 'erro' }); })
 						.then(function () { b.disabled = false; b.textContent = old; });
 				});
 			});
 			box.querySelectorAll('[data-id]').forEach(function (b) {
 				b.addEventListener('click', function () {
-					var pede = UI.confirmar ? UI.confirmar('O relatorio some da biblioteca e do computador.',
-						{ titulo: 'Apagar relatorio?', ok: 'Apagar', perigo: true }) : Promise.resolve(window.confirm('Apagar este relatorio?'));
+					var pede = UI.confirmar ? UI.confirmar('O relatório some da biblioteca e do computador.',
+						{ titulo: 'Apagar relatório?', ok: 'Apagar', perigo: true }) : Promise.resolve(window.confirm('Apagar este relatório?'));
 					pede.then(function (sim) {
 						if (!sim) return;
 						fetch(MON + '/research/delete', {
 							method: 'POST', headers: { 'Content-Type': 'application/json' },
 							body: JSON.stringify({ id: b.getAttribute('data-id') })
-						}).then(function () { toast('Relatorio apagado.'); render(); });
+						}).then(function () { toast('Relatório apagado.'); render(); });
 					});
 				});
 			});
 		}).catch(function () {
-			box.innerHTML = '<div class="nous-rp-empty">O monitor do Nous nao esta no ar.</div>';
+			box.innerHTML = '<div class="nous-rp-empty">O monitor do Nous não está no ar.</div>';
 		});
 	}
 

@@ -13,7 +13,7 @@
 	var esc = UI.esc || function (s) { return String(s || ''); };
 	var LETRAS = ['A', 'B', 'C', 'D'];
 	var ov = null, tab = 'comparar';
-	var dlg = UI.dialogo({ id: 'nous-cp', titulo: '⚖ Comparar modelos',
+	var dlg = UI.dialogo({ id: 'nous-cp', titulo: 'Comparar modelos',
 		cabeca: '<button class="nous-cp-tab" data-t="comparar" type="button">Comparar</button>' +
 			'<button class="nous-cp-tab" data-t="placar" type="button">Placar</button>',
 		aoMontar: function (o) {
@@ -31,8 +31,8 @@
 		st.textContent =
 			'#nous-cmp-open{width:100%;margin-top:5px;padding:6px;border:1px solid ' + g + '.25);border-radius:8px;' +
 			'cursor:pointer;background:transparent;color:var(--nd-texto-ouro);font-weight:600;font-size:12px}#nous-cmp-open:hover{background:' + g + '.12)}' +
-			'#nous-cp{width:1100px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;' +
-			'font-size:13px;color:var(--nd-txt);background:var(--nd-bg);border:1px solid ' + g + '.4);border-radius:16px;' +
+			'#nous-cp{width:1100px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;font-family:var(--nous-letra);' +
+			'font-size:13px;color:var(--nd-txt);background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid ' + g + '.4);border-radius:16px;' +
 			'box-shadow:0 16px 48px var(--nd-sombra);overflow:hidden}' +
 			'#nous-cp-head{display:flex;align-items:center;gap:6px;padding:12px 16px 10px;border-bottom:1px solid ' + g + '.15)}' +
 			'#nous-cp-head span{flex:1;font-weight:700;font-size:15px;color:var(--nd-texto-ouro)}' +
@@ -57,7 +57,7 @@
 			'.nous-cp-tx{flex:1;overflow:auto;padding:9px 10px;white-space:pre-wrap;line-height:1.5;font-size:12.5px;max-height:52vh}' +
 			'.nous-cp-ft{padding:7px 10px;border-top:1px solid rgba(var(--nd-tom),.08)}' +
 			'.nous-cp-tb{width:100%;border-collapse:collapse;font-size:12.5px}' +
-			'.nous-cp-tb th{text-align:left;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--nd-texto-ouro);padding:6px 8px}' +
+			'.nous-cp-tb th{text-align:left;font-size:12.5px;font-weight:600;color:var(--nd-texto-ouro);padding:6px 8px}' +
 			'.nous-cp-tb td{padding:7px 8px;border-top:1px solid rgba(var(--nd-tom),.07)}' +
 			'.nous-cp-bar{height:6px;border-radius:3px;background:var(--nous-acc);display:inline-block;vertical-align:middle;margin-right:6px}' +
 			'.nous-cp-dim{color:var(--nd-mut);font-size:12px;line-height:1.6}';
@@ -70,7 +70,7 @@
 		var b = document.createElement('button');
 		b.id = 'nous-cmp-open';
 		b.type = 'button';
-		b.textContent = '⚖ Comparar modelos';
+		b.innerHTML = NousIcone('scale') + ' Comparar modelos';
 		b.addEventListener('click', function () { open(); });
 		body.appendChild(b);
 	}
@@ -103,9 +103,9 @@
 		box.innerHTML = '<div class="nous-cp-dim">Carregando os modelos instalados...</div>';
 		api('/installed').then(function (d) {
 			var chat = d.chat || [];
-			if (!d.online) { box.innerHTML = '<div class="nous-cp-dim">O motor de IA (Ollama) nao esta no ar. Abra o Nous pelo atalho.</div>'; return; }
+			if (!d.online) { box.innerHTML = '<div class="nous-cp-dim">O motor de IA (Ollama) não está no ar. Abra o Nous pelo atalho.</div>'; return; }
 			if (chat.length < 2) {
-				box.innerHTML = '<div class="nous-cp-dim">Para comparar e\' preciso ter pelo menos 2 modelos de conversa instalados. ' +
+				box.innerHTML = '<div class="nous-cp-dim">Para comparar é preciso ter pelo menos 2 modelos de conversa instalados. ' +
 					'Baixe outro na Loja de modelos.</div><div><button class="nous-cp-btn" id="nous-cp-loja" type="button">Abrir a Loja</button></div>';
 				box.querySelector('#nous-cp-loja').addEventListener('click', function () {
 					dlg.fechar();
@@ -116,22 +116,22 @@
 			escolhidos = escolhidos.filter(function (m) { return chat.indexOf(m) >= 0; });
 			if (!escolhidos.length) escolhidos = chat.slice(0, Math.min(3, chat.length));
 			box.innerHTML =
-				'<div class="nous-cp-dim">Escolha de 2 a 4 modelos. Eles respondem um de cada vez (assim a placa de video ' +
-				'fica inteira para cada um e a velocidade medida e\' justa).</div>' +
+				'<div class="nous-cp-dim">Escolha de 2 a 4 modelos. Eles respondem um de cada vez (assim a placa de vídeo ' +
+				'fica inteira para cada um e a velocidade medida é justa).</div>' +
 				'<div class="nous-cp-chips">' + chat.map(function (m) {
 					return '<span class="nous-cp-chip' + (escolhidos.indexOf(m) >= 0 ? ' on' : '') + '" data-m="' + esc(m) + '">' + esc(m) + '</span>';
 				}).join('') + '</div>' +
-				'<textarea id="nous-cp-q" placeholder="A pergunta que todos vao responder. Ex.: Explique juros compostos para uma crianca de 10 anos."></textarea>' +
+				'<textarea id="nous-cp-q" placeholder="A pergunta que todos vao responder. Ex.: Explique juros compostos para uma criança de 10 anos."></textarea>' +
 				'<div class="nous-cp-row"><button class="nous-cp-btn" id="nous-cp-go" type="button">Comparar</button>' +
 				'<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="nous-cp-cego"' +
-				(cego ? ' checked' : '') + ' style="accent-color:var(--nous-acc)">As cegas (os nomes so\' aparecem depois do voto)</label>' +
+				(cego ? ' checked' : '') + ' style="accent-color:var(--nous-acc)">As cegas (os nomes só aparecem depois do voto)</label>' +
 				'<span class="nous-cp-dim" id="nous-cp-msg"></span></div>';
 			box.querySelectorAll('.nous-cp-chip').forEach(function (c) {
 				c.addEventListener('click', function () {
 					var m = c.getAttribute('data-m'), i = escolhidos.indexOf(m);
 					if (i >= 0) escolhidos.splice(i, 1);
 					else if (escolhidos.length < 4) escolhidos.push(m);
-					else { box.querySelector('#nous-cp-msg').textContent = 'No maximo 4 de cada vez.'; return; }
+					else { box.querySelector('#nous-cp-msg').textContent = 'No máximo 4 de cada vez.'; return; }
 					c.classList.toggle('on', escolhidos.indexOf(m) >= 0);
 					box.querySelector('#nous-cp-msg').textContent = '';
 				});
@@ -152,7 +152,7 @@
 				correr(rodada);
 			}
 		}).catch(function () {
-			box.innerHTML = '<div class="nous-cp-dim">O monitor do Nous nao responde. Feche o navegador e abra o Nous pelo atalho.</div>';
+			box.innerHTML = '<div class="nous-cp-dim">O monitor do Nous não responde. Feche o navegador e abra o Nous pelo atalho.</div>';
 		});
 	}
 
@@ -185,7 +185,7 @@
 		var acabou = prontos === r.models.length;
 		var okCount = r.models.filter(function (m) { return r.res[m] && r.res[m].estado === 'ok'; }).length;
 		var html = '<div class="nous-cp-row"><b style="flex:1;font-weight:600">' + esc(r.prompt) + '</b>' +
-			'<button class="nous-cp-btn" id="nous-cp-nova" type="button">Nova comparacao</button></div>' +
+			'<button class="nous-cp-btn" id="nous-cp-nova" type="button">Nova comparação</button></div>' +
 			'<div class="nous-cp-cols" style="grid-template-columns:repeat(' + r.models.length + ',minmax(0,1fr))">';
 		r.models.forEach(function (m, i) {
 			var x = r.res[m] || { estado: 'fila' };
@@ -220,7 +220,7 @@
 		api('/compare/vote', { models: ok, winner: winner, tps: tps }).then(function () {
 			r.votado = winner;
 			renderRodada();
-		}).catch(function (e) { window.NousUI.aviso('Nao deu para registrar o voto: ' + e.message); });
+		}).catch(function (e) { window.NousUI.aviso('Não deu para registrar o voto: ' + e.message); });
 	}
 
 	/* ---------------------------------------------------------- placar */
@@ -230,20 +230,20 @@
 		api('/compare/score').then(function (d) {
 			var p = d.placar || [];
 			if (!p.length) {
-				box.innerHTML = '<div class="nous-cp-dim">Ainda sem votos. Na aba Comparar, faca a mesma pergunta para alguns modelos ' +
-					'e escolha a melhor resposta: o placar mostra qual modelo combina mais com voce e qual e\' mais rapido nesta maquina.</div>';
+				box.innerHTML = '<div class="nous-cp-dim">Ainda sem votos. Na aba Comparar, faça a mesma pergunta para alguns modelos ' +
+					'e escolha a melhor resposta: o placar mostra qual modelo combina mais com você e qual é mais rapido nesta máquina.</div>';
 				return;
 			}
 			var maxTps = Math.max.apply(null, p.map(function (x) { return x.tps || 0; })) || 1;
-			box.innerHTML = '<table class="nous-cp-tb"><tr><th>Modelo</th><th>Vitorias</th><th>Aproveitamento</th><th>Velocidade media</th></tr>' +
+			box.innerHTML = '<table class="nous-cp-tb"><tr><th>Modelo</th><th>Vitórias</th><th>Aproveitamento</th><th>Velocidade media</th></tr>' +
 				p.map(function (x, i) {
-					return '<tr><td>' + (i === 0 && x.vitorias ? '🏆 ' : '') + esc(x.model) + '</td>' +
+					return '<tr><td>' + (i === 0 && x.vitorias ? NousIcone('trofeu') + ' ' : '') + esc(x.model) + '</td>' +
 						'<td>' + x.vitorias + ' de ' + x.jogos + (x.empates ? ' <span class="nous-cp-dim">(' + x.empates + ' empate' + (x.empates > 1 ? 's' : '') + ')</span>' : '') + '</td>' +
 						'<td><span class="nous-cp-bar" style="width:' + Math.max(2, x.taxa) + 'px"></span>' + x.taxa + '%</td>' +
 						'<td>' + (x.tps ? '<span class="nous-cp-bar" style="background:#5fa8d6;width:' + Math.max(2, Math.round(100 * x.tps / maxTps)) + 'px"></span>' +
 							fmt(x.tps) + ' tokens/s' : '—') + '</td></tr>';
 				}).join('') + '</table>' +
-				'<div class="nous-cp-row"><span class="nous-cp-dim" style="flex:1">Velocidade medida nesta maquina. Um token e\' mais ou menos 3/4 de uma palavra.</span>' +
+				'<div class="nous-cp-row"><span class="nous-cp-dim" style="flex:1">Velocidade medida nesta máquina. Um token é mais ou menos 3/4 de uma palavra.</span>' +
 				'<button class="nous-cp-btn" id="nous-cp-zera" type="button">Zerar placar</button></div>';
 			box.querySelector('#nous-cp-zera').addEventListener('click', function () {
 				window.NousUI.pede('Apagar todos os votos do placar?').then(function (sim) {
@@ -252,7 +252,7 @@
 				});
 			});
 		}).catch(function () {
-			box.innerHTML = '<div class="nous-cp-dim">O monitor do Nous nao responde.</div>';
+			box.innerHTML = '<div class="nous-cp-dim">O monitor do Nous não responde.</div>';
 		});
 	}
 

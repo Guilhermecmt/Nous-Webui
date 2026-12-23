@@ -11,8 +11,8 @@
 	var UI = window.NousUI || {};
 	var esc = UI.esc || function (s) { return String(s || ''); };
 	var uid = null, ov = null;
-	var dlg = UI.dialogo({ id: 'nous-sk', titulo: '🧠 Habilidades' });
-	var ORIGEM = { conversa: 'aprendida no chat', manual: 'criada por voce', importada: 'importada',
+	var dlg = UI.dialogo({ id: 'nous-sk', titulo: 'Habilidades' });
+	var ORIGEM = { conversa: 'aprendida no chat', manual: 'criada por você', importada: 'importada',
 		estilo: 'seu jeito de escrever' };
 
 	function api(method, path, body) {
@@ -38,7 +38,7 @@
 			'border-radius:8px;cursor:pointer;background:transparent;color:var(--nd-texto-ouro);font-weight:600;font-size:12px}' +
 			'#nous-skills-open:hover{background:' + g + '.12)}' +
 			'#nous-sk{width:540px;max-width:95vw;max-height:84vh;display:flex;flex-direction:column;' +
-			'font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--nd-txt);background:var(--nd-bg);' +
+			'font-family:var(--nous-letra);font-size:13px;color:var(--nd-txt);background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);' +
 			'border:1px solid ' + g + '.4);border-radius:16px;box-shadow:0 16px 48px var(--nd-sombra);overflow:hidden}' +
 			'#nous-sk-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid ' + g + '.15)}' +
 			'#nous-sk-head span{flex:1;font-weight:700;font-size:15px;color:var(--nd-texto-ouro)}' +
@@ -76,7 +76,7 @@
 		var b = document.createElement('button');
 		b.id = 'nous-skills-open';
 		b.type = 'button';
-		b.textContent = '🧠 Habilidades';
+		b.innerHTML = NousIcone('spark') + ' Habilidades';
 		b.addEventListener('click', open);
 		body.appendChild(b);
 	}
@@ -96,20 +96,20 @@
 		if (!uid) { b.innerHTML = '<div class="nous-sk-empty">Entre no Nous para ver as habilidades.</div>'; return; }
 		b.innerHTML = '<div class="nous-sk-empty">Carregando...</div>';
 		api('GET', '/skills?user_id=' + encodeURIComponent(uid)).then(function (d) {
-			var html = '<div class="nous-sk-hint">Habilidades sao o <b>jeito</b> que voce gosta que as coisas sejam feitas. ' +
+			var html = '<div class="nous-sk-hint">Habilidades são o <b>jeito</b> que você gosta que as coisas sejam feitas. ' +
 				'Depois de acertar algo numa conversa, diga <b>"aprenda isso"</b>: o Nous guarda o passo a passo e usa ' +
 				'sozinho quando um pedido parecido aparecer.</div>' +
 				'<div style="margin-bottom:10px"><button class="nous-sk-btn" id="nous-sk-new" type="button">+ Nova habilidade</button>' +
 				'<button class="nous-sk-btn ghost" id="nous-sk-imp" type="button">Importar do GitHub</button>' +
-				'<button class="nous-sk-btn ghost" id="nous-sk-sty" type="button">✍ Ensinar meu jeito de escrever</button></div>';
-			if (!d.skills.length) html += '<div class="nous-sk-empty">O Nous ainda nao aprendeu nenhuma habilidade.</div>';
+				'<button class="nous-sk-btn ghost" id="nous-sk-sty" type="button">' + NousIcone('lapis') + ' Ensinar meu jeito de escrever</button></div>';
+			if (!d.skills.length) html += '<div class="nous-sk-empty">O Nous ainda não aprendeu nenhuma habilidade.</div>';
 			d.skills.forEach(function (s) {
 				html += '<div class="nous-sk-item"><div class="nous-sk-main" data-open="' + esc(s.id) + '">' +
 					'<div class="nous-sk-name">' + esc(s.nome) + '</div>' +
 					'<div class="nous-sk-sub">Usar ' + esc(s.quando_usar) + '</div>' +
 					'<div class="nous-sk-sub">' + (ORIGEM[s.origem] || esc(s.origem)) + (s.criado ? ' · ' + esc(s.criado) : '') + '</div></div>' +
-					'<button class="nous-sk-act" title="Editar" data-open="' + esc(s.id) + '">✎</button>' +
-					'<button class="nous-sk-act" title="Apagar" data-del="' + esc(s.id) + '">🗑</button></div>';
+					'<button class="nous-sk-act" title="Editar" data-open="' + esc(s.id) + '">' + NousIcone('lapis') + '</button>' +
+					'<button class="nous-sk-act" title="Apagar" data-del="' + esc(s.id) + '">' + NousIcone('lixo') + '</button></div>';
 			});
 			b.innerHTML = html;
 			b.querySelector('#nous-sk-new').addEventListener('click', function () { renderEdit({ origem: 'manual' }); });
@@ -130,8 +130,8 @@
 				});
 			});
 		}).catch(function () {
-			b.innerHTML = '<div class="nous-sk-empty">O servico de habilidades nao esta no ar.<br>' +
-				'Abra o Nous pelo atalho da area de trabalho e tente de novo.</div>';
+			b.innerHTML = '<div class="nous-sk-empty">O serviço de habilidades não está no ar.<br>' +
+				'Abra o Nous pelo atalho da área de trabalho e tente de novo.</div>';
 		});
 	}
 
@@ -140,9 +140,9 @@
 		b.innerHTML = '<div class="nous-sk-form">' +
 			(s.origem === 'importada' ? '<div class="nous-sk-warn">Habilidade de fora: leia os passos antes de salvar. ' +
 				'Ela vai entrar no contexto do modelo sempre que combinar com um pedido seu.</div>' : '') +
-			'<span class="nous-sk-lbl">Nome</span><input id="nous-sk-n" value="' + esc(s.nome || '') + '" placeholder="Ex.: Relatorio semanal de vendas">' +
+			'<span class="nous-sk-lbl">Nome</span><input id="nous-sk-n" value="' + esc(s.nome || '') + '" placeholder="Ex.: Relatório semanal de vendas">' +
 			'<span class="nous-sk-lbl">Quando usar</span><input id="nous-sk-q" value="' + esc(s.quando_usar || '') +
-			'" placeholder="Ex.: quando eu pedir o relatorio semanal de vendas">' +
+			'" placeholder="Ex.: quando eu pedir o relatório semanal de vendas">' +
 			'<span class="nous-sk-lbl">Passo a passo (Markdown)</span><textarea id="nous-sk-c" placeholder="1. ...&#10;2. ...">' +
 			esc(s.corpo || '') + '</textarea>' +
 			'<button class="nous-sk-btn" id="nous-sk-save" type="button">Salvar</button>' +
@@ -164,9 +164,9 @@
 	/* "Escreva como eu": textos do usuario viram a habilidade "Meu jeito de escrever". */
 	function renderStyle() {
 		var b = box();
-		b.innerHTML = '<div class="nous-sk-hint">Cole dois ou tres textos que <b>voce</b> escreveu (e-mails, mensagens, posts). ' +
-			'O Nous descreve o seu jeito de escrever e passa a usar esse estilo quando voce pedir para ele escrever algo por voce. ' +
-			'So o estilo e guardado, nao o conteudo.</div><div class="nous-sk-form">' +
+		b.innerHTML = '<div class="nous-sk-hint">Cole dois ou três textos que <b>você</b> escreveu (e-mails, mensagens, posts). ' +
+			'O Nous descreve o seu jeito de escrever e passa a usar esse estilo quando você pedir para ele escrever algo por você. ' +
+			'Só o estilo e guardado, não o conteúdo.</div><div class="nous-sk-form">' +
 			'<textarea id="nous-sk-t1" placeholder="Texto 1" style="min-height:110px"></textarea>' +
 			'<textarea id="nous-sk-t2" placeholder="Texto 2 (opcional)" style="min-height:90px"></textarea>' +
 			'<textarea id="nous-sk-t3" placeholder="Texto 3 (opcional)" style="min-height:90px"></textarea>' +
@@ -186,7 +186,7 @@
 	function renderImport() {
 		var b = box();
 		b.innerHTML = '<div class="nous-sk-hint">Cole o link de um <b>SKILL.md</b> no GitHub (arquivo ou pasta). ' +
-			'O Nous baixa e mostra o conteudo para voce revisar antes de salvar.</div>' +
+			'O Nous baixa e mostra o conteúdo para você revisar antes de salvar.</div>' +
 			'<div class="nous-sk-row"><input id="nous-sk-u" placeholder="https://github.com/.../SKILL.md" ' +
 			'style="box-sizing:border-box;padding:7px 9px;background:rgba(var(--nd-tom),.07);border:1px solid rgba(var(--nous-acc-rgb),.28);' +
 			'border-radius:8px;color:var(--nd-txt);font-size:12px;outline:none">' +

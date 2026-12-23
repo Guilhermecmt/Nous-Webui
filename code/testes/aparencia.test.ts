@@ -67,6 +67,13 @@ test('GET /aparencia segue o arquivo do Nous', async () => {
   assert.equal(r.headers.get('cache-control'), 'no-store');
 });
 
+test('/tema/instrument.woff2 responde a letra do Nous', async () => {
+  const r = await fetch(base + '/tema/instrument.woff2');
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'font/woff2');
+  assert.equal(Buffer.from(await r.arrayBuffer()).subarray(0, 4).toString(), 'wOF2');
+});
+
 test('/tema/nous-paletas.css responde text/css com os fundos', async () => {
   const r = await fetch(base + '/tema/nous-paletas.css');
   assert.equal(r.status, 200);

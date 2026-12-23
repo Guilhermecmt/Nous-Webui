@@ -14,11 +14,11 @@
 		'diga <b>"me lembre de pagar a luz sexta às 9h"</b> e o Windows avisa na hora.',
 		'solte um PDF, foto ou boleto aqui e pergunte sobre ele.',
 		'escolha <b>Pesquisa Profunda (Nous)</b> no topo para um relatório com fontes.',
-		'embaixo de cada resposta: <b>✂ Mais curto</b> e <b>🙂 Mais simples</b>.',
+		'embaixo de cada resposta: <b>Mais curto</b> e <b>Mais simples</b>.',
 		'diga <b>"aprenda isso"</b> e o Nous guarda o passo a passo para a próxima vez.',
 		'escreva <b>"abre a loja"</b> para ver os modelos que rodam melhor na sua máquina.',
 		'escreva <b>"abre minhas memórias"</b> para ver, corrigir ou apagar o que o Nous sabe de você.',
-		'<b>"tema escuro"</b> ou <b>"tema claro"</b> muda as cores na hora.',
+		'<b>"tema escuro"</b> ou <b>"tema claro"</b> muda o fundo na hora.',
 		'<b>Conversa privada</b> não fica no histórico nem vira memória.'
 	];
 	var dica = DICAS[Math.floor(Math.random() * DICAS.length)];
@@ -30,23 +30,25 @@
 		var st = document.createElement('style');
 		st.id = 'nous-ini-style';
 		st.textContent =
-			'#nous-ini{display:flex;flex-direction:column;align-items:center;gap:7px;margin:14px 16px 2px;' +
-			'font-family:Inter,system-ui,sans-serif;text-align:center;max-width:560px}' +
-			'#nous-ini h2{margin:0;font:600 28px/1.2 Cinzel,Georgia,serif;letter-spacing:.04em;color:var(--nous-acc-txt)}' +
-			'.dark #nous-ini h2{color:var(--nous-acc-txt)}' +
-			'#nous-ini .nous-ini-sub{font-size:14.5px;line-height:1.45;color:#5f5f5f}' +
-			'.dark #nous-ini .nous-ini-sub{color:#a8a8a8}' +
-			'#nous-ini .nous-ini-dica{font-size:12.5px;line-height:1.45;color:#7a7a7a}' +
-			'.dark #nous-ini .nous-ini-dica{color:#8c8c8c}' +
-			'#nous-ini .nous-ini-dica b{font-weight:600;color:var(--nous-acc-txt)}.dark #nous-ini .nous-ini-dica b{color:var(--nous-acc-txt)}' +
+			'#nous-ini{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 16px 6px;' +
+			'font-family:var(--nous-letra);text-align:center;max-width:600px;color:var(--nous-txt)}' +
+			'#nous-ini h2{margin:0;font:560 38px/1.16 var(--nous-letra);letter-spacing:-.028em;text-wrap:balance;' +
+			'text-shadow:0 0 6px rgba(var(--nous-bg-rgb),.9),0 0 16px rgba(var(--nous-bg-rgb),.95),0 0 34px rgba(var(--nous-bg-rgb),.8)}' +
+			/* o ceu do Fundo do mar e' claro demais para letra clara solta: a saudacao vai no vidro */
+			'[data-nous-paleta=mar] #nous-ini h2{padding:4px 22px 7px;border-radius:22px;text-shadow:none;' +
+			'background:var(--nous-vidro);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque)}' +
+			/* letra miuda nao fica direto na paisagem: vai numa pilula de vidro */
+			'#nous-ini .nous-ini-nota{padding:7px 16px;border-radius:18px;font-size:14px;line-height:1.45;text-wrap:pretty;' +
+			'background:var(--nous-vidro);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque)}' +
+			'#nous-ini .nous-ini-nota b{font-weight:600}' +
 			'#nous-ini-priv{margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:5px 13px;' +
 			'border:1px solid rgba(var(--nous-acc-rgb),.45);border-radius:999px;background:none;cursor:pointer;' +
-			'font:500 12.5px Inter,system-ui,sans-serif;color:var(--nous-acc-txt);transition:background .15s}' +
+			'font:500 12.5px var(--nous-letra);color:var(--nous-acc-txt);transition:background .15s}' +
 			'.dark #nous-ini-priv{color:var(--nous-acc-txt)}' +
 			'#nous-ini-priv:hover{background:rgba(var(--nous-acc-rgb),.12)}' +
 			'#nous-ini-priv.on{background:rgba(var(--nous-acc-rgb),.2);border-color:var(--nous-acc)}' +
 			'#nous-ini-priv svg{width:14px;height:14px}' +
-			'@media (max-width:640px){#nous-ini h2{font-size:23px}#nous-ini .nous-ini-sub{font-size:13.5px}}';
+			'@media (max-width:640px){#nous-ini h2{font-size:29px}#nous-ini .nous-ini-nota{font-size:13.5px}}';
 		document.head.appendChild(st);
 	}
 
@@ -98,8 +100,7 @@
 		var div = document.createElement('div');
 		div.id = 'nous-ini';
 		div.innerHTML = '<h2></h2>' +
-			'<div class="nous-ini-sub">Sua IA particular. Tudo o que você escreve fica neste computador.</div>' +
-			'<div class="nous-ini-dica">Dica: ' + dica + '</div>';
+			'<div class="nous-ini-nota">Tudo o que você escreve fica neste computador.<span class="nous-ini-dica"><br>Dica: ' + dica + '</span></div>';
 		div.querySelector('h2').textContent = saudacao();
 		var tb = document.getElementById('temporary-chat-button');
 		if (tb) {

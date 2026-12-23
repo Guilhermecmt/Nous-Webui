@@ -92,7 +92,7 @@ def main():
         asyncio.run(servir(args.data_dir))
     except OSError as e:
         # porta ocupada = ja' tem um rodando
-        print("[Nous][mensageiros] nao subiu: %s" % type(e).__name__, flush=True)
+        print("[Nous][mensageiros] não subiu: %s" % type(e).__name__, flush=True)
         sys.exit(1)
     except KeyboardInterrupt:
         pass

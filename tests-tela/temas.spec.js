@@ -1,12 +1,14 @@
-/* Todo painel que acompanha o tema: confere a cor CALCULADA do fundo e o contraste
- * do texto nos dois temas, com um screenshot de cada. Os que viraram NousUI.dialogo
+/* Toda janela que acompanha o fundo: confere a cor CALCULADA do vidro e o contraste
+ * do texto nos pixels, com um screenshot de cada. Os que viraram NousUI.dialogo
  * tambem conferem Esc e a volta do foco. */
 const { test, expect } = require('@playwright/test');
 const path = require('path');
-const { TEMAS, entrar, medirContraste } = require('./ajuda');
+const { TEMAS, tema: fundo, entrar } = require('./ajuda');
+const { medirLeitura, reprovados } = require('./leitura');
 
 const SAIDA = path.join(__dirname, 'saida', 'temas');
-const MINIMO = 4.5;
+/* tela alta: a janela mostra tudo de uma vez, e a leitura mede so' o que aparece */
+const ALTA = { width: 1440, height: 1500 };
 
 const DIALOGOS = [
   { nome: 'diagnostico', botao: 'nous-diag-open', caixa: '#nous-dg', espera: '.nous-dg-it' },
@@ -18,6 +20,7 @@ const DIALOGOS = [
 ];
 
 const PAINEIS = [
+  { nome: 'agenda', botao: 'nous-agenda-open', caixa: '#nous-ag', espera: '#nous-ag-tabs' },
   { nome: 'documentos', botao: 'nous-docs-open', caixa: '#nous-dc', espera: '#nous-dc-title' },
   { nome: 'modelos', botao: 'nous-store-open', caixa: '#nous-store', espera: '#nous-store-name' },
   { nome: 'galeria', botao: 'nous-gallery-open', caixa: '#nous-gal-box', espera: '#nous-gal-filter' },
@@ -32,32 +35,21 @@ async function conferir(page, p, tema) {
   await expect(page.locator(p.caixa + ' ' + p.espera).first()).toBeAttached({ timeout: 10000 });
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(SAIDA, p.nome + '-' + tema.nome + '.png') });
-  expect(await caixa.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(tema.fundo);
-  const c = await page.evaluate(medirContraste, p.caixa);
-  expect(c.length).toBeGreaterThan(0);
-  expect(c.filter((x) => x.razao < MINIMO)).toEqual([]);
+  expect(await caixa.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(tema.janela);
+  let c = [];
+  await expect(async () => { c = await medirLeitura(page, p.caixa); expect(c.length).toBeGreaterThan(0); }).toPass({ timeout: 8000 });
+  expect(reprovados(c)).toEqual([]);
 }
 
-/* Alem da Ouro, uma paleta clara de botao claro (Ceu) e uma escura tingida
- * (Maracuja): os paineis seguem a paleta e o contraste continua >= 4,5. */
-const PALETAS = [
-  { id: 'ouro' },
-  { id: 'ceu', fundo: { claro: 'rgb(246, 249, 253)', escuro: 'rgb(15, 21, 32)' } },
-  { id: 'maracuja', fundo: { claro: 'rgb(255, 250, 241)', escuro: 'rgb(23, 17, 26)' } },
-];
-const COMBINACOES = [];
-for (const pal of PALETAS) {
-  for (const t of TEMAS) {
-    COMBINACOES.push(pal.id === 'ouro' ? Object.assign({ paleta: 'ouro' }, t)
-      : Object.assign({}, t, { paleta: pal.id, nome: t.nome + '-' + pal.id, fundo: pal.fundo[t.nome] }));
-  }
-}
+/* dois claros e dois escuros, com destaques bem diferentes; os 11 fundos nas telas
+ * principais ficam em leitura.spec.js */
+const COMBINACOES = [...TEMAS, fundo('faroeste'), fundo('mar')];
 
 for (const tema of COMBINACOES) {
   for (const p of DIALOGOS) {
-    test(p.nome + ' no tema ' + tema.nome + ': cor, Esc e foco', async ({ page }) => {
-      await entrar(page, tema, { paleta: tema.paleta });
-      await page.locator('#nous-pn [data-abre="' + p.botao + '"]').click();
+    test(p.nome + ' no fundo ' + tema.nome + ': cor, Esc e foco', async ({ page }) => {
+      await entrar(page, tema, {}, undefined, false, ALTA);
+      await page.locator('#nous-pn [data-abre="' + p.botao + '"]').last().click();
       await conferir(page, p, tema);
       await expect(page.locator(p.caixa)).toHaveAttribute('role', 'dialog');
 
@@ -74,35 +66,35 @@ for (const tema of COMBINACOES) {
   }
 
   for (const p of PAINEIS) {
-    test(p.nome + ' no tema ' + tema.nome + ': cor', async ({ page }) => {
-      await entrar(page, tema, { paleta: tema.paleta });
-      if (p.botao) await page.locator('#nous-pn [data-abre="' + p.botao + '"]').click();
+    test(p.nome + ' no fundo ' + tema.nome + ': cor', async ({ page }) => {
+      await entrar(page, tema, {}, undefined, false, ALTA);
+      if (p.botao) await page.locator('#nous-pn [data-abre="' + p.botao + '"]').last().click();
       else await page.evaluate(p.abre);
       await conferir(page, p, tema);
     });
   }
 
-  test('dica do passeio no tema ' + tema.nome + ': cor', async ({ page }) => {
-    await entrar(page, tema, { paleta: tema.paleta });
+  test('dica do passeio no fundo ' + tema.nome + ': cor', async ({ page }) => {
+    await entrar(page, tema, {}, undefined, false, ALTA);
     await expect(page.locator('#chat-input')).toBeAttached();
     const rodou = await page.evaluate(() => window.NousTour.run('home'));
     expect(rodou).toBe(true);
     await conferir(page, { nome: 'passeio', caixa: '#nous-tour-card', espera: 'button' }, tema);
   });
 
-  test('assistente de primeiro uso no tema ' + tema.nome + ': cor', async ({ page }) => {
-    await entrar(page, tema, { instalados: [], paleta: tema.paleta }, undefined, true);
+  test('assistente de primeiro uso no fundo ' + tema.nome + ': cor', async ({ page }) => {
+    await entrar(page, tema, { instalados: [] }, undefined, true, ALTA);
     await expect(page.locator('#nous-wiz-box')).toBeVisible({ timeout: 20000 });
     await conferir(page, { nome: 'assistente', caixa: '#nous-wiz-box', espera: 'button' }, tema);
   });
 }
 
-test('o editor de fotos segue escuro no tema claro, de proposito', async ({ page }) => {
+test('o editor de fotos segue escuro num fundo claro, de proposito', async ({ page }) => {
   await entrar(page, TEMAS[0], {});
   await page.locator('#nous-pn [data-abre="nous-editor-open"]').click();
   const ov = page.locator('#nous-ed-ov');
   await expect(ov).toBeVisible();
-  expect(await ov.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(8, 8, 10, 0.92)');
+  expect(await ov.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(14, 14, 16)');
   expect(await ov.evaluate((e) => getComputedStyle(e).color)).toBe('rgb(238, 238, 238)');
 });
 

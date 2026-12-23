@@ -140,7 +140,7 @@ def fill(pdf_bytes, values=None, sig_png=None, place=None):
         if place.get("field"):
             idx, rect = _field_rect(writer, place["field"])
             if rect is None:
-                raise ValueError("campo de assinatura nao encontrado")
+                raise ValueError("campo de assinatura não encontrado")
         else:
             idx = max(0, min(len(writer.pages) - 1, int(place.get("page", len(writer.pages)) or 1) - 1))
             mb = writer.pages[idx].mediabox

@@ -1,4 +1,5 @@
 /* Nous Code: o IDE. Mesmas cores do resto do Nous (o fundo escolhido em Aparencia). */
+@font-face { font-family: "Instrument Sans"; src: url(/tema/instrument.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
 :root {
   /* cores do fundo escolhido no Nous, sempre no jogo escuro (/tema/nous-paletas.css) */
   --noite: var(--nous-bg); --noite2: var(--nous-lado); --alto: var(--nous-alto);
@@ -11,7 +12,7 @@
   --lado: 260px; --agente: 380px; --term: 240px;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--noite); color: var(--txt); font: 13.5px/1.5 Inter, system-ui, sans-serif; overflow: hidden; }
+html, body { margin: 0; height: 100%; background: var(--noite); color: var(--txt); font: 13.5px/1.5 "Instrument Sans", system-ui, sans-serif; overflow: hidden; }
 button { font: inherit; color: inherit; cursor: pointer; }
 input, textarea, select { font: inherit; color: var(--txt); }
 :focus-visible { outline: 2px solid var(--ouro); outline-offset: 1px; }
@@ -33,7 +34,7 @@ input, textarea, select { font: inherit; color: var(--txt); }
 #nc.sem-agente #nc-agente { display: none; }
 
 #nc-topo { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 13px; border-bottom: 1px solid var(--linha); background: var(--noite2); }
-#nc-topo .marca { display: flex; align-items: center; gap: 8px; font: 600 15px Cinzel, Georgia, serif; letter-spacing: .08em; color: var(--ouro2); margin-right: 8px; }
+#nc-topo .marca { display: flex; align-items: center; gap: 8px; font: 600 15px "Instrument Sans", system-ui, sans-serif; color: var(--ouro2); margin-right: 8px; }
 #nc-topo .marca img { width: 22px; height: 22px; }
 .nc-bt { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--mut); white-space: nowrap; }
 .nc-bt:hover { background: var(--alto); color: var(--txt); }
@@ -126,7 +127,7 @@ input, textarea, select { font: inherit; color: var(--txt); }
 /* ---------------------------------------------------------------- agente */
 #nc-agente { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--linha); background: var(--noite2); }
 #nc-ag-cab { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 13px; border-bottom: 1px solid var(--linha); }
-#nc-ag-cab b { font: 600 14px Cinzel, Georgia, serif; letter-spacing: .06em; color: var(--ouro2); }
+#nc-ag-cab b { font: 600 14px "Instrument Sans", system-ui, sans-serif; color: var(--ouro2); }
 #nc-ag-cab select { flex: 1; min-width: 0; background: var(--alto); border: 1px solid var(--linha2); border-radius: 6px; padding: 3px 6px; font-size: 12.5px; }
 #nc-ag-opcoes { display: flex; align-items: center; gap: 8px; padding: 6px 13px; border-bottom: 1px solid var(--linha); font-size: 12px; color: var(--mut); }
 #nc-ag-opcoes select { background: none; border: 0; color: var(--mut); font-size: 12px; max-width: 170px; }
@@ -198,7 +199,7 @@ input, textarea, select { font: inherit; color: var(--txt); }
 #nc-inicio > div { width: min(560px, 100%); }
 #nc-inicio .logo { display: flex; align-items: center; gap: 13px; margin-bottom: 21px; }
 #nc-inicio .logo img { width: 55px; height: 55px; }
-#nc-inicio h1 { margin: 0; font: 600 34px Cinzel, Georgia, serif; letter-spacing: .06em; color: var(--ouro2); }
+#nc-inicio h1 { margin: 0; font: 600 34px "Instrument Sans", system-ui, sans-serif; color: var(--ouro2); }
 #nc-inicio p { color: color-mix(in srgb, var(--txt) 60%, var(--mut)); margin: 0 0 21px; }
 #nc-inicio .linha { display: flex; gap: 8px; margin: 13px 0 34px; }
 #nc-inicio .linha input { flex: 1; background: var(--alto); border: 1px solid var(--linha2); border-radius: 8px; padding: 8px 12px; }

@@ -69,7 +69,7 @@ def tokens(fundo, modo):
     t["acc-rgb"] = ",".join(str(v) for v in _rgb(c["acc"]))
     t["txt-rgb"] = ",".join(str(v) for v in _rgb(c["txt"]))  # tons translucidos da cor do texto
     t["bg-rgb"] = ",".join(str(v) for v in _rgb(c["bg"]))    # o vidro
-    t["vidro-a"] = VIDRO[modo]
+    t["vidro-a"] = fundo.get("vidro_a", VIDRO[modo])   # cena com luz forte pede vidro mais fechado
     t["on-sec"] = letra_sobre(c["sec"])
     t["on-det"] = letra_sobre(c["det"])
     return t
@@ -138,8 +138,9 @@ def css(dados):
 
 
 def main():
+    texto = css(carregar())   # antes de abrir: se der erro, o arquivo de hoje fica inteiro
     with open(SAIDA, "w", encoding="utf-8", newline="\n") as f:
-        f.write(css(carregar()))
+        f.write(texto)
     print("gerado:", os.path.relpath(SAIDA, os.path.dirname(AQUI)))
 
 

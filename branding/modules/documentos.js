@@ -12,7 +12,7 @@
 	var UI = window.NousUI || {};
 	var esc = UI.esc || function (s) { return String(s || ''); };
 	var ov = null, pdfB64 = null, pdfName = 'documento', info = null;
-	var dlg = UI.dialogo({ id: 'nous-pdf', titulo: '📄 Formularios PDF' });
+	var dlg = UI.dialogo({ id: 'nous-pdf', titulo: 'Formulários PDF' });
 
 	function injectStyle() {
 		if (document.getElementById('nous-pdf-style')) return;
@@ -20,13 +20,13 @@
 		var css =
 			'#nous-pdf-open{width:100%;margin-top:5px;padding:6px;border:1px solid ' + g + '.25);border-radius:8px;' +
 			'cursor:pointer;background:transparent;color:var(--nd-texto-ouro);font-weight:600;font-size:12px}#nous-pdf-open:hover{background:' + g + '.12)}' +
-			'#nous-pdf{width:560px;max-width:95vw;max-height:86vh;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;' +
-			'font-size:13px;color:var(--nd-txt);background:var(--nd-bg);border:1px solid ' + g + '.4);border-radius:16px;' +
+			'#nous-pdf{width:560px;max-width:95vw;max-height:86vh;display:flex;flex-direction:column;font-family:var(--nous-letra);' +
+			'font-size:13px;color:var(--nd-txt);background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid ' + g + '.4);border-radius:16px;' +
 			'box-shadow:0 16px 48px var(--nd-sombra);overflow:hidden}' +
 			'#nous-pdf-head{display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid ' + g + '.15)}' +
 			'#nous-pdf-head span{flex:1;font-weight:700;font-size:15px;color:var(--nd-texto-ouro)}' +
 			'#nous-pdf-body{overflow-y:auto;padding:12px 16px 16px}' +
-			'.nous-pdf-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--nd-texto-ouro);margin:14px 0 6px}' +
+			'.nous-pdf-h{font-size:13px;font-weight:600;color:var(--nd-texto-ouro);margin:14px 0 6px}' +
 			'.nous-pdf-f{display:flex;gap:8px;align-items:center;margin-bottom:6px}.nous-pdf-f label{width:38%;font-size:11px;color:var(--nd-mut);word-wrap:break-word}' +
 			'.nous-pdf-f input,.nous-pdf-f select,.nous-pdf-sel{flex:1;box-sizing:border-box;padding:6px 8px;background:rgba(var(--nd-tom),.07);' +
 			'border:1px solid ' + g + '.28);border-radius:7px;color:var(--nd-txt);font-size:12px;outline:none;color-scheme:var(--nd-esquema)}' +
@@ -49,7 +49,7 @@
 		var b = document.createElement('button');
 		b.id = 'nous-pdf-open';
 		b.type = 'button';
-		b.textContent = '📄 Formularios PDF';
+		b.innerHTML = NousIcone('doc') + ' Formulários PDF';
 		b.addEventListener('click', open);
 		body.appendChild(b);
 	}
@@ -61,8 +61,8 @@
 	function body() { return ov.querySelector('#nous-pdf-body'); }
 
 	function renderStart() {
-		body().innerHTML = '<div class="nous-pdf-hint">Escolha um PDF preenchivel (formularios de cadastro, contratos, ' +
-			'requerimentos). O Nous mostra os campos, sugere o que ja sabe de voce e assina com a sua assinatura. Nada sai do computador.</div>' +
+		body().innerHTML = '<div class="nous-pdf-hint">Escolha um PDF preenchível (formulários de cadastro, contratos, ' +
+			'requerimentos). O Nous mostra os campos, sugere o que já sabe de você e assina com a sua assinatura. Nada sai do computador.</div>' +
 			'<label class="nous-pdf-btn">Escolher PDF<input id="nous-pdf-file" type="file" accept="application/pdf,.pdf" style="display:none"></label>' +
 			'<div class="nous-pdf-h">Sua assinatura</div><div id="nous-pdf-sig"></div>';
 		body().querySelector('#nous-pdf-file').addEventListener('change', function (ev) {
@@ -92,10 +92,10 @@
 
 	function renderForm() {
 		var flds = info.fields.filter(function (f) { return f.type !== 'signature'; });
-		var html = '<div style="font-weight:700">' + esc(pdfName) + '.pdf</div><div class="nous-pdf-hint">' + info.pages + ' pagina(s) · ' +
+		var html = '<div style="font-weight:700">' + esc(pdfName) + '.pdf</div><div class="nous-pdf-hint">' + info.pages + ' página(s) · ' +
 			flds.length + ' campo(s) preenchivel(is)</div>';
-		if (!flds.length) html += '<div class="nous-pdf-hint">Este PDF nao tem campos preenchiveis. Voce ainda pode assina-lo.</div>';
-		else html += '<button class="nous-pdf-btn ghost" id="nous-pdf-auto" type="button">✨ Preencher com o que o Nous sabe de mim</button>' +
+		if (!flds.length) html += '<div class="nous-pdf-hint">Este PDF não tem campos preenchíveis. Você ainda pode assina-lo.</div>';
+		else html += '<button class="nous-pdf-btn ghost" id="nous-pdf-auto" type="button">' + NousIcone('varinha') + ' Preencher com o que o Nous sabe de mim</button>' +
 			'<span class="nous-pdf-msg" id="nous-pdf-am"></span>';
 		flds.forEach(function (f, i) {
 			var input;
@@ -106,12 +106,12 @@
 			html += '<div class="nous-pdf-f"><label title="' + esc(f.name) + '">' + esc(f.label) + '</label>' + input + '</div>';
 		});
 		var spots = info.fields.filter(function (f) { return f.signature_spot || f.type === 'signature'; });
-		var opts = '<option value="">Nao assinar</option>' + spots.map(function (f) {
+		var opts = '<option value="">Não assinar</option>' + spots.map(function (f) {
 			return '<option value="field:' + esc(f.name) + '" selected>No campo "' + esc(f.label) + '"</option>';
 		}).join('');
 		for (var p = info.pages; p >= 1; p--) {
 			['inferior-direita', 'inferior-esquerda', 'inferior-centro'].forEach(function (pos) {
-				opts += '<option value="page:' + p + ':' + pos + '">Pagina ' + p + ', ' + pos.replace('-', ' ') + '</option>';
+				opts += '<option value="page:' + p + ':' + pos + '">Página ' + p + ', ' + pos.replace('-', ' ') + '</option>';
 			});
 		}
 		html += '<div class="nous-pdf-h">Assinatura</div><div id="nous-pdf-sig"></div>' +
@@ -128,13 +128,13 @@
 
 	function autofill(flds) {
 		var m = body().querySelector('#nous-pdf-am');
-		m.textContent = ' Lendo suas memorias...';
+		m.textContent = ' Lendo suas memórias...';
 		(UI.loadUserId || function (cb) { cb(null); })(function (uid) {
 			if (!uid) { m.textContent = ' Entre no Nous primeiro.'; return; }
 			fetch(MEM + '/memories?user_id=' + encodeURIComponent(uid) + '&persona=all').then(function (r) { return r.json(); })
 				.then(function (mems) {
 					var facts = (mems || []).map(function (x) { return x.text; });
-					if (!facts.length) throw new Error('O Nous ainda nao sabe nada sobre voce (veja "O que o Nous sabe").');
+					if (!facts.length) throw new Error('O Nous ainda não sabe nada sobre você (veja "O que o Nous sabe").');
 					m.textContent = ' Pensando...';
 					return fetch(MON + '/pdf/autofill', { method: 'POST', headers: { 'Content-Type': 'application/json' },
 						body: JSON.stringify({ fields: flds, facts: facts }) }).then(function (r) { return r.json(); });
@@ -194,11 +194,11 @@
 					window.NousUI.pede('Apagar sua assinatura salva?').then(function (sim) { if (sim) fetch(MON + '/pdf/signature/delete', { method: 'POST' }).then(function () { renderSig(el); }); });
 				});
 			} else drawPad(el);
-		}).catch(function () { el.innerHTML = '<div class="nous-pdf-msg nous-pdf-bad">O monitor do Nous nao esta no ar.</div>'; });
+		}).catch(function () { el.innerHTML = '<div class="nous-pdf-msg nous-pdf-bad">O monitor do Nous não está no ar.</div>'; });
 	}
 
 	function drawPad(el) {
-		el.innerHTML = '<div class="nous-pdf-hint">Desenhe sua assinatura com o mouse (ou o dedo, na tela de toque). Ela fica so neste computador.</div>' +
+		el.innerHTML = '<div class="nous-pdf-hint">Desenhe sua assinatura com o mouse (ou o dedo, na tela de toque). Ela fica só neste computador.</div>' +
 			'<canvas id="nous-pdf-pad"></canvas><button class="nous-pdf-btn" id="nous-pdf-sv" type="button">Salvar assinatura</button>' +
 			'<button class="nous-pdf-btn ghost" id="nous-pdf-clr" type="button">Limpar</button>';
 		var c = el.querySelector('#nous-pdf-pad'), ctx, drawing = false, any = false;

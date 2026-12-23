@@ -54,7 +54,7 @@
 			steps: [['#nous-dc-text', 'Escreva aqui, ou cole suas anotações. Salva sozinho e dá para baixar em Word ou PDF.'],
 				['#nous-dc-chips', 'Peça para a IA corrigir, deixar formal, encurtar ou transformar tópicos em texto. Ela só sugere: cada mudança aparece riscada e você aceita ou recusa.']] },
 		galeria: { when: function () { return visible('nous-gal-ov'); },
-			steps: [['#nous-gal-filter', 'Marque as favoritas com ★ e organize em álbuns com 📁. O ✎ abre a imagem no Editor.']] }
+			steps: [['#nous-gal-filter', 'Marque as favoritas com ★ e organize em álbuns pela pasta. O lápis abre a imagem no Editor.']] }
 	};
 	var active = null, atual = null, forcado = false;   /* atual = {k, i}: o passo na tela, para o destaque acompanhar o layout */
 
@@ -99,7 +99,7 @@
 			'#nous-tour-halo{position:fixed;z-index:10005;border:2px solid var(--nd-texto-ouro);border-radius:12px;pointer-events:none;' +
 			'box-shadow:0 0 0 4px rgba(var(--nous-acc-rgb),.25),0 0 0 9999px var(--nd-sombra);transition:all .25s}' +
 			'#nous-tour-card{position:fixed;z-index:10006;width:300px;max-width:88vw;padding:12px 14px;border-radius:12px;' +
-			'background:var(--nd-bg);border:1px solid rgba(var(--nous-acc-rgb),.6);color:var(--nd-txt);font:13px/1.5 Inter,system-ui,sans-serif;' +
+			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid rgba(var(--nous-acc-rgb),.6);color:var(--nd-txt);font:13px/1.5 var(--nous-letra);' +
 			'box-shadow:0 12px 32px var(--nd-sombra)}' +
 			'#nous-tour-card b{color:var(--nd-texto-ouro)}#nous-tour-card .r{display:flex;gap:6px;margin-top:10px;align-items:center}' +
 			'#nous-tour-card .r span{flex:1;font-size:11px;color:var(--nd-mut)}' +

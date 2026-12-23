@@ -22,6 +22,7 @@
 
   const SVG = {
     arquivos: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
+    relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     git: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 5.5"/>',
     term: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',
@@ -1007,7 +1008,7 @@
       return d.toDateString() === hoje.toDateString() ? 'hoje, ' + h : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ', ' + h;
     };
     const tipo = { every: 'repete', daily: 'todo dia', weekly: 'toda semana', cron: 'repete' };
-    box.innerHTML = l.map((x) => '<div class="l"><i>⏰</i><b>' + esc(x.title) + '</b><span>' + esc(quando(x.scheduledAt)) +
+    box.innerHTML = l.map((x) => '<div class="l"><i>' + ic('relogio', 'p') + '</i><b>' + esc(x.title) + '</b><span>' + esc(quando(x.scheduledAt)) +
       (tipo[x.kind] ? ' (' + tipo[x.kind] + ')' : '') + '</span><button type="button" data-lem="' + esc(x.id) + '" title="Apagar o lembrete">×</button></div>').join('');
     $$('[data-lem]', box).forEach((b) => b.addEventListener('click', () => api('POST', '/lembretes/apagar', { id: st.sessao.id, lembrete: b.dataset.lem })
       .then(() => api('GET', '/sessao?id=' + st.sessao.id)).then((s) => pintarLembretes(s.lembretes))));
@@ -1440,7 +1441,7 @@
     const vz = $('[data-vazio]', t); if (vz) vz.remove();
     switch (e.t) {
       case 'voce': {
-        if (e.origem === 'lembrete') { add('<div class="nc-lembrete"><b>⏰ Lembrete</b>' + esc(textoLembrete(e.texto)) + '</div>'); break; }
+        if (e.origem === 'lembrete') { add('<div class="nc-lembrete"><b>Lembrete</b>' + esc(textoLembrete(e.texto)) + '</div>'); break; }
         // bolha + "Duplicar daqui" no mesmo bloco: o botao nao some quando o mouse desce ate' ele
         const el = add('<div class="nc-voce-w"><div class="nc-voce">' + esc(e.texto) + '</div></div>');
         if (historico && indice !== undefined && typeof e.msg === 'number') {

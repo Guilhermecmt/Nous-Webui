@@ -3,7 +3,8 @@
  * (a classe certa nao adianta se a cor nao chega) e guarda um screenshot por tema. */
 const { test, expect } = require('@playwright/test');
 const path = require('path');
-const { TEMAS, entrar, medirContraste } = require('./ajuda');
+const { TEMAS, entrar } = require('./ajuda');
+const { medirLeitura, reprovados } = require('./leitura');
 
 const SAIDA = path.join(__dirname, 'saida');
 
@@ -38,11 +39,11 @@ for (const tema of TEMAS) {
       await expect(caixa).toHaveAttribute('role', 'dialog');
       await expect(caixa).toHaveAttribute('aria-modal', 'true');
       await expect(page.getByRole('dialog', { name: j.titulo })).toBeVisible();
-      expect(await caixa.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(tema.fundo);
+      expect(await caixa.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(tema.janela);
 
-      const contraste = await page.evaluate(medirContraste, j.caixa);
+      const contraste = await medirLeitura(page, j.caixa);
       expect(contraste.length).toBeGreaterThan(3);
-      expect(contraste.filter((x) => x.razao < 4.5)).toEqual([]);
+      expect(reprovados(contraste)).toEqual([]);
       await page.screenshot({ path: path.join(SAIDA, j.nome + '-' + tema.nome + '.png') });
 
       await page.keyboard.press('Escape');
@@ -62,8 +63,8 @@ for (const tema of TEMAS) {
     await expect(cf).toContainText('A sessão sai deste computador');
     await expect(cf).toContainText('Configurações › Aparelhos conectados');
     await expect(cf).not.toContainText('sai dos aparelhos');
-    expect(await cf.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(tema.fundo);
-    expect((await page.evaluate(medirContraste, '#nous-cf')).filter((x) => x.razao < 4.5)).toEqual([]);
+    expect(await cf.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(tema.janela);
+    expect(reprovados(await medirLeitura(page, '#nous-cf'))).toEqual([]);
     await page.screenshot({ path: path.join(SAIDA, 'confirmar-whatsapp-' + tema.nome + '.png') });
 
     /* Esc fecha so' a confirmacao: a janela fica e o foco volta para o botao */
@@ -79,11 +80,11 @@ for (const tema of TEMAS) {
   });
 }
 
-test('o tema trocado com a janela aberta muda a janela junto', async ({ page }) => {
+test('o fundo trocado com a janela aberta muda a janela junto', async ({ page }) => {
   await entrar(page, TEMAS[0], {});
   await abrir(page, JANELAS[0]);
-  await page.evaluate(() => document.documentElement.classList.add('dark'));
-  expect(await page.locator('#nous-msg').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(TEMAS[1].fundo);
+  await page.evaluate(() => window.NousPaleta.escolher('galaxia'));
+  expect(await page.locator('#nous-msg').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(TEMAS[1].janela);
 });
 
 for (const j of JANELAS) {

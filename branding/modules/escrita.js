@@ -19,23 +19,25 @@
 	var ov = null, cur = null, saveTimer = null, review = null, busy = null, criando = false, docsCache = [];
 	var compara = null;   /* {texto}: comparando uma versao antiga com o texto de agora */
 
-	var CHIPS = [['corrigir', '✓ Corrigir portugues'], ['formal', '👔 Mais formal'], ['simples', '🙂 Mais simples'],
-		['curto', '✂ Mais curto'], ['topicos', '¶ Topicos em texto'], ['organizar', '☰ Organizar com titulos'],
+	var CHIPS = [['corrigir', '✓ Corrigir português'], ['formal', NousIcone('mala') + ' Mais formal'], ['simples', NousIcone('rosto') + ' Mais simples'],
+		['curto', NousIcone('tesoura') + ' Mais curto'], ['topicos', '¶ Tópicos em texto'], ['organizar', '☰ Organizar com títulos'],
 		['continuar', '➜ Continuar escrevendo']];
+
+	function semNome(t) { return !t || t === 'Sem título' || /^Sem titulo$/.test(t); }   /* o segundo e' de documentos antigos */
 
 	/* Esqueletos prontos (sem IA): o usuario completa os [colchetes]. */
 	var MODELOS = {
 		carta: ['Carta formal', '[Cidade], [data]\n\nPrezado(a) [nome ou cargo],\n\nVenho por meio desta [motivo da carta].\n\n' +
-			'[Explique a situacao em um ou dois paragrafos.]\n\nDesde ja, agradeco a atencao.\n\nAtenciosamente,\n\n[Seu nome]\n[Telefone ou e-mail]'],
-		curriculo: ['Curriculo', '# [Seu nome completo]\n\n[Cidade - UF] · [telefone] · [e-mail]\n\n## Objetivo\n\n[Cargo ou area que procura]\n\n' +
-			'## Experiencia\n\n- **[Cargo]** — [Empresa], [ano] a [ano]: [o que fazia e resultados]\n\n## Formacao\n\n- [Curso] — [Instituicao], [ano]\n\n' +
-			'## Habilidades\n\n- [Habilidade]\n- [Idioma e nivel]'],
-		email: ['E-mail profissional', 'Assunto: [assunto]\n\nOla, [nome],\n\n[Uma frase dizendo o motivo do e-mail.]\n\n[Detalhes ou pedido.]\n\n' +
-			'Fico a disposicao.\n\nAbraco,\n[Seu nome]'],
-		reclamacao: ['Reclamacao', '# Reclamacao — [empresa ou condominio]\n\n**Data:** [data]\n**Protocolo/contrato:** [numero, se houver]\n\n' +
-			'## O que aconteceu\n\n[Conte os fatos, com datas.]\n\n## O que ja tentei\n\n[Contatos feitos e respostas.]\n\n## O que peco\n\n[Solucao esperada e prazo.]\n\n[Seu nome] · [contato]'],
-		ata: ['Ata de reuniao', '# Ata de reuniao — [assunto]\n\n**Data:** [data] · **Local:** [local]\n**Presentes:** [nomes]\n\n' +
-			'## Pauta\n\n1. [Item]\n\n## Decisoes\n\n- [Decisao]\n\n## Proximos passos\n\n- [Tarefa] — [responsavel], ate [data]']
+			'[Explique a situação em um ou dois parágrafos.]\n\nDesde já, agradeço a atenção.\n\nAtenciosamente,\n\n[Seu nome]\n[Telefone ou e-mail]'],
+		curriculo: ['Currículo', '# [Seu nome completo]\n\n[Cidade - UF] · [telefone] · [e-mail]\n\n## Objetivo\n\n[Cargo ou área que procura]\n\n' +
+			'## Experiência\n\n- **[Cargo]** — [Empresa], [ano] a [ano]: [o que fazia e resultados]\n\n## Formação\n\n- [Curso] — [Instituição], [ano]\n\n' +
+			'## Habilidades\n\n- [Habilidade]\n- [Idioma e nível]'],
+		email: ['E-mail profissional', 'Assunto: [assunto]\n\nOlá, [nome],\n\n[Uma frase dizendo o motivo do e-mail.]\n\n[Detalhes ou pedido.]\n\n' +
+			'Fico à disposição.\n\nAbraço,\n[Seu nome]'],
+		reclamacao: ['Reclamação', '# Reclamação — [empresa ou condomínio]\n\n**Data:** [data]\n**Protocolo/contrato:** [número, se houver]\n\n' +
+			'## O que aconteceu\n\n[Conte os fatos, com datas.]\n\n## O que já tentei\n\n[Contatos feitos e respostas.]\n\n## O que peço\n\n[Solução esperada e prazo.]\n\n[Seu nome] · [contato]'],
+		ata: ['Ata de reunião', '# Ata de reunião — [assunto]\n\n**Data:** [data] · **Local:** [local]\n**Presentes:** [nomes]\n\n' +
+			'## Pauta\n\n1. [Item]\n\n## Decisões\n\n- [Decisão]\n\n## Próximos passos\n\n- [Tarefa] — [responsável], até [data]']
 	};
 
 	var g = 'rgba(var(--nous-acc-rgb),';
@@ -46,12 +48,12 @@
 			'#nous-docs-open{width:100%;margin-top:5px;padding:6px;border:1px solid ' + g + '.25);border-radius:8px;' +
 			'cursor:pointer;background:transparent;color:var(--nd-texto-ouro);font-weight:600;font-size:12px}#nous-docs-open:hover{background:' + g + '.12)}' +
 			'#nous-dc-ov{position:fixed;inset:0;z-index:10001;background:var(--nd-veu);display:flex;align-items:center;' +
-			'justify-content:center;backdrop-filter:blur(3px)}#nous-dc-ov.nous-hidden{display:none}' +
-			'#nous-dc{position:relative;width:1040px;max-width:96vw;height:88vh;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;' +
-			'font-size:13px;color:var(--nd-txt);background:var(--nd-bg);border:1px solid ' + g + '.4);border-radius:16px;' +
+			'justify-content:center;}#nous-dc-ov.nous-hidden{display:none}' +
+			'#nous-dc{position:relative;width:1040px;max-width:96vw;height:88vh;display:flex;flex-direction:column;font-family:var(--nous-letra);' +
+			'font-size:13px;color:var(--nd-txt);background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid ' + g + '.4);border-radius:16px;' +
 			'box-shadow:0 16px 48px var(--nd-sombra);overflow:hidden}' +
 			'#nous-dc-head{display:flex;align-items:center;gap:8px;padding:12px 16px 10px;border-bottom:1px solid ' + g + '.15)}' +
-			'#nous-dc-head .nous-dc-brand{flex:1;font:600 15px Cinzel,Georgia,serif;letter-spacing:.06em;color:var(--nd-texto-ouro)}' +
+			'#nous-dc-head .nous-dc-brand{flex:1;font:600 15px var(--nous-letra);letter-spacing:-.01em;color:var(--nd-texto-ouro)}' +
 			'#nous-dc-menu{display:none;background:none;border:1px solid ' + g + '.35);border-radius:8px;color:var(--nd-texto-ouro);padding:4px 9px;cursor:pointer}' +
 			'#nous-dc-close{background:none;border:none;color:var(--nd-mut);cursor:pointer;font-size:19px}#nous-dc-close:hover{color:var(--nd-txt)}' +
 			'#nous-dc-main{flex:1;display:flex;min-height:0}' +
@@ -76,7 +78,7 @@
 			'.nous-dc-btn.ghost{background:transparent}.nous-dc-btn:disabled{opacity:.4;cursor:default}' +
 			'.nous-dc-btn.on{background:' + g + '.32)}.nous-dc-btn:focus-visible,.nous-dc-chip:focus-visible{outline:2px solid var(--nd-texto-ouro);outline-offset:1px}' +
 			'#nous-dc-fmt{display:inline-flex;gap:2px}#nous-dc-fmt button{min-width:28px;padding:4px 7px;border:1px solid transparent;border-radius:7px;' +
-			'background:transparent;color:var(--nd-txt);cursor:pointer;font:600 12px Inter,system-ui,sans-serif}' +
+			'background:transparent;color:var(--nd-txt);cursor:pointer;font:600 12px var(--nous-letra)}' +
 			'#nous-dc-fmt button:hover{border-color:' + g + '.35);color:var(--nd-texto-ouro)}' +
 			'.nous-dc-sp{flex:1}' +
 			'#nous-dc-sel{display:none;align-items:center;gap:8px;margin:-2px 0 7px;padding:5px 10px;border-radius:8px;font-size:12px;' +
@@ -84,7 +86,7 @@
 			'#nous-dc-sel button{margin-left:auto;background:none;border:none;color:var(--nd-texto-ouro);cursor:pointer;text-decoration:underline;font-size:11px}' +
 			'#nous-dc-area{position:relative;flex:1;min-height:0;display:flex}' +
 			'#nous-dc-text,#nous-dc-view,#nous-dc-rev{flex:1;min-height:0;box-sizing:border-box;width:100%;padding:14px 16px;border-radius:10px;' +
-			'background:rgba(var(--nd-tom),.04);border:1px solid rgba(var(--nd-tom),.08);color:var(--nd-txt);font:14.5px/1.7 Inter,system-ui,sans-serif;overflow-y:auto}' +
+			'background:rgba(var(--nd-tom),.04);border:1px solid rgba(var(--nd-tom),.08);color:var(--nd-txt);font:14.5px/1.7 var(--nous-letra);overflow-y:auto}' +
 			'#nous-dc-text{resize:none;outline:none}#nous-dc-text:focus{border-color:' + g + '.4)}' +
 			'#nous-dc-rev{white-space:pre-wrap;word-wrap:break-word}' +
 			/* sugestoes */
@@ -102,7 +104,7 @@
 			'.nous-dc-y{background:rgba(58,208,122,.25);color:var(--nd-ok)}.nous-dc-n{background:rgba(220,60,60,.22);color:var(--nd-perigo)}' +
 			'#nous-dc-revbar{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border-radius:10px;' +
 			'background:' + g + '.1);border:1px solid ' + g + '.3);font-size:12px}#nous-dc-revbar.on{display:flex}' +
-			'#nous-dc-revbar .nous-dc-rt{flex:1;min-width:150px}#nous-dc-revbar kbd{font:10px Inter,sans-serif;color:var(--nd-mut);margin-left:3px}' +
+			'#nous-dc-revbar .nous-dc-rt{flex:1;min-width:150px}#nous-dc-revbar kbd{font:11px var(--nous-letra);color:var(--nd-mut);margin-left:3px}' +
 			'.nous-dc-nav{min-width:30px}' +
 			'.nous-dc-cmp del,#nous-dc-revbar del{color:var(--nd-perigo);background:rgba(220,60,60,.15)}' +
 			'.nous-dc-cmp ins,#nous-dc-revbar ins{color:var(--nd-ok);background:rgba(58,208,122,.15);text-decoration:underline}' +
@@ -110,24 +112,24 @@
 			'#nous-dc-why small{color:var(--nd-mut)}#nous-dc-why i{color:var(--nd-mut)}' +
 			/* IA escrevendo */
 			'#nous-dc-busy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:10px;' +
-			'background:var(--nd-veu);backdrop-filter:blur(1.5px)}#nous-dc-busy.on{display:flex}' +
+			'background:var(--nd-veu);}#nous-dc-busy.on{display:flex}' +
 			'#nous-dc-busy div{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 24px;border-radius:14px;' +
-			'background:var(--nd-bg);border:1px solid ' + g + '.45);text-align:center}' +
-			'#nous-dc-busy b{font:600 14px Cinzel,Georgia,serif;letter-spacing:.05em;color:var(--nd-texto-ouro)}#nous-dc-busy small{color:var(--nd-mut)}' +
+			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid ' + g + '.45);text-align:center}' +
+			'#nous-dc-busy b{font:600 14px var(--nous-letra);letter-spacing:-.01em;color:var(--nd-texto-ouro)}#nous-dc-busy small{color:var(--nd-mut)}' +
 			/* o texto chegando ao vivo, com o fim sempre a vista */
 			'#nous-dc-live{width:min(560px,70vw);max-height:38vh;overflow-y:auto;margin:0;padding:10px 12px;border-radius:10px;text-align:left;' +
-			'white-space:pre-wrap;word-wrap:break-word;font:13px/1.6 Inter,system-ui,sans-serif;color:var(--nd-txt);background:rgba(var(--nd-tom),.04);' +
+			'white-space:pre-wrap;word-wrap:break-word;font:13px/1.6 var(--nous-letra);color:var(--nd-txt);background:rgba(var(--nd-tom),.04);' +
 			'border:1px solid rgba(var(--nd-tom),.08);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22px)}' +
 			'.nous-dc-pulse{width:12px;height:12px;border-radius:50%;background:var(--nd-texto-ouro);animation:nous-dc-p 1.2s ease-in-out infinite}' +
 			'@keyframes nous-dc-p{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15);box-shadow:0 0 14px var(--nd-texto-ouro)}}' +
 			/* documento vazio */
 			'#nous-dc-start{position:absolute;inset:0;display:none;overflow-y:auto;padding:22px;border-radius:10px;pointer-events:none}' +
 			'#nous-dc-start.on{display:block}#nous-dc-start>*{pointer-events:auto}' +
-			'#nous-dc-start h4{margin:0 0 4px;font:600 15px Cinzel,Georgia,serif;letter-spacing:.05em;color:var(--nd-texto-ouro)}' +
+			'#nous-dc-start h4{margin:0 0 4px;font:600 15px var(--nous-letra);letter-spacing:-.01em;color:var(--nd-texto-ouro)}' +
 			'#nous-dc-start p{margin:0 0 14px;font-size:12px;color:var(--nd-mut)}' +
 			'.nous-dc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-width:640px}' +
 			'.nous-dc-card{text-align:left;padding:11px 12px;border-radius:12px;border:1px solid ' + g + '.28);background:rgba(var(--nd-tom),.03);' +
-			'color:var(--nd-txt);cursor:pointer;font:600 12.5px Inter,system-ui,sans-serif}.nous-dc-card:hover{border-color:' + g + '.6);background:' + g + '.08)}' +
+			'color:var(--nd-txt);cursor:pointer;font:600 12.5px var(--nous-letra)}.nous-dc-card:hover{border-color:' + g + '.6);background:' + g + '.08)}' +
 			'.nous-dc-card small{display:block;margin-top:3px;font-weight:400;color:var(--nd-mut);font-size:11px}' +
 			'.nous-dc-card.ia{border-color:' + g + '.55);background:' + g + '.1)}' +
 			/* rodape */
@@ -146,10 +148,10 @@
 			'#nous-dc-ask:focus{border-color:var(--nous-acc)}#nous-dc-model{max-width:150px}' +
 			'#nous-dc-hint{font-size:11px;color:var(--nd-mut);margin-top:5px}' +
 			'#nous-dc-view h1,#nous-dc-view h2,#nous-dc-view h3{color:var(--nd-texto-ouro);margin:.6em 0 .3em}#nous-dc-view p{margin:.5em 0}' +
-			'#nous-dc-view h1{font-family:Cinzel,Georgia,serif;letter-spacing:.03em}' +
+			'#nous-dc-view h1{font-family:var(--nous-letra);letter-spacing:-.01em}' +
 			'#nous-dc-view blockquote{border-left:3px solid var(--nous-acc);margin:.5em 0;padding-left:10px;opacity:.85}' +
 			'#nous-dc-view a{color:var(--nd-azul)}#nous-dc-view code{background:rgba(var(--nd-tom),.08);padding:1px 4px;border-radius:4px}' +
-			'.nous-dc-pop{position:absolute;z-index:4;background:var(--nd-bg);border:1px solid ' + g + '.4);border-radius:10px;' +
+			'.nous-dc-pop{position:absolute;z-index:4;background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid ' + g + '.4);border-radius:10px;' +
 			'padding:6px;box-shadow:0 8px 24px var(--nd-sombra);min-width:200px;max-width:340px;max-height:50vh;overflow-y:auto}' +
 			'.nous-dc-pop button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--nd-txt);padding:7px 9px;border-radius:6px;cursor:pointer;font-size:12px}' +
 			'.nous-dc-pop button:hover,.nous-dc-pop button:focus-visible{background:' + g + '.18);outline:none}.nous-dc-pop small{color:var(--nd-mut)}' +
@@ -170,7 +172,7 @@
 		var b = document.createElement('button');
 		b.id = 'nous-docs-open';
 		b.type = 'button';
-		b.textContent = '📝 Documentos';
+		b.innerHTML = NousIcone('doc') + ' Documentos';
 		b.addEventListener('click', function () { open(); });
 		body.appendChild(b);
 	}
@@ -186,44 +188,44 @@
 		ov.className = 'nous-hidden';
 		ov.innerHTML = '<div id="nous-dc" role="dialog" aria-label="Documentos"><div id="nous-dc-head">' +
 			'<button id="nous-dc-menu" type="button" aria-label="Meus documentos">☰</button>' +
-			'<span class="nous-dc-brand">📝 Documentos</span>' +
+			'<span class="nous-dc-brand">' + NousIcone('doc') + ' Documentos</span>' +
 			'<button id="nous-dc-close" type="button" aria-label="Fechar">&#x2715;</button></div>' +
 			'<div id="nous-dc-main"><div id="nous-dc-side">' +
 			'<button class="nous-dc-btn" id="nous-dc-new" type="button">+ Novo documento</button>' +
-			'<label class="nous-dc-btn ghost" style="margin-top:5px;text-align:center">📂 Abrir arquivo' +
+			'<label class="nous-dc-btn ghost" style="margin-top:5px;text-align:center">' + NousIcone('pasta') + ' Abrir arquivo' +
 			'<input id="nous-dc-file" type="file" accept=".txt,.md,.markdown,.docx,.pdf,.html,.htm" style="display:none"></label>' +
-			'<input id="nous-dc-find" type="search" placeholder="🔎 Procurar documento" style="display:none">' +
+			'<input id="nous-dc-find" type="search" placeholder="Procurar documento" style="display:none">' +
 			'<div id="nous-dc-list"></div></div>' +
-			'<div id="nous-dc-doc"><input id="nous-dc-title" placeholder="Titulo do documento" maxlength="120">' +
+			'<div id="nous-dc-doc"><input id="nous-dc-title" placeholder="Título do documento" maxlength="120">' +
 			'<div id="nous-dc-bar">' +
-			'<span class="nous-dc-seg"><button class="nous-dc-btn ghost on" id="nous-dc-mode-w" type="button">✍ Escrever</button>' +
-			'<button class="nous-dc-btn ghost" id="nous-dc-mode-v" type="button">👁 Ver como fica</button></span>' +
+			'<span class="nous-dc-seg"><button class="nous-dc-btn ghost on" id="nous-dc-mode-w" type="button">' + NousIcone('lapis') + ' Escrever</button>' +
+			'<button class="nous-dc-btn ghost" id="nous-dc-mode-v" type="button">' + NousIcone('olho') + ' Ver como fica</button></span>' +
 			'<span id="nous-dc-fmt"><button type="button" data-fmt="b" title="Negrito (Ctrl+B)"><b>B</b></button>' +
-			'<button type="button" data-fmt="i" title="Italico (Ctrl+I)"><i>I</i></button>' +
-			'<button type="button" data-fmt="h" title="Titulo">T</button>' +
+			'<button type="button" data-fmt="i" title="Itálico (Ctrl+I)"><i>I</i></button>' +
+			'<button type="button" data-fmt="h" title="Título">T</button>' +
 			'<button type="button" data-fmt="ul" title="Lista">•</button>' +
 			'<button type="button" data-fmt="ol" title="Lista numerada">1.</button></span>' +
 			'<span class="nous-dc-sp"></span>' +
-			'<button class="nous-dc-btn ghost" id="nous-dc-exp" type="button" aria-haspopup="menu">⬇ Baixar ▾</button>' +
-			'<button class="nous-dc-btn ghost" id="nous-dc-vers" type="button" aria-haspopup="menu">🕘 Versoes</button>' +
-			'<button class="nous-dc-btn ghost" id="nous-dc-chat" type="button">💬 Usar no chat</button></div>' +
+			'<button class="nous-dc-btn ghost" id="nous-dc-exp" type="button" aria-haspopup="menu">' + NousIcone('baixar') + ' Baixar ▾</button>' +
+			'<button class="nous-dc-btn ghost" id="nous-dc-vers" type="button" aria-haspopup="menu">' + NousIcone('relogio') + ' Versões</button>' +
+			'<button class="nous-dc-btn ghost" id="nous-dc-chat" type="button">' + NousIcone('balao') + ' Usar no chat</button></div>' +
 			'<div id="nous-dc-sel"><span></span><button type="button">usar o texto todo</button></div>' +
-			'<div id="nous-dc-revbar" role="toolbar" aria-label="Sugestoes da IA"></div>' +
+			'<div id="nous-dc-revbar" role="toolbar" aria-label="Sugestões da IA"></div>' +
 			'<div id="nous-dc-area">' +
 			'<textarea id="nous-dc-text" spellcheck="true" lang="pt-BR" aria-label="Texto do documento"></textarea>' +
 			'<div id="nous-dc-view" style="display:none"></div><div id="nous-dc-rev" style="display:none" tabindex="-1"></div>' +
 			'<div id="nous-dc-start"></div>' +
-			'<div id="nous-dc-busy" aria-live="polite"><div><span class="nous-dc-pulse"></span><b id="nous-dc-busyb">A IA esta escrevendo</b>' +
+			'<div id="nous-dc-busy" aria-live="polite"><div><span class="nous-dc-pulse"></span><b id="nous-dc-busyb">A IA está escrevendo</b>' +
 			'<small id="nous-dc-busyt"></small><pre id="nous-dc-live" aria-hidden="true"></pre>' +
 			'<button class="nous-dc-btn ghost" id="nous-dc-cancel" type="button">Cancelar</button></div></div>' +
 			'</div>' +
 			'<div id="nous-dc-foot"><span id="nous-dc-stats"></span><span id="nous-dc-msg"></span>' +
 			'<span id="nous-dc-save" aria-live="polite"></span></div>' +
 			'<div id="nous-dc-ai"><div id="nous-dc-chips" role="group" aria-label="Pedidos prontos para a IA"></div>' +
-			'<div id="nous-dc-askrow"><input id="nous-dc-ask" placeholder="Ou diga o que mudar: &quot;troque voce por senhor&quot;, &quot;deixe mais animado&quot;...">' +
+			'<div id="nous-dc-askrow"><input id="nous-dc-ask" placeholder="Ou diga o que mudar: &quot;troque você por senhor&quot;, &quot;deixe mais animado&quot;...">' +
 			'<select id="nous-dc-model" title="Modelo que escreve" aria-label="Modelo que escreve"></select>' +
-			'<button class="nous-dc-btn" id="nous-dc-go" type="button">✨ Pedir a IA</button></div>' +
-			'<div id="nous-dc-hint">A IA so\' sugere: voce aceita ou recusa cada mudanca. <span class="nous-dc-k">Ctrl+S guarda uma versao.</span></div>' +
+			'<button class="nous-dc-btn" id="nous-dc-go" type="button">' + NousIcone('varinha') + ' Pedir à IA</button></div>' +
+			'<div id="nous-dc-hint">A IA só sugere: você aceita ou recusa cada mudança. <span class="nous-dc-k">Ctrl+S guarda uma versão.</span></div>' +
 			'</div></div></div></div>';
 		document.body.appendChild(ov);
 		ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
@@ -309,7 +311,7 @@
 		}
 		if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') {
 			e.preventDefault();
-			if (!review) salvarAgora('salvo por voce', function () { toast('Versao guardada.'); });
+			if (!review) salvarAgora('salvo por você', function () { toast('Versão guardada.'); });
 			return;
 		}
 		if (!review) return;
@@ -345,7 +347,7 @@
 
 	function close() {
 		if (review) {
-			confirmar('As sugestoes que voce nao decidiu sao descartadas e o texto fica como estava.',
+			confirmar('As sugestões que você não decidiu são descartadas e o texto fica como estava.',
 				{ titulo: 'Fechar sem decidir?', ok: 'Fechar' }).then(function (sim) {
 				if (sim) { review = null; fechar(); }
 			});
@@ -373,7 +375,7 @@
 
 	function salvo(estado) {
 		var s = $('#nous-dc-save');
-		var txt = { ok: 'Salvo', pend: 'Salvando...', edit: 'Alteracoes nao salvas', erro: 'Nao salvou (o Nous esta aberto?)' }[estado] || '';
+		var txt = { ok: 'Salvo', pend: 'Salvando...', edit: 'Alterações não salvas', erro: 'Não salvou (o Nous está aberto?)' }[estado] || '';
 		s.className = estado === 'ok' ? '' : estado === 'erro' ? 'erro' : 'pend';
 		s.innerHTML = txt ? '<i></i>' + txt : '';
 	}
@@ -388,13 +390,13 @@
 	function vazio() {
 		var st = $('#nous-dc-start'), on = !review && $('#nous-dc-text').style.display !== 'none' && !$('#nous-dc-text').value.trim();
 		if (on && !st.innerHTML) {
-			st.innerHTML = '<h4>Comece de um jeito facil</h4><p>Escreva direto aqui, escolha um modelo ou deixe a IA fazer o primeiro rascunho.</p>' +
-				'<div class="nous-dc-cards"><button class="nous-dc-card ia" type="button" data-mod="ia">✨ Escrever com a IA' +
+			st.innerHTML = '<h4>Comece de um jeito fácil</h4><p>Escreva direto aqui, escolha um modelo ou deixe a IA fazer o primeiro rascunho.</p>' +
+				'<div class="nous-dc-cards"><button class="nous-dc-card ia" type="button" data-mod="ia">' + NousIcone('varinha') + ' Escrever com a IA' +
 				'<small>Descreva o que precisa e revise o rascunho</small></button>' +
 				Object.keys(MODELOS).map(function (k) {
 					return '<button class="nous-dc-card" type="button" data-mod="' + k + '">' + esc(MODELOS[k][0]) + '<small>Modelo para completar</small></button>';
 				}).join('') +
-				'<button class="nous-dc-card" type="button" data-mod="arquivo">📂 Abrir arquivo<small>Word, PDF, texto ou Markdown</small></button></div>';
+				'<button class="nous-dc-card" type="button" data-mod="arquivo">' + NousIcone('pasta') + ' Abrir arquivo<small>Word, PDF, texto ou Markdown</small></button></div>';
 		}
 		st.classList.toggle('on', on);
 	}
@@ -405,7 +407,7 @@
 		var n = (s.match(/[\wÀ-ÿ]+/g) || []).length;
 		var on = !review && document.activeElement !== null && n > 0 && ta.style.display !== 'none';
 		box.classList.toggle('on', on);
-		if (on) box.querySelector('span').textContent = '✂ Trecho selecionado (' + n + ' palavra' + (n === 1 ? '' : 's') + '): a IA mexe so\' nele.';
+		if (on) box.querySelector('span').textContent = 'Trecho selecionado (' + n + ' palavra' + (n === 1 ? '' : 's') + '): a IA mexe só nele.';
 	}
 
 	function quando(ts) {
@@ -421,7 +423,7 @@
 			pintarLista();
 			if (cb) cb(docsCache);
 		}).catch(function () {
-			$('#nous-dc-list').innerHTML = '<div class="nous-dc-empty nous-dc-bad">O monitor do Nous nao esta no ar. Abra o Nous pelo atalho.</div>';
+			$('#nous-dc-list').innerHTML = '<div class="nous-dc-empty nous-dc-bad">O monitor do Nous não está no ar. Abra o Nous pelo atalho.</div>';
 			if (cb) cb([]);
 		});
 	}
@@ -435,13 +437,13 @@
 		box.innerHTML = docs.length ? docs.map(function (x) {
 			return '<div class="nous-dc-item' + (cur && cur.id === x.id ? ' on' : '') + '" tabindex="0" role="button" data-id="' + esc(x.id) +
 				'" title="' + esc(x.inicio) + '"><b>' + esc(x.titulo) + '</b><small>' + quando(x.atualizado) + ' · ' + x.palavras + ' palavras</small>' +
-				'<button class="nous-dc-del" type="button" title="Apagar" aria-label="Apagar ' + esc(x.titulo) + '" data-del="' + esc(x.id) + '">🗑</button></div>';
+				'<button class="nous-dc-del" type="button" title="Apagar" aria-label="Apagar ' + esc(x.titulo) + '" data-del="' + esc(x.id) + '">' + NousIcone('lixo') + '</button></div>';
 		}).join('') : '<div class="nous-dc-empty">' + (q ? 'Nenhum documento com "' + esc(find.value.trim()) + '".' :
-			'Nenhum documento ainda.<br>Comece por "+ Novo documento", abra um arquivo ou use o 📝 nas respostas do chat.') + '</div>';
+			'Nenhum documento ainda.<br>Comece por "+ Novo documento", abra um arquivo ou use <b>Documento</b> nas respostas do chat.') + '</div>';
 		box.querySelectorAll('[data-id]').forEach(function (el) {
 			function vai(e) {
 				if (e.target.closest('[data-del]')) return;
-				if (review) { msg('Decida as sugestoes primeiro.', true); return; }
+				if (review) { msg('Decida as sugestões primeiro.', true); return; }
 				salvarAgora();
 				$('#nous-dc').classList.remove('lista');
 				abrir(el.getAttribute('data-id'));
@@ -452,7 +454,7 @@
 		box.querySelectorAll('[data-del]').forEach(function (b) {
 			b.addEventListener('click', function () {
 				var id = b.getAttribute('data-del'), x = docsCache.filter(function (d) { return d.id === id; })[0] || {};
-				confirmar('"' + (x.titulo || 'Documento') + '" e as versoes dele somem do computador. Nao da para desfazer.',
+				confirmar('"' + (x.titulo || 'Documento') + '" e as versões dele somem do computador. Não da para desfazer.',
 					{ titulo: 'Apagar documento?', ok: 'Apagar', perigo: true }).then(function (sim) {
 					if (!sim) return;
 					fetch(MON + '/docs/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) })
@@ -470,7 +472,7 @@
 		cur = doc;
 		review = null;
 		compara = null;
-		$('#nous-dc-title').value = doc.titulo === 'Sem titulo' ? '' : (doc.titulo || '');
+		$('#nous-dc-title').value = semNome(doc.titulo) ? '' : doc.titulo;
 		$('#nous-dc-text').value = doc.texto || '';
 		modo('w');
 		salvo(doc.id ? 'ok' : '');
@@ -488,7 +490,7 @@
 
 	/* Documento novo (tambem usado pelo chat: "📝 Documento"). */
 	function novo(titulo, texto) {
-		if (review) { msg('Decida as sugestoes primeiro.', true); return; }
+		if (review) { msg('Decida as sugestões primeiro.', true); return; }
 		salvarAgora();
 		mostrar({ id: '', titulo: titulo || '', texto: texto || '', versoes: [] });
 		if (texto) salvarAgora();
@@ -511,14 +513,14 @@
 		if (criando) { saveTimer = setTimeout(function () { salvarAgora(motivo, cb); }, 400); return; }
 		var titulo = $('#nous-dc-title').value.trim(), texto = $('#nous-dc-text').value;
 		if (!cur.id && !texto.trim() && !titulo) { if (cb) cb(); return; }
-		if (cur.id && !motivo && titulo === (cur.titulo === 'Sem titulo' ? '' : cur.titulo) && texto === cur.texto) {
+		if (cur.id && !motivo && titulo === (semNome(cur.titulo) ? '' : cur.titulo) && texto === cur.texto) {
 			salvo('ok');
 			if (cb) cb();
 			return;
 		}
 		var novoDoc = !cur.id, alvo = cur;
 		criando = novoDoc;  /* sem id ainda: outro salvar agora criaria um segundo documento */
-		cur.titulo = titulo || 'Sem titulo';
+		cur.titulo = titulo || 'Sem título';
 		cur.texto = texto;
 		salvo('pend');
 		fetch(MON + '/docs/save', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -556,7 +558,7 @@
 		var sel = v.slice(a, b), novoTxt, ca, cb;
 		if (f === 'b' || f === 'i') {
 			var m = f === 'b' ? '**' : '*';
-			var dentro = sel || (f === 'b' ? 'texto em negrito' : 'texto em italico');
+			var dentro = sel || (f === 'b' ? 'texto em negrito' : 'texto em itálico');
 			novoTxt = m + dentro + m;
 			ca = a + m.length; cb = ca + dentro.length;
 		} else {
@@ -638,7 +640,7 @@
 		var sel = fim > ini && texto.slice(ini, fim).trim();
 		var atalho = CHIPS.some(function (c) { return c[0] === instrucao; });
 		if (!texto.trim() && atalho) {
-			msg('O documento esta vazio. Escreva algo ou diga, no campo de baixo, o que a IA deve escrever.', true);
+			msg('O documento está vazio. Escreva algo ou diga, no campo de baixo, o que a IA deve escrever.', true);
 			$('#nous-dc-ask').focus();
 			return;
 		}
@@ -650,9 +652,9 @@
 		$('#nous-dc-live').style.display = 'none';
 		function tick() {
 			var s = Math.round((Date.now() - t0) / 1000);
-			$('#nous-dc-busyb').textContent = busy.fase === 'pensa' ? 'A IA esta pensando' : busy.fase === 'escreve' ? 'A IA esta escrevendo' : 'Preparando o modelo';
-			$('#nous-dc-busyt').textContent = (sel ? 'So\' no trecho selecionado · ' : '') + s + ' s' +
-				(s > 20 && busy.fase !== 'escreve' ? ' — modelos locais levam ate\' um minuto' : '');
+			$('#nous-dc-busyb').textContent = busy.fase === 'pensa' ? 'A IA está pensando' : busy.fase === 'escreve' ? 'A IA está escrevendo' : 'Preparando o modelo';
+			$('#nous-dc-busyt').textContent = (sel ? 'Só no trecho selecionado · ' : '') + s + ' s' +
+				(s > 20 && busy.fase !== 'escreve' ? ' — modelos locais levam até um minuto' : '');
 		}
 		tick();
 		busy.tick = tick;
@@ -670,14 +672,14 @@
 			}).then(function (d) {
 				if (busy !== meu) return;  /* cancelado */
 				if (d.error) throw new Error(d.error);
-				if (ta.value !== texto) throw new Error('Voce mudou o texto enquanto a IA escrevia. Peca de novo.');
-				if (!d.mudancas) { toast('A IA nao sugeriu nenhuma mudanca.', { tipo: 'info' }); return; }
+				if (ta.value !== texto) throw new Error('Você mudou o texto enquanto a IA escrevia. Peça de novo.');
+				if (!d.mudancas) { toast('A IA não sugeriu nenhuma mudança.', { tipo: 'info' }); return; }
 				$('#nous-dc-ask').value = '';
 				fimBusy();
 				mostrarSugestoes(d, rot);
 			}).catch(function (e) {
 				if (busy !== meu || (e && e.name === 'AbortError')) return;
-				msg(e.message || 'A IA nao respondeu.', true);
+				msg(e.message || 'A IA não respondeu.', true);
 			}).then(function () { if (busy === meu) fimBusy(); });
 	}
 
@@ -711,7 +713,7 @@
 			return leitor.read().then(function (p) {
 				if (p.done) {
 					linha(resto);
-					return fim || { error: 'A conexao com o monitor caiu. Tente de novo.' };
+					return fim || { error: 'A conexão com o monitor caiu. Tente de novo.' };
 				}
 				var partes = (resto + dec.decode(p.value, { stream: true })).split('\n');
 				resto = partes.pop();
@@ -798,8 +800,8 @@
 		fetch(MON + '/docs/porque', { method: 'POST', headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ antes: s.a, depois: s.b, contexto: ctx, model: $('#nous-dc-model').value }) })
 			.then(function (x) { return x.json(); }).then(function (d) {
-				r.porque[i] = d.error ? { motivo: 'Nao consegui explicar agora.', erro: true } : d;
-			}).catch(function () { r.porque[i] = { motivo: 'Nao consegui explicar agora.', erro: true }; })
+				r.porque[i] = d.error ? { motivo: 'Não consegui explicar agora.', erro: true } : d;
+			}).catch(function () { r.porque[i] = { motivo: 'Não consegui explicar agora.', erro: true }; })
 			.then(function () { if (review === r) barra(); });
 	}
 
@@ -820,13 +822,13 @@
 		var l = idxs(), total = l.length, feitas = Object.keys(review.dec).length;
 		var pos = l.indexOf(review.atual) + 1;
 		var bar = $('#nous-dc-revbar');
-		bar.innerHTML = '<span class="nous-dc-rt"><b>' + esc(review.rotulo) + '</b> · sugestao ' + (pos || 1) + ' de ' + total +
+		bar.innerHTML = '<span class="nous-dc-rt"><b>' + esc(review.rotulo) + '</b> · sugestão ' + (pos || 1) + ' de ' + total +
 			' · ' + feitas + ' decidida' + (feitas === 1 ? '' : 's') + '</span>' +
-			'<button class="nous-dc-btn ghost nous-dc-nav" type="button" data-go="-1" title="Anterior (←)" aria-label="Sugestao anterior">‹</button>' +
-			'<button class="nous-dc-btn ghost nous-dc-nav" type="button" data-go="1" title="Proxima (→)" aria-label="Proxima sugestao">›</button>' +
+			'<button class="nous-dc-btn ghost nous-dc-nav" type="button" data-go="-1" title="Anterior (←)" aria-label="Sugestão anterior">‹</button>' +
+			'<button class="nous-dc-btn ghost nous-dc-nav" type="button" data-go="1" title="Próxima (→)" aria-label="Próxima sugestão">›</button>' +
 			'<button class="nous-dc-btn" type="button" data-um="1">✓ Aceitar<kbd class="nous-dc-k">Enter</kbd></button>' +
 			'<button class="nous-dc-btn ghost" type="button" data-um="0">✕ Recusar<kbd class="nous-dc-k">Del</kbd></button>' +
-			'<button class="nous-dc-btn ghost" type="button" id="nous-dc-pq" title="Por que mudar? (tecla ?)">❓ Por que?</button>' +
+			'<button class="nous-dc-btn ghost" type="button" id="nous-dc-pq" title="Por que mudar? (tecla ?)">Por quê?</button>' +
 			'<span class="nous-dc-sp"></span>' +
 			'<button class="nous-dc-btn ghost" type="button" data-all="1">Aceitar todas</button>' +
 			'<button class="nous-dc-btn ghost" type="button" data-all="0">Recusar todas</button>' +
@@ -835,7 +837,7 @@
 		bar.querySelector('#nous-dc-pq').addEventListener('click', porque);
 		var why = review.porque[review.atual];
 		bar.insertAdjacentHTML('beforeend', '<div id="nous-dc-why"' + (why ? '' : ' style="display:none"') + '>' +
-			(why ? (why.carregando ? '<i>Pensando no motivo...</i>' : esc(why.motivo) + (why.fonte === 'ia' ? ' <small>(explicacao da IA, pode errar)</small>' : '')) : '') + '</div>');
+			(why ? (why.carregando ? '<i>Pensando no motivo...</i>' : esc(why.motivo) + (why.fonte === 'ia' ? ' <small>(explicação da IA, pode errar)</small>' : '')) : '') + '</div>');
 		bar.querySelectorAll('[data-um]').forEach(function (b) {
 			b.addEventListener('click', function () { decidir(review.atual, b.getAttribute('data-um') === '1'); });
 		});
@@ -848,8 +850,8 @@
 		});
 		bar.querySelector('#nous-dc-done').addEventListener('click', function () {
 			if (feitas >= total) { concluir(); return; }
-			confirmar('As ' + (total - feitas) + ' sugestoes que voce nao decidiu ficam como estavam.',
-				{ titulo: 'Concluir a revisao?', ok: 'Concluir' }).then(function (sim) { if (sim) concluir(); });
+			confirmar('As ' + (total - feitas) + ' sugestões que você não decidiu ficam como estavam.',
+				{ titulo: 'Concluir a revisão?', ok: 'Concluir' }).then(function (sim) { if (sim) concluir(); });
 		});
 	}
 
@@ -870,10 +872,10 @@
 		if (!aceitas) { toast('Nada mudou: o texto ficou como estava.', { tipo: 'info' }); return; }
 		salvarAgora('antes da IA: ' + r.rotulo.replace(/^[^\wÀ-ú]+\s*/, '').slice(0, 50));
 		var antes = r.antes;
-		toast(aceitas + ' mudanca' + (aceitas === 1 ? '' : 's') + ' aplicada' + (aceitas === 1 ? '' : 's') + '.', {
+		toast(aceitas + ' mudança' + (aceitas === 1 ? '' : 's') + ' aplicada' + (aceitas === 1 ? '' : 's') + '.', {
 			acao: function () {
 				if (review) return;
-				if (ta.value !== texto) { msg('Voce ja editou depois: use Versoes para voltar.', true); return; }
+				if (ta.value !== texto) { msg('Você já editou depois: use Versões para voltar.', true); return; }
 				ta.value = antes;
 				contar(); vazio();
 				salvarAgora('antes de desfazer a IA');
@@ -907,16 +909,16 @@
 	}
 
 	function menuExportar(anchor) {
-		var p = pop(anchor, '<button type="button" data-f="docx">📄 Word (.docx)</button><button type="button" data-f="pdf">📕 PDF</button>' +
-			'<button type="button" data-f="md">Ⓜ Markdown (.md)</button><button type="button" data-f="copiar">📋 Copiar o texto</button>');
+		var p = pop(anchor, '<button type="button" data-f="docx">' + NousIcone('doc') + ' Word (.docx)</button><button type="button" data-f="pdf">' + NousIcone('doc') + ' PDF</button>' +
+			'<button type="button" data-f="md">Markdown (.md)</button><button type="button" data-f="copiar">' + NousIcone('copiar') + ' Copiar o texto</button>');
 		p.addEventListener('click', function (e) {
 			var b = e.target.closest('[data-f]');
 			if (!b) return;
 			p.remove();
 			var f = b.getAttribute('data-f'), texto = $('#nous-dc-text').value, titulo = $('#nous-dc-title').value.trim() || 'Documento';
-			if (!texto.trim()) { msg('O documento esta vazio.', true); return; }
+			if (!texto.trim()) { msg('O documento está vazio.', true); return; }
 			if (f === 'copiar') {
-				navigator.clipboard.writeText(texto).then(function () { toast('Texto copiado.'); }, function () { msg('Nao consegui copiar.', true); });
+				navigator.clipboard.writeText(texto).then(function () { toast('Texto copiado.'); }, function () { msg('Não consegui copiar.', true); });
 				return;
 			}
 			var fecha = toast('Gerando o arquivo...', { tipo: 'info', ms: 30000 });
@@ -929,7 +931,7 @@
 					if (fecha) fecha();
 					baixar(blob, titulo + '.' + f);
 					toast('Baixado: ' + titulo + '.' + f);
-				}).catch(function (e) { if (fecha) fecha(); msg('Nao consegui gerar o arquivo: ' + e.message, true); });
+				}).catch(function (e) { if (fecha) fecha(); msg('Não consegui gerar o arquivo: ' + e.message, true); });
 		});
 	}
 
@@ -947,8 +949,8 @@
 			var vs = (cur && cur.versoes) || [];
 			var p = pop(anchor, vs.length ? vs.map(function (v) {
 				return '<button type="button" data-v="' + v.i + '">' + quando(v.t) + ' <small>· ' + esc(v.motivo) + ' · ' + v.palavras + ' palavras</small></button>';
-			}).join('') : '<div class="nous-dc-empty">Ainda nao ha versoes. O Nous guarda uma antes de cada mudanca da IA, ' +
-				'a cada 10 min de escrita e quando voce aperta Ctrl+S.</div>');
+			}).join('') : '<div class="nous-dc-empty">Ainda não há versões. O Nous guarda uma antes de cada mudança da IA, ' +
+				'a cada 10 min de escrita e quando você aperta Ctrl+S.</div>');
 			p.addEventListener('click', function (e) {
 				var b = e.target.closest('[data-v]');
 				if (!b) return;
@@ -970,7 +972,7 @@
 					.then(function (df) { return [d.texto, df]; });
 			}).then(function (par) {
 				var texto = par[0], df = par[1];
-				if (!df.mudancas) { toast('Esta versao e\' igual ao texto de agora.', { tipo: 'info' }); return; }
+				if (!df.mudancas) { toast('Esta versão é igual ao texto de agora.', { tipo: 'info' }); return; }
 				compara = { texto: texto };
 				$('#nous-dc-rev').innerHTML = df.segs.map(function (s) {
 					return s.t === '=' ? esc(s.s) : '<span class="nous-dc-cmp">' + (s.a ? '<del>' + esc(s.a) + '</del>' : '') +
@@ -979,17 +981,17 @@
 				$('#nous-dc-rev').onclick = null;
 				modo('r');
 				var bar = $('#nous-dc-revbar');
-				bar.innerHTML = '<span class="nous-dc-rt">🕘 <b>Versao de ' + esc(rot) + '</b> · ' + df.mudancas + ' diferenca' +
+				bar.innerHTML = '<span class="nous-dc-rt">' + NousIcone('relogio') + ' <b>Versão de ' + esc(rot) + '</b> · ' + df.mudancas + ' diferença' +
 					(df.mudancas === 1 ? '' : 's') + ': <del>riscado</del> sai, <ins>sublinhado</ins> volta</span>' +
-					'<button class="nous-dc-btn" type="button" id="nous-dc-volta">↩ Voltar para esta versao</button>' +
+					'<button class="nous-dc-btn" type="button" id="nous-dc-volta">↩ Voltar para esta versão</button>' +
 					'<button class="nous-dc-btn ghost" type="button" id="nous-dc-cmpx">Fechar</button>';
 				bar.querySelector('#nous-dc-cmpx').addEventListener('click', fecharComparacao);
 				bar.querySelector('#nous-dc-volta').addEventListener('click', function () {
 					fecharComparacao();
 					$('#nous-dc-text').value = texto;
 					contar(); vazio();
-					salvarAgora('antes de voltar uma versao');
-					toast('Voltou para a versao de ' + quando(v.t) + '.', { acao: function () {
+					salvarAgora('antes de voltar uma versão');
+					toast('Voltou para a versão de ' + quando(v.t) + '.', { acao: function () {
 						$('#nous-dc-text').value = atual;
 						contar(); vazio();
 						salvarAgora('antes de desfazer a volta');
@@ -1023,7 +1025,7 @@
 
 	function usarNoChat() {
 		var texto = $('#nous-dc-text').value.trim();
-		if (!texto) { msg('O documento esta vazio.', true); return; }
+		if (!texto) { msg('O documento está vazio.', true); return; }
 		var box = document.getElementById('chat-input');
 		if (!box) { msg('Abra uma conversa primeiro.', true); return; }
 		salvarAgora();

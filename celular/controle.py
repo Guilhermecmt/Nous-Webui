@@ -120,7 +120,7 @@ def _firewall(acao, ip=None):
                 return json.loads(linha)
             except ValueError:
                 break
-    return {"erro": "O Windows nao respondeu (%s)" % (out or "").strip()[:120], "regra": False}
+    return {"erro": "O Windows não respondeu (%s)" % (out or "").strip()[:120], "regra": False}
 
 
 def _programa():
@@ -226,7 +226,7 @@ def add_routes(app, data_dir_fn):
     @web.middleware
     async def so_computador(request, handler):
         if request.path.startswith("/celular") and request.headers.get("X-Nous-Portao"):
-            return web.json_response({"erro": "Isto so' funciona no computador."}, status=403)
+            return web.json_response({"erro": "Isto só funciona no computador."}, status=403)
         return await handler(request)
 
     app.middlewares.insert(0, so_computador)
@@ -243,19 +243,19 @@ def add_routes(app, data_dir_fn):
                 return web.json_response(await _estado_completo(d))
             ip = ip_da_rede()
             if not ip:
-                return web.json_response({"erro": "sem_rede", "texto": "O computador nao parece estar ligado a uma rede (Wi-Fi ou cabo). "
+                return web.json_response({"erro": "sem_rede", "texto": "O computador não parece estar ligado a uma rede (Wi-Fi ou cabo). "
                                           "Conecte-o a mesma rede do celular e tente de novo."}, status=409)
             fw = await loop.run_in_executor(None, _firewall, "Estado", ip)
             if fw.get("perfil") and fw["perfil"] != "Private":
                 return web.json_response({"erro": "rede_publica", "perfil": fw["perfil"], "texto":
                                           "O Windows trata esta rede como Publica (a mais fechada, usada em cafes e hoteis). "
-                                          "Por seguranca o Nous so' abre o celular em rede Privada. Se esta e' a sua rede de casa, "
-                                          "mude o tipo da rede para Privada nas configuracoes do Windows e tente de novo."}, status=409)
+                                          "Por segurança o Nous só abre o celular em rede Privada. Se esta é a sua rede de casa, "
+                                          "mude o tipo da rede para Privada nas configurações do Windows e tente de novo."}, status=409)
             if not fw.get("regra"):
                 fw = await loop.run_in_executor(None, _firewall, "Criar", ip)
                 if not fw.get("regra"):
                     return web.json_response({"erro": "sem_permissao", "texto":
-                                              "O Windows nao liberou a porta. Sem essa permissao o celular nao consegue chegar ao Nous. "
+                                              "O Windows não liberou a porta. Sem essa permissão o celular não consegue chegar ao Nous. "
                                               "Tente de novo e escolha Sim quando o Windows pedir."}, status=409)
             cmd = [sys.executable, os.path.join(_HERE, "nous_celular.py"), "--data-dir", d, "--porta", str(_porta())]
             if os.environ.get("NOUS_CELULAR_HOST"):
@@ -271,7 +271,7 @@ def add_routes(app, data_dir_fn):
                 if st and _responde(st.get("porta", _porta())):
                     break
             else:
-                return web.json_response({"erro": "nao_subiu", "texto": "O portao do celular nao abriu. Veja se outro programa "
+                return web.json_response({"erro": "nao_subiu", "texto": "O portão do celular não abriu. Veja se outro programa "
                                           "usa a porta %d." % _porta()}, status=500)
         return web.json_response(await _estado_completo(d))
 

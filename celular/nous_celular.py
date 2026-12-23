@@ -27,6 +27,7 @@ Sem dependencia nova: aiohttp ja' vem no venv do Open WebUI.
 """
 import argparse
 import asyncio
+import base64
 import json
 import logging
 import logging.handlers
@@ -54,6 +55,7 @@ try:
 except Exception:  # sem o monitor ao lado (copia parcial): fica a Serra
     aparencia = None
 _FOLHA_PALETAS = os.path.join(os.path.dirname(_HERE), "branding", "nous-paletas.css")
+_LETRA = os.path.join(os.path.dirname(_HERE), "branding", "fundos", "instrument.woff2")
 
 PORTA = 8999
 OWUI = 8080
@@ -77,13 +79,13 @@ PAGINA_PAREAR = """<!doctype html>
 :root{--fundo:var(--nous-bg);--card:var(--nous-alto);--txt:var(--nous-txt);--mut:var(--nous-mut);
 --ouro:var(--nous-acc);--ouro2:var(--nous-acc-txt);--erro:var(--nous-perigo)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--fundo);color:var(--txt);
-font:16px/1.55 Inter,system-ui,sans-serif;padding:16px}
+font:16px/1.55 "Instrument Sans",system-ui,sans-serif;padding:16px}
 main{width:100%;max-width:420px;background:var(--card);border:1px solid rgba(var(--nous-acc-rgb),.3);border-radius:16px;padding:22px 20px}
-h1{margin:0 0 4px;font:600 22px Cinzel,Georgia,serif;letter-spacing:.06em;color:var(--ouro2)}
+h1{margin:0 0 4px;font:600 24px "Instrument Sans",system-ui,sans-serif;color:var(--ouro2)}
 p{margin:.6em 0}ol{padding-left:1.2em;margin:.6em 0}li{margin:.35em 0}.mut{color:var(--mut);font-size:14px}
 input{width:100%;font:600 22px ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;text-align:center;
 padding:12px;border-radius:12px;border:1px solid var(--ouro);background:transparent;color:var(--txt)}
-button{width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;background:var(--ouro);color:var(--nous-on-acc);font:600 16px system-ui,sans-serif;cursor:pointer}
+button{width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;background:var(--ouro);color:var(--nous-on-acc);font:600 16px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
 button:disabled{opacity:.5}#msg{min-height:1.4em;margin-top:10px;color:var(--erro);font-size:14px}
 </style></head><body><main>
 <h1>Nous</h1>
@@ -105,8 +107,8 @@ function enviar(){
  fetch('/_portao/trocar',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Nous-Portao':'1'},body:JSON.stringify({codigo:v})})
  .then(function(r){return r.json().then(function(j){return[r.status,j];});})
  .then(function(x){ if(x[0]===200){m.style.color='inherit';m.textContent='Pronto! Abrindo o Nous...';location.replace('/');}
-   else{m.textContent=x[1].erro||'Nao deu certo.';b.disabled=false;} })
- .catch(function(){m.textContent='Sem conexao com o computador.';b.disabled=false;});
+   else{m.textContent=x[1].erro||'Não deu certo.';b.disabled=false;} })
+ .catch(function(){m.textContent='Sem conexão com o computador.';b.disabled=false;});
 }
 f.addEventListener('submit',function(e){e.preventDefault();enviar();});
 if(h)enviar();
@@ -115,8 +117,8 @@ if(h)enviar();
 
 PAGINA_ERRO = """<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nous</title><style>/*PALETAS*/
-body{font:16px/1.55 system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;padding:16px;
-background:var(--nous-bg);color:var(--nous-txt)}main{max-width:420px}h1{font:600 20px Georgia,serif;color:var(--nous-acc-txt)}</style></head><body><main>
+body{font:16px/1.55 "Instrument Sans",system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;padding:16px;
+background:var(--nous-bg);color:var(--nous-txt)}main{max-width:420px}h1{font:600 20px "Instrument Sans",system-ui,sans-serif;color:var(--nous-acc-txt)}</style></head><body><main>
 <h1>%(titulo)s</h1><p>%(texto)s</p></main></body></html>"""
 
 
@@ -128,12 +130,23 @@ def _folha_paletas():
         return ""
 
 
+def _letra():
+    """A letra do Nous dentro da propria pagina: antes de parear, o portao nao serve arquivos."""
+    try:
+        with open(_LETRA, "rb") as f:
+            dados = base64.b64encode(f.read()).decode("ascii")
+    except OSError:
+        return ""
+    return ('@font-face{font-family:"Instrument Sans";font-weight:400 700;'
+            'src:url(data:font/woff2;base64,%s) format("woff2")}' % dados)
+
+
 def _com_paleta(html, data_dir=None):
     """Embute as cores e marca o fundo escolhido no Nous (e' ele que decide claro ou escuro)."""
     p = aparencia.ler(data_dir) if (aparencia and data_dir) else "serra"
     if p != "serra":
         html = html.replace('<html lang="pt-BR">', '<html lang="pt-BR" data-nous-paleta="%s">' % p, 1)
-    return html.replace("/*PALETAS*/", _folha_paletas(), 1)
+    return html.replace("/*PALETAS*/", _letra() + _folha_paletas(), 1)
 
 
 def pagina_parear(data_dir):
@@ -190,12 +203,12 @@ async def seguranca_mw(request, handler):
             log.warning("recusado (IP fora da rede de casa): %s", ip)
             return web.Response(status=403, text="Acesso negado.", headers={"Cache-Control": "no-store"})
         if not par.host_permitido(request.host, app["nomes"]):
-            log.warning("recusado (Host invalido %r) de %s", request.host, ip)
+            log.warning("recusado (Host inválido %r) de %s", request.host, ip)
             return web.Response(status=403, text="Acesso negado.", headers={"Cache-Control": "no-store"})
     ws = request.headers.get("Upgrade", "").lower() == "websocket"
     if (request.method not in SEGURO or ws) and not loopback_saude and not _origem_ok(request):
         log.warning("recusado (Origin %r) de %s", request.headers.get("Origin"), ip)
-        return web.json_response({"erro": "Origem nao permitida."}, status=403)
+        return web.json_response({"erro": "Origem não permitida."}, status=403)
     resp = await handler(request)
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     return resp
@@ -215,7 +228,7 @@ async def entrada_mw(request, handler):
         if quer_html:
             return web.Response(status=401, content_type="text/html", charset="utf-8", text=pagina_parear(request.app["data_dir"]),
                                 headers={"Cache-Control": "no-store"})
-        return web.json_response({"erro": "Aparelho nao pareado."}, status=401, headers={"Cache-Control": "no-store"})
+        return web.json_response({"erro": "Aparelho não pareado."}, status=401, headers={"Cache-Control": "no-store"})
     d, caminho = achou
     par.marcar_uso(caminho, d, request["ip"])
     return await handler(request)
@@ -243,7 +256,7 @@ async def h_trocar(request):
         return web.json_response({"erro": "Muitas tentativas. Espere %d minuto(s) e tente de novo." % max(1, (espera + 59) // 60)},
                                  status=429, headers={"Retry-After": str(espera)})
     if request.headers.get("X-Nous-Portao") != "1" or "json" not in request.content_type:
-        return web.json_response({"erro": "Pedido invalido."}, status=400)
+        return web.json_response({"erro": "Pedido inválido."}, status=400)
     try:
         corpo = await request.json()
     except Exception:
@@ -252,11 +265,11 @@ async def h_trocar(request):
     cookie = par.trocar_codigo(app["data_dir"], str(cod or "")[:32], request.headers.get("User-Agent", ""), ip)
     if not cookie:
         queimou = app["freio"].falhou(ip)
-        log.warning("codigo recusado de %s", ip)
+        log.warning("código recusado de %s", ip)
         if queimou:
             par.queimar_codigo(app["data_dir"])
-            log.warning("muitas tentativas erradas: codigo queimado")
-        return web.json_response({"erro": "Codigo errado ou vencido. Gere um novo no computador."}, status=400)
+            log.warning("muitas tentativas erradas: código queimado")
+        return web.json_response({"erro": "Código errado ou vencido. Gere um novo no computador."}, status=400)
     app["freio"].acertou(ip)
     log.info("aparelho pareado: %s (%s)", cookie.split(".")[0], ip)
     resp = web.json_response({"ok": True})
@@ -330,8 +343,8 @@ async def repassar(request, porta, caminho_qs, servico):
     except (aiohttp.ClientConnectorError, asyncio.TimeoutError):
         if resp is not None and resp.prepared:
             return resp
-        return _erro_html(502, "O Nous nao esta respondendo",
-                          "O Nous parece estar fechado no computador. Abra o Nous la e atualize esta pagina.")
+        return _erro_html(502, "O Nous não está respondendo",
+                          "O Nous parece estar fechado no computador. Abra o Nous lá e atualize esta página.")
     except (ConnectionResetError, aiohttp.ClientError) as e:
         log.info("repasse interrompido: %s", e)
         if resp is not None and resp.prepared:
@@ -386,12 +399,12 @@ async def h_servico(request):
     except ValueError:
         raise web.HTTPNotFound()
     if porta not in SERVICOS:
-        return web.json_response({"erro": "Este servico nao esta disponivel pelo celular."}, status=404)
+        return web.json_response({"erro": "Este serviço não está disponível pelo celular."}, status=404)
     # O controle do celular (ligar, QR, aparelhos) so' vale no computador. Confere o
     # caminho ja' decodificado e normalizado (//celular, /./celular, %63elular...).
     limpo = "/" + posixpath.normpath("/" + urllib.parse.unquote(request.match_info.get("resto", "").split("?", 1)[0])).lstrip("/")
     if porta == 8990 and limpo.lower().startswith("/celular"):
-        return web.json_response({"erro": "Isto so' funciona no computador."}, status=403)
+        return web.json_response({"erro": "Isto só funciona no computador."}, status=403)
     raw = request.raw_path
     inicio = raw.index("/_nous/%d" % porta) + len("/_nous/%d" % porta)
     return await repassar(request, porta, raw[inicio:] or "/", True)
@@ -452,11 +465,11 @@ async def servir(args):
             await web.TCPSite(runner, h, args.porta).start()
             ouvindo.append(h)
         except OSError as e:
-            log.warning("nao consegui escutar em %s:%s (%s)", h, args.porta, e)
+            log.warning("não consegui escutar em %s:%s (%s)", h, args.porta, e)
     if not ouvindo:
-        raise SystemExit("nao consegui abrir a porta %s" % args.porta)
+        raise SystemExit("não consegui abrir a porta %s" % args.porta)
     caminho = _estado(args.data_dir, args.porta)
-    log.info("portao ligado em %s porta %s%s", ouvindo, args.porta, " (MODO TESTE)" if args.modo_teste else "")
+    log.info("portão ligado em %s porta %s%s", ouvindo, args.porta, " (MODO TESTE)" if args.modo_teste else "")
     try:
         while True:
             await asyncio.sleep(3600)

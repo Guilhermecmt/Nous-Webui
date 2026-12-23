@@ -4,12 +4,6 @@
        <script src="/static/loader.js" defer crossorigin="use-credentials"></script>
    Ele vem vazio de fabrica, justamente para customizacoes.
    Reaplicado em qualquer maquina por branding/apply_branding.py.
-
-   Recursos:
-     - Botao flutuante de tema CLARO/ESCURO na tela inicial.
-       (replica fielmente o applyTheme do Open WebUI -
-        src/lib/components/chat/Settings/General.svelte - para manter 100%
-        de compatibilidade e persistencia via localStorage.theme).
    ===================================================================== */
 /* Endereco dos servicos do Nous (monitor 8990, memoria 8993, e-mail 8995, agenda
  * 8996, habilidades 8997, Nous Code 8998). No computador e' o de sempre
@@ -28,32 +22,112 @@
 	window.NousUrl.noCelular = !direto;
 })();
 
-/* Paleta de cores (Aparencia). As cores de todas as telas sao variaveis --nous-*
- * (branding/nous-paletas.css, gerado de paletas.json); a paleta escolhida e' o
- * atributo data-nous-paleta do <html> (sem atributo = Ouro). A escolha e' da
- * instalacao: fica em NousData/aparencia.json, pelo monitor (GET/POST /aparencia).
- * Para a tela nao piscar o dourado, a ultima escolha fica tambem no localStorage e
- * e' aplicada ja' aqui; depois confere com o monitor (e de novo quando a aba volta).
+/* Icones de traco da interface, na cor e no tamanho da letra em volta (.nous-ic, em
+ * nous-gold.css). NousIcone('lixo') devolve o <svg> em texto, para por no innerHTML. */
+(function () {
+	'use strict';
+	var DESENHOS = {
+		doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+		cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+		mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+		globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+		img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+		crop: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
+		form: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="m9 15 2 2 4-4"/>',
+		spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+		scale: '<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0z"/>',
+		store: '<path d="M3 9 5 4h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>',
+		mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+		pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+		phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+		balao: '<path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.5-4.5A8 8 0 1 1 21 12z"/>',
+		code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
+		fechar: '<path d="m13 6 6 6-6 6M5 6l6 6-6 6"/>',
+		olho: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
+		estrela: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+		lupa: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+		varinha: '<path d="M5 19 15 9M14 4v3M12.5 5.5h3M19 9v3M17.5 10.5h3M19 3v2M18 4h2"/>',
+		subir: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+		baixar: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+		pasta: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+		pino: '<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/>',
+		ajuste: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+		lixo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+		lapis: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
+		lista: '<path d="m4 6 1.5 1.5L8 5M4 13l1.5 1.5L8 12M12 7h8M12 14h8M12 19h8M5 19h1"/>',
+		raio: '<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>',
+		sol: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+		lua: '<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>',
+		relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+		girar: '<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',
+		trofeu: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/>',
+		alerta: '<path d="M12 4 2.5 20h19zM12 10v4M12 17v.5"/>',
+		tesoura: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5 20 17M8 16.5 20 7"/>',
+		rosto: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5v.5M15 9.5v.5"/>',
+		clipe: '<path d="m20 11-8 8a5 5 0 0 1-7-7l8-8a3.3 3.3 0 0 1 5 5l-8 8a1.7 1.7 0 0 1-2.5-2.5l7-7"/>',
+		cartao: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+		mala: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>',
+		conta: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+		lampada: '<path d="M9 18h6M10 21h4M8.5 15a6 6 0 1 1 7 0c-.6.6-.5 1.5-.5 3h-6c0-1.5.1-2.4-.5-3z"/>',
+		copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/>',
+		tocar: '<path d="M8 5v14l11-7z"/>',
+		pausar: '<path d="M9 5v14M15 5v14"/>',
+		engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'
+	};
+	window.NousIcone = function (nome, cls) {
+		return '<svg class="' + (cls || 'nous-ic') + '" viewBox="0 0 24 24" aria-hidden="true">' + DESENHOS[nome] + '</svg>';
+	};
+	window.NousIcone.desenhos = DESENHOS;
+})();
+
+/* Fundo (Aparencia). As cores de todas as telas sao variaveis --nous-*
+ * (branding/nous-paletas.css, gerado de fundos.json); o fundo escolhido e' o atributo
+ * data-nous-paleta do <html> (sem atributo = Serra). O nome "paleta" ficou de antes, porque
+ * mais de 30 arquivos leem esse atributo. A escolha e' da instalacao: fica em
+ * NousData/aparencia.json, pelo monitor (GET/POST /aparencia). Para a tela nao piscar, a
+ * ultima escolha fica tambem no localStorage e e' aplicada ja' aqui; depois confere com o
+ * monitor (e de novo quando a aba volta).
+ * Quem decide claro ou escuro e' o fundo: aplicar() poe a classe .dark e a chave "theme"
+ * do Open WebUI de acordo. Se alguem trocar o tema por fora (Ajustes do Open WebUI, "tema
+ * escuro" no chat), vai para o ultimo fundo claro ou escuro usado.
  *   NousPaleta.atual() / aplicar(id) / escolher(id) -> Promise / lista() -> Promise
+ *   NousPaleta.modo(id) -> 'claro'|'escuro' / porModo('claro'|'escuro') -> Promise
+ *   NousPaleta.solido(sim?) -> liga, desliga ou le' "sem transparencia"
  *   NousPaleta.aoMudar(fn) / seletor(host) -> {destruir}   (evento 'nous-paleta') */
 (function () {
 	'use strict';
-	var CHAVE = 'nous-paleta', PADRAO = 'ouro';
+	var CHAVE = 'nous-paleta', PADRAO = 'serra', RAIZ = document.documentElement;
 	var MON = window.NousUrl(8990);
-	var ouvintes = [], lista = null;
-	/* so' para o seletor aparecer com o monitor fora do ar (a lista certa vem dele) */
-	var RESERVA = [['ouro', 'Ouro'], ['pitaya', 'Pitaya'], ['maracuja', 'Maracujá'], ['melancia', 'Melancia'],
-		['ametista', 'Ametista e Sol'], ['ceu', 'Céu e Flamingo'], ['mata', 'Mata']].map(function (p) { return { id: p[0], nome: p[1], tag: '' }; });
+	var ouvintes = [];
+	/* os mesmos de branding/fundos.json, na mesma ordem (um teste confere) */
+	var FUNDOS = [['serra', 'Serra', 'claro'], ['galaxia', 'Galáxia', 'escuro'], ['floresta', 'Floresta', 'claro'],
+		['cidade', 'Cidade', 'claro'], ['cyberpunk', 'Cyberpunk', 'escuro'], ['faroeste', 'Faroeste', 'claro'],
+		['mar', 'Fundo do mar', 'escuro'], ['aurora', 'Aurora boreal', 'escuro'], ['japao', 'Japão', 'claro'],
+		['praia', 'Praia', 'claro'], ['vulcao', 'Vulcão', 'escuro']]
+		.map(function (f) { return { id: f[0], nome: f[1], modo: f[2] }; });
 
-	function guardada() { try { return localStorage.getItem(CHAVE) || PADRAO; } catch (e) { return PADRAO; } }
-	function atual() { return document.documentElement.getAttribute('data-nous-paleta') || PADRAO; }
+	function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+	function gravar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+	function fundo(id) { return FUNDOS.filter(function (f) { return f.id === id; })[0]; }
+	function valido(id) { return fundo(id) ? id : PADRAO; }   /* id de paleta antiga = Serra */
+	function modo(id) { return fundo(valido(id)).modo; }
+	function atual() { return RAIZ.getAttribute('data-nous-paleta') || PADRAO; }
+
+	function pintarModo(escuro) {
+		/* o Open WebUI so' conhece estas classes e a chave "theme" */
+		RAIZ.classList.remove('dark', 'light', 'oled-dark', 'her');
+		RAIZ.classList.add(escuro ? 'dark' : 'light');
+		gravar('theme', escuro ? 'dark' : 'light');
+	}
 
 	function aplicar(id) {
-		id = typeof id === 'string' && /^[a-z0-9-]{1,32}$/.test(id) ? id : PADRAO;
-		var antes = atual();
-		if (id === PADRAO) document.documentElement.removeAttribute('data-nous-paleta');
-		else document.documentElement.setAttribute('data-nous-paleta', id);
-		try { localStorage.setItem(CHAVE, id); } catch (e) {}
+		id = valido(id);
+		var antes = atual(), m = modo(id);
+		if (id === PADRAO) RAIZ.removeAttribute('data-nous-paleta');
+		else RAIZ.setAttribute('data-nous-paleta', id);
+		pintarModo(m === 'escuro');
+		gravar(CHAVE, id);
+		gravar('nous-fundo-' + m, id);
 		if (antes === id) return;
 		ouvintes.forEach(function (fn) { try { fn(id); } catch (e) {} });
 		try { window.dispatchEvent(new CustomEvent('nous-paleta', { detail: { paleta: id } })); } catch (e) {}
@@ -61,7 +135,7 @@
 
 	function resposta(r) {
 		if (!r.ok) throw new Error('monitor respondeu ' + r.status);
-		return r.json().then(function (j) { if (j && j.paletas) lista = j.paletas; return j; });
+		return r.json();
 	}
 
 	/* cada escolha conta uma vez: resposta de conferencia que saiu antes do clique
@@ -82,188 +156,127 @@
 			body: JSON.stringify({ paleta: id }) }).then(resposta);
 	}
 
-	function pegarLista() {
-		if (lista) return Promise.resolve(lista);
-		return fetch(MON + '/aparencia', { cache: 'no-store' }).then(resposta).then(function () { return lista || []; });
+	function escolherAvisando(id) {
+		return escolher(id).catch(function () {
+			if (window.NousUI && NousUI.toast) NousUI.toast('Não consegui guardar a escolha: o Nous está ligado? Por enquanto ela vale só nesta janela.', { tipo: 'erro' });
+		});
 	}
 
-	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+	function porModo(m) {
+		if (modo(atual()) === m) return Promise.resolve();
+		var id = ler('nous-fundo-' + m);
+		if (!fundo(id) || modo(id) !== m) id = m === 'escuro' ? 'galaxia' : 'serra';
+		return escolherAvisando(id);
+	}
+
+	/* ---- paineis sem transparencia: escolha da pessoa ou, sem ela, a do Windows ---- */
+	var poucaTransparencia = window.matchMedia('(prefers-reduced-transparency: reduce)');
+	function solido(sim) {
+		if (sim !== undefined) gravar('nous-solido', sim ? '1' : '0');
+		var v = ler('nous-solido');
+		var liga = v === null ? poucaTransparencia.matches : v === '1';
+		RAIZ.toggleAttribute('data-nous-solido', liga);
+		return liga;
+	}
+	poucaTransparencia.addEventListener('change', function () { solido(); });
 
 	function estiloSeletor() {
 		if (document.getElementById('nous-cores-style')) return;
 		var st = document.createElement('style');
 		st.id = 'nous-cores-style';
-		/* cada cartao tem o proprio data-nous-paleta: as variaveis dentro dele sao as
-		 * daquela paleta, no tema (claro/escuro) que esta' na tela */
+		/* cada cartao tem o proprio data-nous-paleta: a miniatura e o astro dentro dele
+		 * sao os daquele fundo; a letra e' a da tela, porque o nome fica fora da miniatura */
 		st.textContent =
-			'.nous-cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}' +
-			'.nous-cor{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:12px;cursor:pointer;text-align:left;' +
-			'background:var(--nous-bg)!important;color:var(--nous-txt)!important;border:1px solid var(--nous-linha)!important;font:500 12.5px/1.3 Inter,system-ui,sans-serif}' +
-			'.nous-cor:hover{border-color:var(--nous-acc)!important}' +
-			'.nous-cor[aria-pressed="true"]{border-color:var(--nous-acc)!important;box-shadow:0 0 0 2px var(--nous-acc)}' +
-			'.nous-cor:focus-visible{outline:2px solid var(--nous-acc);outline-offset:2px}' +
-			'.nous-cor-tela{display:grid;grid-template-columns:22px 1fr;height:46px;border-radius:8px;overflow:hidden;border:1px solid var(--nous-linha)}' +
-			'.nous-cor-lado{background:var(--nous-lado)}' +
-			'.nous-cor-meio{background:var(--nous-alto);display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 7px}' +
-			'.nous-cor-btn{height:9px;width:62%;border-radius:4px;background:var(--nous-acc)}' +
-			'.nous-cor-pts{display:flex;gap:4px}.nous-cor-pts i{width:8px;height:8px;border-radius:50%}' +
-			'.nous-cor-nome{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 2px}' +
-			'.nous-cor-nome b{font-weight:600}.nous-cor-ok{color:var(--nous-acc-txt);font-weight:700;visibility:hidden}' +
-			'.nous-cor[aria-pressed="true"] .nous-cor-ok{visibility:visible}' +
-			'.nous-cores-modo{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}' +
-			'.nous-cores-modo button{flex:1 1 auto;padding:6px 8px;border-radius:9px;cursor:pointer;font:500 12.5px Inter,system-ui,sans-serif;' +
-			'border:1px solid var(--nous-linha)!important;background:transparent;color:var(--nous-txt)!important;white-space:nowrap}' +
-			'.nous-cores-modo button[aria-pressed="true"]{border-color:var(--nous-acc)!important;background:rgba(var(--nous-acc-rgb),.14)!important;color:var(--nous-acc-txt)!important;font-weight:600}' +
-			'.nous-cores-modo button:focus-visible{outline:2px solid var(--nous-acc);outline-offset:2px}' +
-			'@media (prefers-reduced-motion:reduce){.nous-cor{transition:none}}';
+			'.nous-cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:13px 10px}' +
+			'.nous-cor{display:block;padding:0!important;cursor:pointer;text-align:left;background:none!important;border:0!important;' +
+			'border-radius:12px;color:inherit!important;font:500 13px/1.35 var(--nous-letra)}' +
+			'.nous-cor-tela{display:block;position:relative;aspect-ratio:16/10;border-radius:12px;background:var(--nous-ceu) var(--nous-mini) center/cover;' +
+			'box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);outline:2px solid transparent;outline-offset:2px;transition:outline-color .15s}' +
+			'.nous-cor-tela::after{content:"";position:absolute;left:79%;top:41%;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--nous-astro)}' +
+			'.nous-cor[data-id=cyberpunk] .nous-cor-tela::after{box-sizing:border-box;border:2px solid #ff4fae}' +
+			'.nous-cor-nome{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 2px 0}' +
+			'.nous-cor-ok{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}' +
+			'.nous-cor[aria-pressed="true"]{font-weight:600}.nous-cor[aria-pressed="true"] .nous-cor-ok{visibility:visible}' +
+			'.nous-cores-g .nous-cor:hover .nous-cor-tela{outline-color:rgba(var(--nous-casa-rgb),.4)}' +
+			'.nous-cores-g .nous-cor[aria-pressed="true"] .nous-cor-tela{outline-color:rgb(var(--nous-casa-rgb))}' +
+			'.nous-cores-g .nous-cor:focus-visible{outline:2px solid rgb(var(--nous-casa-rgb));outline-offset:5px}' +
+			'.nous-cores-sol{display:flex;align-items:flex-start;gap:9px;margin-top:16px;cursor:pointer;font:500 13px/1.4 var(--nous-letra)}' +
+			'.nous-cores-sol input{margin:2px 0 0;width:15px;height:15px;flex:none}' +
+			'@media (prefers-reduced-motion:reduce){.nous-cor-tela{transition:none}}';
 		document.head.appendChild(st);
 	}
 
-	function temaGuardado() { try { return localStorage.getItem('theme') || 'system'; } catch (e) { return 'system'; } }
-
-	/* Escolha de paleta + claro/escuro/igual ao Windows, dentro de `host`. Usado no
-	 * painel "Seu Nous" e na licao "Escolha as cores" dos Primeiros passos. */
+	/* Escolha do fundo, dentro de `host`. Usado no painel "Seu Nous" e na licao
+	 * "Escolha o fundo" dos Primeiros passos. */
 	function seletor(host) {
 		estiloSeletor();
-		var vivo = true;
-		host.innerHTML = '<div class="nous-cores" role="group" aria-label="Paleta de cores"></div>' +
-			'<div class="nous-cores-modo" role="group" aria-label="Claro ou escuro">' +
-			'<button type="button" data-tema="light">Claro</button><button type="button" data-tema="dark">Escuro</button>' +
-			'<button type="button" data-tema="system">Igual ao Windows</button></div>';
-		var grade = host.querySelector('.nous-cores'), modo = host.querySelector('.nous-cores-modo');
+		/* --nous-casa-rgb: a cor da letra da tela, guardada fora dos cartoes (dentro de cada
+		 * um, --nous-txt-rgb ja' e' a do fundo que ele mostra) */
+		host.innerHTML = '<div class="nous-cores-g" style="--nous-casa-rgb:var(--nous-txt-rgb)"><div class="nous-cores" role="group" aria-label="Fundo">' +
+			FUNDOS.map(function (f) {
+				return '<button type="button" class="nous-cor" data-id="' + f.id + '" data-nous-paleta="' + f.id + '">' +
+					'<span class="nous-cor-tela" aria-hidden="true"></span><span class="nous-cor-nome">' + f.nome +
+					'<svg class="nous-cor-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span></button>';
+			}).join('') + '</div><label class="nous-cores-sol"><input type="checkbox"> Painéis sem transparência</label></div>';
+		var grade = host.querySelector('.nous-cores'), sol = host.querySelector('.nous-cores-sol input');
 		function marcar() {
 			var a = atual();
 			[].forEach.call(grade.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === a ? 'true' : 'false'); });
-			var t = temaGuardado();
-			t = t === 'oled-dark' ? 'dark' : (t === 'her' ? 'light' : t);
-			[].forEach.call(modo.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tema') === t ? 'true' : 'false'); });
-		}
-		function montar(itens) {
-			if (!vivo) return;
-			grade.innerHTML = itens.map(function (p) {
-				return '<button type="button" class="nous-cor" data-id="' + esc(p.id) + '" data-nous-paleta="' + esc(p.id) + '" title="' + esc(p.tag || p.nome) + '">' +
-					'<span class="nous-cor-tela" aria-hidden="true"><span class="nous-cor-lado"></span><span class="nous-cor-meio">' +
-					'<span class="nous-cor-btn"></span><span class="nous-cor-pts"><i style="background:var(--nous-sec)"></i>' +
-					'<i style="background:var(--nous-det)"></i><i style="background:var(--nous-acc-txt)"></i></span></span></span>' +
-					'<span class="nous-cor-nome"><b>' + esc(p.nome) + '</b><span class="nous-cor-ok" aria-hidden="true">✓</span></span></button>';
-			}).join('');
-			marcar();
+			sol.checked = RAIZ.hasAttribute('data-nous-solido');
 		}
 		grade.addEventListener('click', function (e) {
 			var b = e.target.closest('.nous-cor');
-			if (!b) return;
-			escolher(b.getAttribute('data-id')).catch(function () {
-				if (window.NousUI && NousUI.toast) NousUI.toast('Não consegui guardar a escolha: o Nous está ligado? Por enquanto ela vale só nesta janela.', { tipo: 'erro' });
-			});
-			marcar();
+			if (b) escolherAvisando(b.getAttribute('data-id'));
 		});
-		modo.addEventListener('click', function (e) {
-			var b = e.target.closest('[data-tema]');
-			if (!b || !window.NousUI || !NousUI.setTheme) return;
-			NousUI.setTheme(b.getAttribute('data-tema'));
-			marcar();
-		});
-		var aoMudar = function () { if (vivo) marcar(); };
-		window.addEventListener('nous-paleta', aoMudar);
-		montar(lista || RESERVA);
-		pegarLista().then(montar).catch(function () { /* monitor fora: fica a lista de reserva */ });
-		return { destruir: function () { vivo = false; window.removeEventListener('nous-paleta', aoMudar); host.innerHTML = ''; } };
+		sol.addEventListener('change', function () { solido(sol.checked); });
+		window.addEventListener('nous-paleta', marcar);
+		marcar();
+		return { destruir: function () { window.removeEventListener('nous-paleta', marcar); host.innerHTML = ''; } };
 	}
 
-	aplicar(guardada());
+	/* Quem ja' usava o Nous com as paletas: um aviso, uma vez, de que agora sao fundos. */
+	function estreia() {
+		if (ler('nous-fundos-visto')) return;
+		var jaUsava = ler(CHAVE) !== null;
+		if (!jaUsava) { gravar('nous-fundos-visto', '1'); return; }
+		var n = 0;
+		(function espera() {
+			if (++n > 60) return;
+			var ocupado = !document.getElementById('chat-input') || document.getElementById('nous-wiz-box') ||
+				document.getElementById('nous-tour-card') || document.querySelector('.nous-dlg-ov:not(.nous-hidden)');
+			if (ocupado || !window.NousUI || !NousUI.toast || !window.NousPainel) { setTimeout(espera, 1000); return; }
+			gravar('nous-fundos-visto', '1');
+			NousUI.toast('O Nous agora tem 11 fundos no lugar das paletas.', { tipo: 'info', ms: 15000, rotulo: 'Escolher o meu',
+				acao: function () { NousPainel.aparencia(); } });
+		})();
+	}
+
+	estreia();   /* antes do aplicar(), que grava a chave */
+	aplicar(ler(CHAVE));
+	solido();
 	conferir();
-	/* outra aba trocou a paleta; ou o Nous Code / outra janela mudou o arquivo */
-	window.addEventListener('storage', function (e) { if (e.key === CHAVE && e.newValue) aplicar(e.newValue); });
+	/* tema trocado por fora: o fundo acompanha */
+	new MutationObserver(function () {
+		var m = RAIZ.classList.contains('dark') ? 'escuro' : 'claro';
+		if (m !== modo(atual())) porModo(m);
+	}).observe(RAIZ, { attributes: true, attributeFilter: ['class'] });
+	/* outra aba trocou o fundo; ou o Nous Code / outra janela mudou o arquivo */
+	window.addEventListener('storage', function (e) {
+		if (e.key === CHAVE && e.newValue) aplicar(e.newValue);
+		if (e.key === 'nous-solido') solido();
+	});
 	document.addEventListener('visibilitychange', function () { if (!document.hidden) conferir(); });
 
-	window.NousPaleta = { atual: atual, aplicar: aplicar, escolher: escolher, lista: pegarLista,
+	window.NousPaleta = { atual: atual, aplicar: aplicar, escolher: escolher, modo: modo, porModo: porModo, solido: solido,
+		lista: function () { return Promise.resolve(FUNDOS.slice()); },
 		aoMudar: function (fn) { ouvintes.push(fn); }, seletor: seletor };
 })();
 
 (function () {
 	'use strict';
 
-	/* ---------- Aplicacao de tema (igual ao Open WebUI) ---------- */
-	function applyTheme(_theme) {
-		var themeToApply =
-			_theme === 'oled-dark' ? 'dark' : _theme === 'her' ? 'light' : _theme;
-		if (_theme === 'system') {
-			themeToApply = window.matchMedia('(prefers-color-scheme: dark)').matches
-				? 'dark'
-				: 'light';
-		}
-		if (themeToApply === 'dark' && _theme.indexOf('oled') === -1) {
-			var st = document.documentElement.style;
-			st.setProperty('--color-gray-800', '#333');
-			st.setProperty('--color-gray-850', '#262626');
-			st.setProperty('--color-gray-900', '#171717');
-			st.setProperty('--color-gray-950', '#0d0d0d');
-		}
-		['dark', 'light', 'oled-dark']
-			.filter(function (e) { return e !== themeToApply; })
-			.forEach(function (e) {
-				e.split(' ').forEach(function (c) {
-					document.documentElement.classList.remove(c);
-				});
-			});
-		themeToApply.split(' ').forEach(function (c) {
-			document.documentElement.classList.add(c);
-		});
-		var meta = document.querySelector('meta[name="theme-color"]');
-		if (meta) {
-			meta.setAttribute('content', themeToApply === 'dark' ? '#171717' : '#ffffff');
-		}
-	}
-
-	function isDark() {
-		return document.documentElement.classList.contains('dark');
-	}
-
-	function setTheme(_theme) {
-		try { localStorage.setItem('theme', _theme); } catch (e) {}
-		applyTheme(_theme);
-		paintToggle();
-	}
-
-	/* ---------- Botao flutuante ---------- */
-	/* sol = clique leva ao tema claro (estamos no escuro); lua = leva ao escuro */
-	var SUN =
-		'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
-		'stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/>' +
-		'<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2' +
-		'M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
-	var MOON =
-		'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
-		'stroke-linecap="round" stroke-linejoin="round">' +
-		'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 9 0 0 0 21 12.79z"/></svg>';
-
-	var btn = null;
-	var lastDark = null;
-
-	function paintToggle() {
-		if (!btn) return;
-		var dark = isDark();
-		if (dark === lastDark) return;
-		lastDark = dark;
-		btn.innerHTML = dark ? SUN : MOON;
-		btn.setAttribute('aria-label', dark ? 'Mudar para tema claro' : 'Mudar para tema escuro');
-		btn.setAttribute('title', dark ? 'Tema claro' : 'Tema escuro');
-	}
-
-	function ensureToggle() {
-		if (btn && document.body && document.body.contains(btn)) return;
-		if (!document.body) return;
-		btn = document.createElement('button');
-		btn.id = 'nous-theme-toggle';
-		btn.type = 'button';
-		btn.style.display = 'none';
-		lastDark = null;
-		btn.addEventListener('click', function () {
-			setTheme(isDark() ? 'light' : 'dark');
-		});
-		document.body.appendChild(btn);
-		paintToggle();
-	}
+	/* "tema claro" / "tema escuro" no chat (modules/acoes.js) */
+	function setTheme(tema) { return window.NousPaleta.porModo(tema === 'dark' ? 'escuro' : 'claro'); }
 
 	/* ===================== Painel de recursos (Nous Monitor) ===================== */
 	var MON_URL = window.NousUrl(8990);
@@ -277,12 +290,12 @@
 		if (document.getElementById('nous-monitor-style')) return;
 		var css =
 			'#nous-monitor{position:fixed;left:14px;bottom:90px;z-index:9998;width:212px;' +
-			'font-family:Inter,system-ui,sans-serif;font-size:12px;color:var(--nd-txt);' +
-			'background:var(--nd-bg);backdrop-filter:blur(10px);' +
+			'font-family:var(--nous-letra);font-size:12px;color:var(--nd-txt);' +
+			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);' +
 			'border:1px solid rgba(var(--nous-acc-rgb),.35);border-radius:12px;' +
 			'box-shadow:0 8px 24px var(--nd-sombra);overflow:hidden;user-select:none}' +
 			'#nous-mon-head{display:flex;align-items:center;gap:7px;padding:8px 10px;cursor:pointer}' +
-			'#nous-mon-title{font-weight:600;letter-spacing:.04em;flex:1}' +
+			'#nous-mon-title{font-weight:600;letter-spacing:-.01em;flex:1}' +
 			'.nous-mon-dot{width:7px;height:7px;border-radius:50%;background:var(--nd-ok);box-shadow:0 0 6px var(--nd-ok)}' +
 			'#nous-monitor.nous-mon-off .nous-mon-dot{background:var(--nd-mut);box-shadow:none}' +
 			'#nous-mon-caret{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;' +
@@ -316,10 +329,10 @@
 			'font-weight:600;font-size:12px;transition:background .15s}' +
 			'#nous-voice-open:hover{background:rgba(var(--nous-acc-rgb),.12)}' +
 			'#nous-voice-ov{position:fixed;inset:0;z-index:10001;background:var(--nd-veu);' +
-			'display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)}' +
+			'display:flex;align-items:center;justify-content:center}' +
 			'#nous-voice-ov.nous-hidden{display:none}' +
-			'#nous-voice-box{width:400px;max-width:92vw;font-family:Inter,system-ui,sans-serif;' +
-			'font-size:13px;color:var(--nd-txt);background:var(--nd-bg);' +
+			'#nous-voice-box{width:400px;max-width:92vw;font-family:var(--nous-letra);' +
+			'font-size:13px;color:var(--nd-txt);background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);' +
 			'border:1px solid rgba(var(--nous-acc-rgb),.4);border-radius:16px;' +
 			'box-shadow:0 16px 48px var(--nd-sombra);overflow:hidden}' +
 			'#nous-voice-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px}' +
@@ -340,11 +353,11 @@
 			'font-weight:600;font-size:12px;transition:background .15s}' +
 			'#nous-email-open:hover{background:rgba(var(--nous-acc-rgb),.12)}' +
 			'#nous-email-ov{position:fixed;inset:0;z-index:10001;background:var(--nd-veu);' +
-			'display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)}' +
+			'display:flex;align-items:center;justify-content:center}' +
 			'#nous-email-ov.nous-hidden{display:none}' +
 			'#nous-email-box{width:460px;max-width:95vw;max-height:85vh;overflow-y:auto;' +
-			'font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--nd-txt);' +
-			'background:var(--nd-bg);border:1px solid rgba(var(--nous-acc-rgb),.4);' +
+			'font-family:var(--nous-letra);font-size:13px;color:var(--nd-txt);' +
+			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid rgba(var(--nous-acc-rgb),.4);' +
 			'border-radius:16px;box-shadow:0 16px 48px var(--nd-sombra)}' +
 			'#nous-email-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;' +
 			'border-bottom:1px solid rgba(var(--nous-acc-rgb),.15);' +
@@ -386,11 +399,11 @@
 			'font-weight:600;font-size:12px;transition:background .15s}' +
 			'#nous-gallery-open:hover{background:rgba(var(--nous-acc-rgb),.12)}' +
 			'#nous-gal-ov{position:fixed;inset:0;z-index:10001;background:var(--nd-veu);' +
-			'display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}' +
+			'display:flex;align-items:center;justify-content:center}' +
 			'#nous-gal-ov.nous-hidden{display:none}' +
 			'#nous-gal-box{width:700px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;' +
-			'font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--nd-txt);' +
-			'background:var(--nd-bg);border:1px solid rgba(var(--nous-acc-rgb),.4);' +
+			'font-family:var(--nous-letra);font-size:13px;color:var(--nd-txt);' +
+			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid rgba(var(--nous-acc-rgb),.4);' +
 			'border-radius:16px;box-shadow:0 16px 48px var(--nd-sombra);overflow:hidden}' +
 			'#nous-gal-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;' +
 			'border-bottom:1px solid rgba(var(--nd-tom),.07);flex-shrink:0}' +
@@ -438,7 +451,7 @@
 			'.nous-gal-chip{padding:4px 10px;border-radius:99px;border:1px solid rgba(var(--nous-acc-rgb),.35);background:transparent;' +
 			'color:var(--nd-texto-ouro);font-size:11px;cursor:pointer}.nous-gal-chip.on{background:rgba(var(--nous-acc-rgb),.25)}' +
 			'#nous-gal-lb-hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);' +
-			'color:rgba(255,255,255,.55);font-size:11px;pointer-events:none;font-family:Inter,system-ui,sans-serif}';
+			'color:rgba(255,255,255,.55);font-size:11px;pointer-events:none;font-family:var(--nous-letra)}';
 		var st = document.createElement('style');
 		st.id = 'nous-monitor-style';
 		st.textContent = css;
@@ -461,9 +474,9 @@
 			'<div id="nous-mon-models"></div>' +
 			'<button id="nous-mon-stop" type="button" disabled>Parar modelos</button>' +
 			'<button id="nous-store-open" type="button">Baixar modelos</button>' +
-			'<button id="nous-voice-open" type="button">🎙 Ativar voz em PT-BR</button>' +
-			'<button id="nous-email-open" type="button">✉ Assistente de Email</button>' +
-			'<button id="nous-gallery-open" type="button">🖼 Galeria de Imagens</button></div>';
+			'<button id="nous-voice-open" type="button">' + NousIcone('mic') + ' Ativar voz em PT-BR</button>' +
+			'<button id="nous-email-open" type="button">' + NousIcone('mail') + ' Assistente de E-mail</button>' +
+			'<button id="nous-gallery-open" type="button">' + NousIcone('img') + ' Galeria de Imagens</button></div>';
 		document.body.appendChild(monEl);
 		monModels = monEl.querySelector('#nous-mon-models');
 		monBtn = monEl.querySelector('#nous-mon-stop');
@@ -508,7 +521,7 @@
 				}
 				var models = s.models || [];
 				if (!models.length) {
-					monModels.innerHTML = '<div class="nous-mon-empty">Nenhum modelo na memoria</div>';
+					monModels.innerHTML = '<div class="nous-mon-empty">Nenhum modelo na memória</div>';
 					monBtn.disabled = true; monBtn.textContent = 'Parar modelos';
 				} else {
 					monModels.innerHTML = models.map(function (m) {
@@ -531,46 +544,6 @@
 	function onHome() {
 		var p = location.pathname;
 		return p === '/' || p === '' || p === '/index.html';
-	}
-
-	/* Coloca o wordmark "NOUS" no topo, DENTRO do painel de conteudo (o irmao
-	   da barra lateral). Sendo filho do painel, ele acompanha a animacao de
-	   abrir/fechar a barra lateral via CSS puro -> centralizado e SEM delay.
-	   #nous-mark-anchor tem height 0 (nao empurra nada); o NOUS fica absolute
-	   no topo dele. Na tela de login (sem #sidebar) usa-se o body::after. */
-	function ensureTopWordmark() {
-		var sidebar = document.getElementById('sidebar');
-		var anchor = document.getElementById('nous-mark-anchor');
-		if (!sidebar || !sidebar.parentElement) {        // login / sem shell
-			if (anchor) anchor.remove();
-			document.body.classList.remove('nous-shell-mark');
-			return;
-		}
-		var shell = sidebar.parentElement;
-		var content = null, maxW = -1;                    // painel = irmao mais largo
-		for (var i = 0; i < shell.children.length; i++) {
-			var c = shell.children[i];
-			if (c === sidebar) continue;
-			var w = c.getBoundingClientRect().width;
-			if (w > maxW) { maxW = w; content = c; }
-		}
-		if (!content || maxW <= 0) {
-			if (anchor) anchor.remove();
-			document.body.classList.remove('nous-shell-mark');
-			return;
-		}
-		if (!anchor) {
-			anchor = document.createElement('div');
-			anchor.id = 'nous-mark-anchor';
-			var wm = document.createElement('div');
-			wm.id = 'nous-home-wordmark';
-			wm.textContent = 'NOUS';
-			anchor.appendChild(wm);
-		}
-		/* mantem como 1o filho do painel (so' re-insere em troca de rota, nunca
-		   no toggle da barra -> sem disputa com o Svelte no caso que importa) */
-		if (content.firstChild !== anchor) content.insertBefore(anchor, content.firstChild);
-		document.body.classList.add('nous-shell-mark');
 	}
 
 	/* ====================== Painel "O que o Nous sabe" ====================== */
@@ -603,7 +576,7 @@
 			/* botao flutuante */
 			'#nous-mem-btn{position:fixed;right:14px;bottom:90px;z-index:9999;' +
 			'width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(var(--nous-acc-rgb),.5);' +
-			'background:var(--nd-bg);backdrop-filter:blur(10px);color:var(--nd-texto-ouro);' +
+			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);color:var(--nd-texto-ouro);' +
 			'cursor:pointer;display:flex;align-items:center;justify-content:center;' +
 			'box-shadow:0 4px 16px var(--nd-sombra);transition:background .15s}' +
 			'#nous-mem-btn:hover{background:rgba(var(--nous-acc-rgb),.18)}' +
@@ -611,15 +584,15 @@
 			/* painel */
 			'#nous-mem-panel{position:fixed;right:14px;bottom:140px;z-index:9998;width:300px;' +
 			'max-height:520px;display:flex;flex-direction:column;' +
-			'font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--nd-txt);' +
-			'background:var(--nd-bg);backdrop-filter:blur(12px);' +
+			'font-family:var(--nous-letra);font-size:13px;color:var(--nd-txt);' +
+			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);' +
 			'border:1px solid rgba(var(--nous-acc-rgb),.35);border-radius:14px;' +
 			'box-shadow:0 12px 32px var(--nd-sombra);overflow:hidden}' +
 			'#nous-mem-panel.nous-hidden{display:none}' +
 			/* cabecalho */
 			'#nous-mem-head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;' +
 			'border-bottom:1px solid rgba(var(--nd-tom),.07)}' +
-			'#nous-mem-head span{flex:1;font-weight:700;letter-spacing:.04em;color:var(--nd-texto-ouro)}' +
+			'#nous-mem-head span{flex:1;font-weight:700;letter-spacing:-.01em;color:var(--nd-texto-ouro)}' +
 			'#nous-mem-close{background:none;border:none;color:var(--nd-mut);cursor:pointer;' +
 			'font-size:18px;line-height:1;padding:0 2px}' +
 			'#nous-mem-close:hover{color:var(--nd-txt)}' +
@@ -687,7 +660,7 @@
 			'#nous-mem-find{width:100%;box-sizing:border-box;margin:2px 0 6px;padding:5px 8px;background:rgba(var(--nd-tom),.07);' +
 			'border:1px solid rgba(var(--nd-tom),.15);border-radius:7px;color:var(--nd-txt);font-size:12px;outline:none}#nous-mem-find:focus{border-color:var(--nous-acc)}' +
 			'.nous-tidy-row button:disabled{opacity:.45;cursor:default}' +
-			'#nous-mem-head span{font-family:Cinzel,Georgia,serif;letter-spacing:.06em;font-weight:600}' +
+			'#nous-mem-head span{font-family:var(--nous-letra);letter-spacing:-.01em;font-weight:600}' +
 			'.nous-imp-file{display:block;text-align:center;padding:6px;margin:4px 0;border:1px dashed rgba(var(--nous-acc-rgb),.45);' +
 			'border-radius:8px;color:var(--nd-texto-ouro);cursor:pointer;font-size:12px}.nous-imp-file:hover{background:rgba(var(--nous-acc-rgb),.12)}' +
 			'.nous-imp-txt{width:100%;box-sizing:border-box;min-height:90px;margin-top:6px;padding:6px 8px;resize:vertical;' +
@@ -749,7 +722,7 @@
 			'</div></div>' +
 			'<div id="nous-mem-list"><div class="nous-mem-loading">Carregando...</div></div>' +
 			'<div id="nous-mem-foot">' +
-			'<input id="nous-mem-inp" type="text" placeholder="Adicionar memoria...">' +
+			'<input id="nous-mem-inp" type="text" placeholder="Adicionar memória...">' +
 			'<button id="nous-mem-add" type="button">+ Salvar</button>' +
 			'</div>';
 		document.body.appendChild(memPanelEl);
@@ -782,7 +755,7 @@
 			loadUserId(function(uid) {
 				if (!uid) {
 					memPanelEl.querySelector('#nous-mem-list').innerHTML =
-						'<div class="nous-mem-empty">Faca login para ver suas memorias.</div>';
+						'<div class="nous-mem-empty">Faça login para ver suas memórias.</div>';
 					return;
 				}
 				loadPersonas(function() { loadMemories(); });
@@ -828,7 +801,7 @@
 		keys.forEach(function(k) {
 			var opt = document.createElement('option');
 			opt.value = k;
-			opt.textContent = k === 'default' ? 'Padrao' : k;
+			opt.textContent = k === 'default' ? 'Padrão' : k;
 			if (k === _activePer) opt.selected = true;
 			sel.appendChild(opt);
 		});
@@ -882,8 +855,8 @@
 		var list = memPanelEl.querySelector('#nous-mem-list');
 		_editingId = null;
 		if (!mems || !mems.length) {
-			list.innerHTML = '<div class="nous-mem-empty">Nenhuma memoria nesta persona.<br>' +
-				'Ja escreveu sobre voce em algum lugar (curriculo, "sobre mim", memorias do ChatGPT)? Importe abaixo.</div>';
+			list.innerHTML = '<div class="nous-mem-empty">Nenhuma memória nesta persona.<br>' +
+				'Já escreveu sobre você em algum lugar (currículo, "sobre mim", memórias do ChatGPT)? Importe abaixo.</div>';
 			memIO(list);
 			return;
 		}
@@ -892,8 +865,8 @@
 			var find = document.createElement('input');
 			find.type = 'search';
 			find.id = 'nous-mem-find';
-			find.placeholder = '🔎 Procurar entre ' + mems.length + ' memorias';
-			find.setAttribute('aria-label', 'Procurar memoria');
+			find.placeholder = 'Procurar entre ' + mems.length + ' memórias';
+			find.setAttribute('aria-label', 'Procurar memória');
 			find.addEventListener('input', function() {
 				var q = _sem(find.value.trim()), vis = 0;
 				list.querySelectorAll('.nous-mem-item').forEach(function(it) {
@@ -909,7 +882,7 @@
 			none.id = 'nous-mem-none';
 			none.className = 'nous-mem-empty';
 			none.style.display = 'none';
-			none.textContent = 'Nenhuma memoria com esse texto.';
+			none.textContent = 'Nenhuma memória com esse texto.';
 			list.appendChild(none);
 		}
 		mems.forEach(function(m) {
@@ -934,8 +907,8 @@
 			var tidy = document.createElement('button');
 			tidy.type = 'button';
 			tidy.id = 'nous-mem-tidy';
-			tidy.textContent = '🧹 Organizar memorias';
-			tidy.title = 'O Nous procura memorias repetidas ou que se contradizem e propoe juntar. Voce aprova antes.';
+			tidy.innerHTML = NousIcone('varinha') + ' Organizar memórias';
+			tidy.title = 'O Nous procura memórias repetidas ou que se contradizem e propõe juntar. Você aprova antes.';
 			tidy.addEventListener('click', tidyMemories);
 			list.appendChild(tidy);
 		}
@@ -946,8 +919,8 @@
 	function memIO(list) {
 		var row = document.createElement('div');
 		row.className = 'nous-tidy-row';
-		row.innerHTML = '<button type="button" id="nous-mem-imp" title="Trazer fatos de um arquivo ou texto: o Nous propoe, voce escolhe">⬆ Importar</button>' +
-			'<button type="button" id="nous-mem-exp" title="Baixar todas as memorias (backup ou outro computador)">⬇ Exportar</button>';
+		row.innerHTML = '<button type="button" id="nous-mem-imp" title="Trazer fatos de um arquivo ou texto: o Nous propõe, você escolhe">' + NousIcone('subir') + ' Importar</button>' +
+			'<button type="button" id="nous-mem-exp" title="Baixar todas as memórias (backup ou outro computador)">' + NousIcone('baixar') + ' Exportar</button>';
 		row.querySelector('#nous-mem-imp').addEventListener('click', importStart);
 		row.querySelector('#nous-mem-exp').addEventListener('click', exportMemories);
 		list.appendChild(row);
@@ -960,7 +933,7 @@
 			.then(function(blob) { return blob.text().then(function(t) { return [blob, JSON.parse(t).memorias.length]; }); })
 			.then(function(par) {
 				var blob = par[0];
-				if (window.NousUI && window.NousUI.toast) window.NousUI.toast(par[1] ? par[1] + ' memoria(s) exportada(s).' : 'Nenhuma memoria para exportar.');
+				if (window.NousUI && window.NousUI.toast) window.NousUI.toast(par[1] ? par[1] + ' memória(s) exportada(s).' : 'Nenhuma memória para exportar.');
 				if (!par[1]) return;
 				var a = document.createElement('a');
 				a.href = URL.createObjectURL(blob);
@@ -969,7 +942,7 @@
 				a.click();
 				setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 			}).catch(function() {
-				if (window.NousUI && window.NousUI.toast) window.NousUI.toast('Nao consegui exportar. A API de memoria esta no ar?', { tipo: 'erro' });
+				if (window.NousUI && window.NousUI.toast) window.NousUI.toast('Não consegui exportar. A API de memória está no ar?', { tipo: 'erro' });
 			});
 	}
 
@@ -978,9 +951,9 @@
 		var list = memPanelEl.querySelector('#nous-mem-list');
 		list.innerHTML =
 			'<div class="nous-mem-empty" style="text-align:left">Escolha um arquivo (.txt, .md, .docx, .pdf ou um backup .json do Nous) ' +
-			'ou cole um texto sobre voce. O Nous propoe os fatos e voce escolhe o que guardar.</div>' +
-			'<label class="nous-imp-file">📂 Escolher arquivo<input type="file" accept=".txt,.md,.markdown,.docx,.pdf,.html,.htm,.json" style="display:none"></label>' +
-			'<textarea class="nous-imp-txt" placeholder="...ou cole aqui. Dica: no ChatGPT, Configuracoes > Personalizacao > Memoria > Gerenciar: copie a lista e cole."></textarea>' +
+			'ou cole um texto sobre você. O Nous propõe os fatos e você escolhe o que guardar.</div>' +
+			'<label class="nous-imp-file">' + NousIcone('pasta') + ' Escolher arquivo<input type="file" accept=".txt,.md,.markdown,.docx,.pdf,.html,.htm,.json" style="display:none"></label>' +
+			'<textarea class="nous-imp-txt" placeholder="...ou cole aqui. Dica: no ChatGPT, Configurações > Personalização > Memória > Gerenciar: copie a lista e cole."></textarea>' +
 			'<div class="nous-tidy-row"><button type="button" id="nous-imp-read">Ler o texto</button>' +
 			'<button type="button" id="nous-imp-no">Cancelar</button></div>';
 		list.querySelector('#nous-imp-no').addEventListener('click', memDone);
@@ -1002,14 +975,14 @@
 		fetch(url, opts).then(function(r) { return r.json(); }).then(function(d) {
 			if (d.error) throw new Error(d.error);
 			var fs = d.fatos || [], novos = fs.filter(function(f) { return !f.ja; }).length;
-			if (!fs.length) throw new Error('Nao achei nada sobre voce neste texto.');
-			if (!novos) throw new Error('Nada novo: o Nous ja sabe tudo o que esta neste texto.');
+			if (!fs.length) throw new Error('Não achei nada sobre você neste texto.');
+			if (!novos) throw new Error('Nada novo: o Nous já sabe tudo o que está neste texto.');
 			list.innerHTML = '<div class="nous-mem-empty" style="text-align:left">' +
 				(d.origem === 'backup' ? 'Backup do Nous: ' : 'O Nous encontrou: ') + novos + ' fato(s) novo(s). Desmarque o que estiver errado.' +
-				(d.truncado ? '<br>O texto era longo: li so\' o comeco.' : '') + '</div>' +
+				(d.truncado ? '<br>O texto era longo: li só o começo.' : '') + '</div>' +
 				fs.map(function(f, i) {
 					return '<label class="nous-tidy-g"><input type="checkbox" data-f="' + i + '"' + (f.ja ? ' disabled' : ' checked') + '>' +
-						'<span>' + _esc(f.text) + (f.ja ? ' <i>(ja sei)</i>' : '') + (f.pinned ? ' <i>📌</i>' : '') + '</span></label>';
+						'<span>' + _esc(f.text) + (f.ja ? ' <i>(já sei)</i>' : '') + (f.pinned ? ' <i>' + NousIcone('pino') + '</i>' : '') + '</span></label>';
 				}).join('') +
 				'<div class="nous-tidy-row"><button type="button" id="nous-imp-all">Marcar todas</button>' +
 				'<button type="button" id="nous-imp-none">Nenhuma</button></div>' +
@@ -1039,12 +1012,12 @@
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ user_id: _nousUid, persona: _activePer, fatos: sel })
 				}).then(function(r) { return r.json(); }).then(function(d) {
-					if (window.NousUI && window.NousUI.toast) window.NousUI.toast((d.salvas || 0) + ' memoria(s) guardada(s).' + (d.recusadas ? ' ' + d.recusadas + ' recusada(s): pareciam ordens escondidas para a IA.' : ''));
+					if (window.NousUI && window.NousUI.toast) window.NousUI.toast((d.salvas || 0) + ' memória(s) guardada(s).' + (d.recusadas ? ' ' + d.recusadas + ' recusada(s): pareciam ordens escondidas para a IA.' : ''));
 					memDone();
 				}, memDone);
 			});
 		}).catch(function(e) {
-			list.innerHTML = '<div class="nous-mem-empty">' + _esc(e.message || 'Nao consegui ler agora.') + '</div>';
+			list.innerHTML = '<div class="nous-mem-empty">' + _esc(e.message || 'Não consegui ler agora.') + '</div>';
 			setTimeout(memDone, 4000);
 		});
 	}
@@ -1062,7 +1035,7 @@
 	function tidyMemories() {
 		_memBusy = true;
 		var list = memPanelEl.querySelector('#nous-mem-list');
-		list.innerHTML = '<div class="nous-mem-loading">Lendo as memorias... (pode levar um minuto)</div>';
+		list.innerHTML = '<div class="nous-mem-loading">Lendo as memórias... (pode levar um minuto)</div>';
 		fetch(MEM_URL + '/memories/tidy', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
@@ -1071,14 +1044,14 @@
 			if (d.error) throw new Error(d.error);
 			var gs = d.grupos || [];
 			if (!gs.length) {
-				list.innerHTML = '<div class="nous-mem-empty">Tudo em ordem: nada repetido nem contraditorio.</div>';
+				list.innerHTML = '<div class="nous-mem-empty">Tudo em ordem: nada repetido nem contraditório.</div>';
 				setTimeout(memDone, 2500);
 				return;
 			}
 			list.innerHTML = '<div class="nous-mem-empty" style="text-align:left">Marque o que pode juntar:</div>' +
 				gs.map(function(g, i) {
 					return '<label class="nous-tidy-g"><input type="checkbox" checked data-g="' + i + '">' +
-						'<span><b>' + (g.motivo === 'contradicao' ? 'Contradicao' : 'Repetida') + ':</b> ' +
+						'<span><b>' + (g.motivo === 'contradicao' ? 'Contradição' : 'Repetida') + ':</b> ' +
 						g.antes.map(_esc).join(' <i>+</i> ') + '<br>&rarr; <b>' + _esc(g.texto) + '</b></span></label>';
 				}).join('') +
 				'<div class="nous-tidy-row"><button type="button" id="nous-tidy-ok">Aplicar</button>' +
@@ -1096,7 +1069,7 @@
 				}).then(memDone, memDone);
 			});
 		}).catch(function(e) {
-			list.innerHTML = '<div class="nous-mem-empty">' + _esc(e.message || 'Nao consegui organizar agora.') + '</div>';
+			list.innerHTML = '<div class="nous-mem-empty">' + _esc(e.message || 'Não consegui organizar agora.') + '</div>';
 			setTimeout(memDone, 4000);
 		});
 	}
@@ -1151,7 +1124,7 @@
 			method: 'DELETE'
 		}).then(function() {
 			loadMemories();
-			if (m && window.NousUI && window.NousUI.toast) window.NousUI.toast('Memoria apagada.', { acao: function() {
+			if (m && window.NousUI && window.NousUI.toast) window.NousUI.toast('Memória apagada.', { acao: function() {
 				fetch(MEM_URL + '/memories/import/apply', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
@@ -1192,21 +1165,21 @@
 	var storeFilt = '', storeData = null, _pullPrev = {};   /* filtro escolhido, ultimo /catalog, status anterior dos downloads */
 	var CAT_LABEL = {
 		leve: 'Leve e rapido', conversa: 'Conversa e escrita',
-		raciocinio: 'Raciocinio', programacao: 'Programacao'
+		raciocinio: 'Raciocínio', programacao: 'Programação'
 	};
 
 	function injectStoreStyle() {
 		if (document.getElementById('nous-store-style')) return;
 		var css =
 			'#nous-store-ov{position:fixed;inset:0;z-index:10000;background:var(--nd-veu);' +
-			'display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)}' +
+			'display:flex;align-items:center;justify-content:center}' +
 			'#nous-store-ov.nous-hidden{display:none}' +
 			'#nous-store{width:460px;max-width:92vw;max-height:82vh;display:flex;flex-direction:column;' +
-			'font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--nd-txt);' +
-			'background:var(--nd-bg);border:1px solid rgba(var(--nous-acc-rgb),.4);' +
+			'font-family:var(--nous-letra);font-size:13px;color:var(--nd-txt);' +
+			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid rgba(var(--nous-acc-rgb),.4);' +
 			'border-radius:16px;box-shadow:0 16px 48px var(--nd-sombra);overflow:hidden}' +
 			'#nous-store-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px}' +
-			'#nous-store-head span{flex:1;font-weight:700;font-size:15px;letter-spacing:.04em;color:var(--nd-texto-ouro)}' +
+			'#nous-store-head span{flex:1;font-weight:700;font-size:15px;letter-spacing:-.01em;color:var(--nd-texto-ouro)}' +
 			'#nous-store-close{background:none;border:none;color:var(--nd-mut);cursor:pointer;font-size:19px;line-height:1}' +
 			'#nous-store-close:hover{color:var(--nd-txt)}' +
 			'#nous-store-hw{padding:0 16px 10px;font-size:12px;color:var(--nd-mut);' +
@@ -1256,7 +1229,7 @@
 			'.nous-store-chip:hover{background:rgba(var(--nous-acc-rgb),.14)}.nous-store-chip.on{background:rgba(var(--nous-acc-rgb),.3);border-color:rgba(var(--nous-acc-rgb),.7)}' +
 			'.nous-store-mem{margin:-4px 0 7px;font-size:11px;color:var(--nd-mut)}.nous-store-mem b{color:var(--nd-perigo)}' +
 			'.nous-store-warn{color:var(--nd-texto-ouro);opacity:1}' +
-			'#nous-store-head span{font-family:Cinzel,Georgia,serif;letter-spacing:.06em}' +
+			'#nous-store-head span{font-family:var(--nous-letra);letter-spacing:-.01em}' +
 			'#nous-store-sim{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0 8px;font-size:11px}' +
 			'#nous-store-sim.nous-hidden{display:none}#nous-store-sim label{display:flex;gap:5px;align-items:center;opacity:.9}' +
 			'#nous-sim-gpu{flex:1;min-width:140px}' +
@@ -1279,24 +1252,24 @@
 			'<div id="nous-store">' +
 			'<div id="nous-store-head"><span>Modelos de IA</span>' +
 			'<button id="nous-store-close" type="button" aria-label="Fechar">&#x2715;</button></div>' +
-			'<div id="nous-store-hw">Analisando sua maquina...</div>' +
+			'<div id="nous-store-hw">Analisando sua máquina...</div>' +
 			'<div id="nous-store-tools">' +
 			'<div id="nous-store-chips" role="group" aria-label="Filtrar modelos"></div>' +
-			'<div class="nous-store-links"><button id="nous-store-anybtn" type="button" aria-expanded="false">🔎 Procurar outro modelo</button>' +
-			'<button id="nous-store-simbtn" type="button">🔧 E se eu tivesse outra maquina?</button></div>' +
+			'<div class="nous-store-links"><button id="nous-store-anybtn" type="button" aria-expanded="false">' + NousIcone('lupa') + ' Procurar outro modelo</button>' +
+			'<button id="nous-store-simbtn" type="button">' + NousIcone('ajuste') + ' E se eu tivesse outra máquina?</button></div>' +
 			'<div id="nous-store-anybox" class="nous-hidden"><div class="nous-store-any"><input id="nous-store-name" type="text" spellcheck="false" ' +
 			'aria-label="Nome ou link do modelo" placeholder="Nome (qwen3:8b) ou link do ollama.com / Hugging Face">' +
 			'<button class="nous-store-btn" id="nous-store-chk" type="button">Conferir</button></div>' +
-			'<div class="nous-store-note">O Nous confere o tamanho e se cabe na sua maquina antes de baixar. ' +
-			'Do Hugging Face, use repositorios com "GGUF" no nome.</div></div>' +
+			'<div class="nous-store-note">O Nous confere o tamanho e se cabe na sua máquina antes de baixar. ' +
+			'Do Hugging Face, use repositórios com "GGUF" no nome.</div></div>' +
 			'<div id="nous-store-res"></div>' +
 			'<div id="nous-store-sim" class="nous-hidden">' +
-			'<label>Placa de video <select id="nous-sim-vram">' +
-			[[0, 'sem placa (so processador)'], [4, '4 GB'], [6, '6 GB'], [8, '8 GB'], [10, '10 GB'], [12, '12 GB'], [16, '16 GB'],
+			'<label>Placa de vídeo <select id="nous-sim-vram">' +
+			[[0, 'sem placa (só processador)'], [4, '4 GB'], [6, '6 GB'], [8, '8 GB'], [10, '10 GB'], [12, '12 GB'], [16, '16 GB'],
 				[20, '20 GB'], [24, '24 GB'], [32, '32 GB'], [48, '48 GB']].map(function (o) {
 				return '<option value="' + o[0] + '">' + o[1] + '</option>';
 			}).join('') + '</select></label>' +
-			'<label>Memoria RAM <select id="nous-sim-ram">' + [8, 16, 32, 64, 128].map(function (g) {
+			'<label>Memória RAM <select id="nous-sim-ram">' + [8, 16, 32, 64, 128].map(function (g) {
 				return '<option value="' + g + '">' + g + ' GB</option>';
 			}).join('') + '</select></label>' +
 			'<input id="nous-sim-gpu" type="text" placeholder="Modelo da placa (opcional, ex.: RTX 4070)">' +
@@ -1351,15 +1324,15 @@
 		fetch(MON_URL + '/model/check?name=' + encodeURIComponent(name), { cache: 'no-store' })
 			.then(function (r) { return r.json(); })
 			.then(function (d) {
-				if (!d.ok) { res.innerHTML = '<div class="nous-store-note nous-store-err">' + _esc(d.erro || 'Nao achei esse modelo.') + '</div>'; return; }
+				if (!d.ok) { res.innerHTML = '<div class="nous-store-note nous-store-err">' + _esc(d.erro || 'Não achei esse modelo.') + '</div>'; return; }
 				var badge = d.installed ? '<span class="nous-store-badge nous-b-inst">Instalado</span>' :
-					d.fit === 'recomendado' ? '<span class="nous-store-badge nous-b-rec">Bom para sua maquina</span>' :
-					d.fit === 'ok' ? '<span class="nous-store-badge nous-b-ok">Roda na sua maquina</span>' :
-					'<span class="nous-store-badge nous-b-heavy">Pesado para sua maquina</span>';
+					d.fit === 'recomendado' ? '<span class="nous-store-badge nous-b-rec">Bom para sua máquina</span>' :
+					d.fit === 'ok' ? '<span class="nous-store-badge nous-b-ok">Roda na sua máquina</span>' :
+					'<span class="nous-store-badge nous-b-heavy">Pesado para sua máquina</span>';
 				if (d.vision) badge += '<span class="nous-store-badge nous-b-vis">Entende imagens</span>';
-				var aviso = !d.cabe_disco ? '<div class="nous-store-err">Falta espaco: precisa de ~' + (d.download_gb + 2) +
+				var aviso = !d.cabe_disco ? '<div class="nous-store-err">Falta espaço: precisa de ~' + (d.download_gb + 2) +
 					' GB livres e o disco tem ' + d.disk_free_gb + ' GB.</div>' :
-					d.fit === 'pesado' ? '<div class="nous-store-err">Pode nao abrir ou ficar muito lento nesta maquina.</div>' : '';
+					d.fit === 'pesado' ? '<div class="nous-store-err">Pode não abrir ou ficar muito lento nesta máquina.</div>' : '';
 				res.innerHTML = '<div class="nous-store-card"><div class="nous-store-top"><span class="nous-store-name">' +
 					_esc(d.name) + '</span>' + badge + '</div>' + _speedTxt(d) + aviso +
 					'<div class="nous-store-row"><span class="nous-store-size">~' + d.download_gb + ' GB de download</span>' +
@@ -1372,12 +1345,12 @@
 						b.disabled = true;
 						startPull(d.name).then(function (ok) {
 							if (ok) { res.innerHTML = ''; inp.value = ''; }
-							else { b.disabled = false; res.insertAdjacentHTML('beforeend', '<div class="nous-store-err">Nao consegui iniciar o download. Confira de novo.</div>'); }
+							else { b.disabled = false; res.insertAdjacentHTML('beforeend', '<div class="nous-store-err">Não consegui iniciar o download. Confira de novo.</div>'); }
 						});
 					});
 				});
 			})
-			.catch(function () { res.innerHTML = '<div class="nous-store-note nous-store-err">A loja esta indisponivel. Abra o Nous pelo atalho.</div>'; });
+			.catch(function () { res.innerHTML = '<div class="nous-store-note nous-store-err">A loja está indisponível. Abra o Nous pelo atalho.</div>'; });
 	}
 
 	function openStore() {
@@ -1405,22 +1378,22 @@
 			.catch(function () {
 				var list = storeEl.querySelector('#nous-store-list');
 				if (list) list.innerHTML =
-					'<div class="nous-store-empty">A loja esta indisponivel.<br>' +
-					'Abra o Nous pelo atalho da area de trabalho e tente de novo.</div>';
+					'<div class="nous-store-empty">A loja está indisponível.<br>' +
+					'Abra o Nous pelo atalho da área de trabalho e tente de novo.</div>';
 			});
 	}
 
 	function _hwLine(hw) {
 		if (!hw) return '';
 		if (hw.simulado) {
-			return '🔧 Simulacao: ' + (hw.tier === 'cpu' ? 'sem placa de video' : _esc(hw.gpu_name) + ' · ' + hw.vram_gb + ' GB de VRAM') +
-				' · ' + hw.ram_gb + ' GB de RAM (nao e\' a sua maquina)';
+			return NousIcone('ajuste') + ' Simulação: ' + (hw.tier === 'cpu' ? 'sem placa de vídeo' : _esc(hw.gpu_name) + ' · ' + hw.vram_gb + ' GB de VRAM') +
+				' · ' + hw.ram_gb + ' GB de RAM (não é a sua máquina)';
 		}
 		if (hw.tier === 'cpu') {
-			return 'Sua maquina: sem GPU dedicada — modo CPU' +
+			return 'Sua máquina: sem GPU dedicada — modo CPU' +
 				(hw.ram_gb ? ' · ' + hw.ram_gb + ' GB de RAM' : '');
 		}
-		return 'Sua maquina: ' + _esc(hw.gpu_name || 'GPU') + ' · ' + hw.vram_gb + ' GB de VRAM';
+		return 'Sua máquina: ' + _esc(hw.gpu_name || 'GPU') + ' · ' + hw.vram_gb + ' GB de VRAM';
 	}
 
 	/* Estimativa do monitor (tokens/s) em palavras por segundo: ~0,7 palavra
@@ -1440,20 +1413,20 @@
 		if (!hw || !m.min_vram_gb) return '';
 		if (hw.tier !== 'cpu' && hw.vram_gb) {
 			return '<div class="nous-store-mem">Ocupa ~' + m.min_vram_gb + ' GB dos ' + hw.vram_gb + ' GB da placa' +
-				(m.min_vram_gb > hw.vram_gb ? ' — <b>nao cabe</b>' : '') + '</div>';
+				(m.min_vram_gb > hw.vram_gb ? ' — <b>não cabe</b>' : '') + '</div>';
 		}
-		return hw.ram_gb ? '<div class="nous-store-mem">Precisa de ~' + m.min_ram_cpu_gb + ' GB de RAM (a maquina tem ' + hw.ram_gb + ' GB)</div>' : '';
+		return hw.ram_gb ? '<div class="nous-store-mem">Precisa de ~' + m.min_ram_cpu_gb + ' GB de RAM (a máquina tem ' + hw.ram_gb + ' GB)</div>' : '';
 	}
 
 	function confirmarPesado(fit, nome) {
 		if (fit !== 'pesado') return Promise.resolve(true);
-		var txt = nome + ' e\' pesado para a sua maquina: pode nao abrir ou responder muito devagar.';
+		var txt = nome + ' é pesado para a sua máquina: pode não abrir ou responder muito devagar.';
 		if (window.NousUI && window.NousUI.confirmar) return window.NousUI.confirmar(txt, { titulo: 'Baixar mesmo assim?', ok: 'Baixar mesmo assim' });
 		return Promise.resolve(window.confirm(txt + ' Baixar mesmo assim?'));
 	}
 
 	var FILTROS = [['', 'Todos'], ['cabe', 'Cabem aqui'], ['leve', 'Leves'], ['conversa', 'Conversa'],
-		['raciocinio', 'Raciocinio'], ['programacao', 'Programacao'], ['visao', 'Entendem imagens']];
+		['raciocinio', 'Raciocínio'], ['programacao', 'Programação'], ['visao', 'Entendem imagens']];
 
 	function _passa(m, f) {
 		if (!f) return true;
@@ -1479,11 +1452,11 @@
 		var sim = !!(data.hardware && data.hardware.simulado);
 		var qual = sim ? 'esta' : 'sua';
 		if (hwEl) { hwEl.innerHTML = _hwLine(data.hardware); hwEl.classList.toggle('nous-store-simon', sim); }
-		storeEl.querySelector('#nous-store-simbtn').textContent = sim ? '↩ Voltar para a minha maquina' : '🔧 E se eu tivesse outra maquina?';
+		storeEl.querySelector('#nous-store-simbtn').innerHTML = sim ? '↩ Voltar para a minha máquina' : NousIcone('ajuste') + ' E se eu tivesse outra máquina?';
 		if (!data.ollama_online) {
 			list.innerHTML =
-				'<div class="nous-store-empty">O motor de IA (Ollama) nao esta no ar.<br>' +
-				'Abra o Nous pelo atalho da area de trabalho — ele inicia tudo sozinho.</div>';
+				'<div class="nous-store-empty">O motor de IA (Ollama) não está no ar.<br>' +
+				'Abra o Nous pelo atalho da área de trabalho — ele inicia tudo sozinho.</div>';
 			/* tenta de novo sozinho: o Ollama costuma subir alguns segundos depois */
 			if (storeTimer) clearTimeout(storeTimer);
 			storeTimer = setTimeout(storeRefresh, 3000);
@@ -1535,9 +1508,9 @@
 			card.className = 'nous-store-card' + (m.fit === 'recomendado' ? ' nous-rec' : '');
 			var badges = '';
 			if (m.installed) badges += '<span class="nous-store-badge nous-b-inst">Instalado</span>';
-			else if (m.fit === 'recomendado') badges += '<span class="nous-store-badge nous-b-rec">Recomendado para ' + qual + ' maquina</span>';
-			else if (m.fit === 'ok') badges += '<span class="nous-store-badge nous-b-ok">Roda ' + (sim ? 'nesta' : 'na sua') + ' maquina</span>';
-			else badges += '<span class="nous-store-badge nous-b-heavy">Pesado para ' + qual + ' maquina</span>';
+			else if (m.fit === 'recomendado') badges += '<span class="nous-store-badge nous-b-rec">Recomendado para ' + qual + ' máquina</span>';
+			else if (m.fit === 'ok') badges += '<span class="nous-store-badge nous-b-ok">Roda ' + (sim ? 'nesta' : 'na sua') + ' máquina</span>';
+			else badges += '<span class="nous-store-badge nous-b-heavy">Pesado para ' + qual + ' máquina</span>';
 			if (m.vision) badges += '<span class="nous-store-badge nous-b-vis">Entende imagens</span>';
 			var pull = m.pull;
 			var rowHtml;
@@ -1618,7 +1591,7 @@
 		voiceEl.classList.add('nous-hidden');
 		voiceEl.innerHTML =
 			'<div id="nous-voice-box">' +
-			'<div id="nous-voice-head"><span>🎙 Conversa por Voz</span>' +
+			'<div id="nous-voice-head"><span>' + NousIcone('mic') + ' Conversa por Voz</span>' +
 			'<button id="nous-voice-close" type="button" aria-label="Fechar">&#x2715;</button></div>' +
 			'<div id="nous-voice-body">' +
 			'<div id="nous-voice-desc">Fale com o Nous e ouça a resposta — tudo em português, 100% local, sem internet.<br><br>' +
@@ -1665,10 +1638,10 @@
 	 * cru ao usuario — trocamos por uma frase generica e acionavel. */
 	function _voiceFriendlyErr(msg) {
 		var s = String(msg || '').trim();
-		if (!s) return 'Nao foi possivel ativar a voz agora. Tente de novo.';
+		if (!s) return 'Não foi possível ativar a voz agora. Tente de novo.';
 		var techy = /ParserError|CategoryInfo|FullyQualified|MissingEnd|Exception|at line|System\.|\+ ~|\.ps1:|Token|Unexpected/i;
 		if (s.length > 160 || techy.test(s)) {
-			return 'Nao foi possivel ativar a voz agora. Tente de novo; se persistir, reinicie o Nous.';
+			return 'Não foi possível ativar a voz agora. Tente de novo; se persistir, reinicie o Nous.';
 		}
 		return s;
 	}
@@ -1687,11 +1660,11 @@
 				'<span style="color:var(--nd-ok);font-weight:600">✓ Voz ativada!</span><br><br>' +
 				'<span style="opacity:.8">Recarregue a página e toque no ícone de <b>telefone</b> no chat para conversar por voz.</span>';
 			if (btn) { btn.textContent = 'Voz já ativada'; btn.disabled = true; }
-			if (cardBtn) { cardBtn.textContent = '🎙 Voz ativada'; cardBtn.style.color = 'var(--nd-ok)'; }
+			if (cardBtn) { cardBtn.innerHTML = NousIcone('mic') + ' Voz ativada'; cardBtn.style.color = 'var(--nd-ok)'; }
 			return;
 		}
 
-		if (cardBtn) { cardBtn.textContent = '🎙 Ativar voz em PT-BR'; cardBtn.style.color = ''; }
+		if (cardBtn) { cardBtn.innerHTML = NousIcone('mic') + ' Ativar voz em PT-BR'; cardBtn.style.color = ''; }
 
 		if (inst.status === 'instalando') {
 			var pct = Math.round((inst.pct || 0) * 100);
@@ -1790,14 +1763,14 @@
 		wizEl.id = 'nous-wiz-ov';
 		wizEl.setAttribute('style',
 			'position:fixed;inset:0;z-index:10010;background:var(--nd-veu);' +
-			'display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);' +
-			'font-family:Inter,system-ui,sans-serif;color:var(--nd-txt)');
+			'display:flex;align-items:center;justify-content:center;' +
+			'font-family:var(--nous-letra);color:var(--nd-txt)');
 		wizEl.innerHTML =
 			'<div id="nous-wiz-box" role="dialog" aria-modal="true" aria-labelledby="nous-wiz-tit" style="width:520px;max-width:94vw;max-height:94vh;overflow:auto;' +
-			'background:var(--nd-bg);border:1px solid rgba(var(--nous-acc-rgb),.45);border-radius:18px;padding:26px 24px;' +
+			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid rgba(var(--nous-acc-rgb),.45);border-radius:18px;padding:26px 24px;' +
 			'box-shadow:0 20px 60px var(--nd-sombra);text-align:center">' +
 			'<img id="nous-wiz-logo" src="/static/favicon.png" alt="" style="display:block;margin:0 auto 10px;width:58px;height:58px">' +
-			'<h2 id="nous-wiz-tit" style="margin:0 0 8px;font-size:19px;font-weight:700;color:var(--nd-texto-ouro);letter-spacing:.04em">' +
+			'<h2 id="nous-wiz-tit" style="margin:0 0 8px;font-size:19px;font-weight:700;color:var(--nd-texto-ouro);letter-spacing:-.01em">' +
 			'Bem-vindo ao Nous</h2>' +
 			'<div id="nous-wiz-texto" style="font-size:13.5px;opacity:.88;line-height:1.55;margin-bottom:16px">' +
 			'O Nous é uma IA que mora no seu computador. Você conversa escrevendo, como num aplicativo de mensagens, ' +
@@ -1978,7 +1951,7 @@
 		hint.id = 'nous-signup-link';
 		hint.style.cssText =
 			'text-align:center;margin-top:14px;font-size:13px;line-height:1.5;' +
-			'font-family:Inter,system-ui,sans-serif;color:var(--nd-mut);';
+			'font-family:var(--nous-letra);color:var(--nd-mut);';
 		hint.innerHTML =
 			'Novo por aqui? Peça a quem administra o Nous para criar sua conta em ' +
 			'<b style="color:var(--nd-texto-ouro);font-weight:600">Painel Admin › Usuários</b>.';
@@ -2037,7 +2010,7 @@
 		var dot, tip;
 		if (ratio <= 0.85)      { dot = 'var(--nd-ok)'; tip = 'Cabe bem na VRAM'; }
 		else if (ratio <= 1.0)  { dot = '#f5a623'; tip = 'Cabe (VRAM apertada)'; }
-		else                    { dot = '#e05252'; tip = 'Pode nao caber na VRAM'; }
+		else                    { dot = '#e05252'; tip = 'Pode não caber na VRAM'; }
 		return '<span title="' + tip + '" style="display:inline-block;width:8px;height:8px;' +
 			'border-radius:50%;background:' + dot + ';margin-left:6px;flex-shrink:0;' +
 			'vertical-align:middle;box-shadow:0 0 4px ' + dot + '55"></span>';
@@ -2215,7 +2188,7 @@
 		galEl.innerHTML =
 			'<div id="nous-gal-box">' +
 			'<div id="nous-gal-head">' +
-			'<span>🖼 Galeria de Imagens <small id="nous-gal-count"></small></span>' +
+			'<span>' + NousIcone('img') + ' Galeria de Imagens <small id="nous-gal-count"></small></span>' +
 			'<button id="nous-gal-close" type="button" aria-label="Fechar">&#x2715;</button>' +
 			'</div>' +
 			'<div id="nous-gal-filter"></div>' +
@@ -2232,7 +2205,7 @@
 		galLbEl.innerHTML =
 			'<button id="nous-gal-lb-close" type="button">&#x2715;</button>' +
 			'<img id="nous-gal-lb-img" src="" alt="">' +
-			'<button id="nous-gal-lb-edit" type="button">✎ Editar esta imagem</button>' +
+			'<button id="nous-gal-lb-edit" type="button">' + NousIcone('lapis') + ' Editar esta imagem</button>' +
 			'<div id="nous-gal-lb-hint">Scroll para ampliar · Esc para fechar</div>';
 		document.body.appendChild(galLbEl);
 		galLbEl.addEventListener('click', function (e) { if (e.target === galLbEl) closeLightbox(); });
@@ -2344,9 +2317,9 @@
 	function renderFilter(data) {
 		var bar = galEl.querySelector('#nous-gal-filter');
 		if (!bar) return;
-		var opts = [['', 'Todas'], ['*', '★ Favoritas']].concat(((data && data.albums) || []).map(function (a) { return [a, '📁 ' + a]; }));
+		var opts = [['', 'Todas'], ['*', '★ Favoritas']].concat(((data && data.albums) || []).map(function (a) { return [a, a, 1]; }));
 		bar.innerHTML = opts.map(function (o) {
-			return '<button type="button" class="nous-gal-chip' + (o[0] === galFilter ? ' on' : '') + '" data-f="' + _esc(o[0]) + '">' + _esc(o[1]) + '</button>';
+			return '<button type="button" class="nous-gal-chip' + (o[0] === galFilter ? ' on' : '') + '" data-f="' + _esc(o[0]) + '">' + (o[2] ? NousIcone('pasta') + ' ' : '') + _esc(o[1]) + '</button>';
 		}).join('');
 		bar.querySelectorAll('[data-f]').forEach(function (b) {
 			b.addEventListener('click', function () { galFilter = b.getAttribute('data-f'); renderGallery(data); });
@@ -2377,15 +2350,15 @@
 				: '';
 			var thumbHtml = thumbSrc
 				? '<img src="' + thumbSrc + '" alt="" loading="lazy" onerror="this.parentElement.style.background=\'rgba(var(--nd-tom),.08)\'">'
-				: '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.3;font-size:28px">🖼</div>';
+				: '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.3;font-size:28px">' + NousIcone('img') + '</div>';
 			card.innerHTML =
 				thumbHtml +
 				'<div class="nous-gal-overlay">' +
 				'<div class="nous-gal-actions">' +
 				'<button class="nous-gal-btn nous-gal-btn-fav" type="button" title="Favorita">' + (img.fav ? '★' : '☆') + '</button>' +
-				'<button class="nous-gal-btn nous-gal-btn-alb" type="button" title="Por num album">📁</button>' +
-				'<button class="nous-gal-btn nous-gal-btn-edit" type="button" title="Editar">✎</button>' +
-				'<button class="nous-gal-btn nous-gal-btn-trash" type="button" title="Mover para Lixeira">🗑 Lixeira</button>' +
+				'<button class="nous-gal-btn nous-gal-btn-alb" type="button" title="Pôr num álbum">' + NousIcone('pasta') + '</button>' +
+				'<button class="nous-gal-btn nous-gal-btn-edit" type="button" title="Editar">' + NousIcone('lapis') + '</button>' +
+				'<button class="nous-gal-btn nous-gal-btn-trash" type="button" title="Mover para Lixeira">' + NousIcone('lixo') + ' Lixeira</button>' +
 				'<button class="nous-gal-btn nous-gal-btn-del" type="button" title="Apagar definitivamente">✕ Apagar</button>' +
 				'</div>' +
 				'<div class="nous-gal-date">' + _galFmt(img.created_at) +
@@ -2404,7 +2377,7 @@
 			});
 			card.querySelector('.nous-gal-btn-alb').addEventListener('click', function (e) {
 				e.stopPropagation();
-				var nome = prompt('Nome do album (vazio tira do album):', img.album || '');
+				var nome = prompt('Nome do álbum (vazio tira do álbum):', img.album || '');
 				if (nome !== null) galMeta(img.id, { album: nome });
 			});
 			card.querySelector('.nous-gal-btn-edit').addEventListener('click', function (e) {
@@ -2463,11 +2436,7 @@
 	/* ======================================================================== */
 
 	function tick() {
-		ensureToggle();
-		if (btn) btn.style.display = onHome() ? 'flex' : 'none';
-		paintToggle();
 		buildMonitor();
-		ensureTopWordmark();
 		ensureMemBtn();
 		ensureSignupLink();
 		suppressChangelog();

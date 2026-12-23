@@ -70,7 +70,7 @@ export function servidores(raiz: string): Servidor[] {
 
 export function aprovar(raiz: string, nome: string, sim: boolean) {
   const s = servidores(raiz).find((x) => x.nome === nome);
-  if (!s) throw new Error('servidor MCP nao encontrado: ' + nome);
+  if (!s) throw new Error('servidor MCP não encontrado: ' + nome);
   const ok = aprovados();
   if (sim) ok[chaveAprov(raiz, nome)] = s.hash; else delete ok[chaveAprov(raiz, nome)];
   fs.mkdirSync(path.dirname(arqAprovados), { recursive: true });
@@ -115,7 +115,7 @@ class Stdio implements Transporte {
     });
     this.p.stderr!.on('data', (d: Buffer) => { this.erros = (this.erros + d.toString('utf8')).slice(-2000); });
     const fim = (e: Error) => { this.morto = e; for (const x of this.pend.values()) x.erro(e); this.pend.clear(); };
-    this.p.on('exit', (c) => fim(new Error('o servidor MCP saiu (codigo ' + c + ')' + (this.erros.trim() ? ': ' + this.erros.trim().split('\n').slice(-3).join(' ') : ''))));
+    this.p.on('exit', (c) => fim(new Error('o servidor MCP saiu (código ' + c + ')' + (this.erros.trim() ? ': ' + this.erros.trim().split('\n').slice(-3).join(' ') : ''))));
     this.p.on('error', (e) => fim(e));
   }
 
@@ -140,7 +140,7 @@ class Stdio implements Transporte {
     if (this.morto) return Promise.reject(this.morto);
     const id = ++this.seq;
     return new Promise<Record<string, unknown>>((ok, erro) => {
-      const t = setTimeout(() => { this.pend.delete(id); erro(new Error(metodo + ': o servidor MCP nao respondeu em ' + ms / 1000 + 's')); }, ms);
+      const t = setTimeout(() => { this.pend.delete(id); erro(new Error(metodo + ': o servidor MCP não respondeu em ' + ms / 1000 + 's')); }, ms);
       this.pend.set(id, { ok: (v) => { clearTimeout(t); ok(v); }, erro: (e) => { clearTimeout(t); erro(e); } });
       this.escrever({ jsonrpc: '2.0', id, method: metodo, params });
     });

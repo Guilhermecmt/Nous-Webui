@@ -61,7 +61,7 @@ def list_drafts(include_done=False):
 
 def create(to, subject, body, account=None, to_name="", in_reply_to=None, origem="painel"):
     if "@" not in (to or ""):
-        raise ValueError("endereco de destino invalido")
+        raise ValueError("endereço de destino inválido")
     d = {"id": uuid.uuid4().hex[:12], "to": to.strip(), "to_name": to_name or "", "subject": subject or "",
          "body": body or "", "account": account, "in_reply_to": in_reply_to, "origem": origem,
          "created": int(time.time()), "send_at": None, "status": "pendente", "error": None}

@@ -83,7 +83,7 @@ def add_routes(app, h_pull, extra_pullable, data_dir_fn):
     async def h_apply(request):
         est = _ler(estado_path()) or {}
         if not est.get("disponivel"):
-            return web.json_response({"started": False, "reason": "nao ha versao nova"}, status=400)
+            return web.json_response({"started": False, "reason": "não há versão nova"}, status=400)
         if est.get("fase") in ("preparando", "baixando", "conferindo", "instalando", "reiniciando") and _rodando("Aplicar"):
             return web.json_response({"started": False, "reason": "em andamento"})
         return web.json_response({"started": _disparar("Aplicar", data_dir_fn())})
@@ -109,7 +109,7 @@ def add_routes(app, h_pull, extra_pullable, data_dir_fn):
         nome = ((body or {}).get("model") or "").strip() if isinstance(body, dict) else ""
         novos = {m.get("nome") for m in ((_ler(estado_path()) or {}).get("modelos_novos") or []) if isinstance(m, dict)}
         if not nome or nome not in novos:
-            return web.json_response({"started": False, "reason": "esse modelo nao esta na lista de atualizacoes"}, status=400)
+            return web.json_response({"started": False, "reason": "esse modelo não está na lista de atualizações"}, status=400)
         # Ja' esta instalado (veio do /api/tags): o /pull so' libera o que e' do catalogo ou conferido
         extra_pullable.add(nome)
         return await h_pull(request)

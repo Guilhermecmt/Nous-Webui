@@ -156,7 +156,7 @@ test('resposta vazia ganha um empurrao; depois de 2 desiste com aviso', async ()
   const b = sessao();
   estado.roteiro = ['', '', ''];
   const ev2 = await rodar(A, b.s, 'oi');
-  assert.equal(ev2.filter((e) => e.t === 'resposta').at(-1)!.texto, '(o modelo nao respondeu nada)');
+  assert.equal(ev2.filter((e) => e.t === 'resposta').at(-1)!.texto, '(o modelo não respondeu nada)');
 });
 
 test('resposta vazia depois de ferramenta lembra de usar o resultado', async () => {

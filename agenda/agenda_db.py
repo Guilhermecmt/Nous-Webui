@@ -219,7 +219,7 @@ def settings_set(cx, user_id, d):
             if k == "ntfy_topico":
                 v = re.sub(r"[^A-Za-z0-9_-]", "", str(v or ""))[:64]
                 if v and len(v) < 12:
-                    raise ValueError("use um codigo de pelo menos 12 letras/numeros (ele funciona como senha)")
+                    raise ValueError("use um código de pelo menos 12 letras/numeros (ele funciona como senha)")
                 # quem configura agora ja' ve o texto novo: nao precisa do aviso de migrate_ntfy
                 cx.execute("INSERT OR REPLACE INTO settings (user_id, key, value) VALUES (?,?,?)",
                            (user_id, "ntfy_migrado", "1"))
@@ -419,7 +419,7 @@ def _clean_event(d):
 def event_create(cx, user_id, d, source="local", uid=None, exdates=None, dirty=0):
     f = _clean_event(d)
     if not f.get("title") or not f.get("start_at"):
-        raise ValueError("evento precisa de titulo e inicio")
+        raise ValueError("evento precisa de título e início")
     if f.get("all_day"):
         s = local_dt(f["start_at"]).replace(hour=0, minute=0, second=0)
         f["start_at"] = to_ts(s)
@@ -705,7 +705,7 @@ def parse_ics(text):
     for e in events:
         if not e.get("end_at"):
             e["end_at"] = e["start_at"] + (e.get("duration") or (86400 if e.get("all_day") else 3600))
-        e.setdefault("title", "(sem titulo)")
+        e.setdefault("title", "(sem título)")
     return events
 
 
@@ -775,7 +775,7 @@ def sub_create(cx, user_id, name, url, remind_min=None):
     if url.lower().startswith("webcal://"):
         url = "https://" + url[9:]
     if not re.match(r"https?://", url, re.I):
-        raise ValueError("endereco precisa comecar com https://")
+        raise ValueError("endereço precisa começar com https://")
     sid = new_id()
     cx.execute("INSERT INTO subs (id, user_id, name, url, remind_min, created_at) VALUES (?,?,?,?,?,?)",
                (sid, user_id, (name or "").strip() or "Calendario", url,

@@ -110,7 +110,7 @@ def _sync_files_folder(persona):
 def get_personas():
     data = _read_json(_config_path(), {})
     if "default" not in data:
-        data["default"] = {"description": "Modo padrao", "folder": ""}
+        data["default"] = {"description": "Modo padrão", "folder": ""}
     return data
 
 
@@ -386,7 +386,7 @@ def import_extract(user_id, nome=None, dados=None, texto=None):
     if texto is None:
         texto, aviso = _textos_mod().extrair(nome, dados)
         if not texto:
-            raise ValueError(aviso or "o arquivo nao tem texto")
+            raise ValueError(aviso or "o arquivo não tem texto")
     texto = (texto or "").strip()
     if not texto:
         raise ValueError("nada para ler")
@@ -592,7 +592,7 @@ async def h_tidy(request):
         grupos = await asyncio.get_event_loop().run_in_executor(
             None, tidy_propose, uid, body.get("persona"))
     except Exception as e:
-        msg = str(e) if "modelo" in str(e) else "O modelo nao respondeu. Tente de novo."
+        msg = str(e) if "modelo" in str(e) else "O modelo não respondeu. Tente de novo."
         return web.json_response({"error": msg}, status=502)
     return web.json_response({"grupos": grupos})
 
@@ -629,8 +629,8 @@ async def h_import_extract(request):
     except ValueError as e:
         return web.json_response({"error": str(e)}, status=400)
     except Exception as e:
-        print(f"[Nous][memoria] importar: {e}")
-        msg = str(e) if "modelo" in str(e) else "O modelo nao respondeu. Tente de novo."
+        print(f"[Nous][memória] importar: {e}")
+        msg = str(e) if "modelo" in str(e) else "O modelo não respondeu. Tente de novo."
         return web.json_response({"error": msg}, status=502)
     return web.json_response(res)
 

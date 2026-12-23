@@ -51,10 +51,10 @@
 		comparar: function () { if (window.NousCompare) window.NousCompare.open('comparar'); },
 		placar: function () { if (window.NousCompare) window.NousCompare.open('placar'); }
 	};
-	var ROTULO = { agenda: '📅 Abrir Agenda', email: '✉ Abrir Email', habilidades: '🧠 Abrir Habilidades',
-		relatorios: '🔎 Abrir Relatorios', editor: '🖼 Abrir Editor', pdf: '📄 Abrir Formularios', documentos: '📝 Abrir Documentos', codigo: '⌨ Abrir o Codigo',
-		loja: '⬇ Abrir Loja de modelos', memoria: '💭 O que o Nous sabe', diagnostico: '🩺 Abrir Diagnostico',
-		galeria: '🖼 Abrir Galeria', comparar: '⚖ Comparar modelos', placar: '🏆 Ver o placar' };
+	var ROTULO = { agenda: 'Abrir Agenda', email: 'Abrir Email', habilidades: 'Abrir Habilidades',
+		relatorios: 'Abrir Relatórios', editor: 'Abrir Editor', pdf: 'Abrir Formulários', documentos: 'Abrir Documentos', codigo: 'Abrir o Código',
+		loja: 'Abrir Loja de modelos', memoria: 'O que o Nous sabe', diagnostico: 'Abrir Diagnóstico',
+		galeria: 'Abrir Galeria', comparar: 'Comparar modelos', placar: 'Ver o placar' };
 
 	function injectStyle() {
 		if (document.getElementById('nous-act-style')) return;
@@ -64,7 +64,7 @@
 		st.textContent =
 			'.nous-act-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}' +
 			'.nous-act-btn{padding:6px 12px;border:1px solid ' + g + '.5);border-radius:99px;cursor:pointer;' +
-			'background:' + g + '.12);color:var(--nous-acc-txt);font:600 12px Inter,system-ui,sans-serif;text-align:left;max-width:100%}' +
+			'background:' + g + '.12);color:var(--nous-acc-txt);font:600 12px var(--nous-letra);text-align:left;max-width:100%}' +
 			'.dark .nous-act-btn{color:var(--nous-acc-txt)}.nous-act-btn:hover{background:' + g + '.26)}' +
 			'.nous-act-btn:disabled{opacity:.45;cursor:default}';
 		document.head.appendChild(st);
@@ -101,12 +101,18 @@
 		}
 	}
 
+	var ICONES = { agenda: 'cal', email: 'mail', habilidades: 'spark', relatorios: 'lupa', editor: 'crop', pdf: 'form', documentos: 'doc', loja: 'store',
+		memoria: 'balao', diagnostico: 'pulse', galeria: 'img', comparar: 'scale', placar: 'trofeu' };
+	function iconeDe(kind, value) {
+		return kind === 'abrir' ? ICONES[value] : kind === 'tema' ? (value === 'claro' ? 'sol' : 'lua') : kind === 'acao' ? 'raio' : kind === 'tarefa' ? 'code' : '';
+	}
+
 	function label(kind, value) {
 		if (kind === 'opcao') return value.split('|')[0];
 		if (kind === 'abrir') return ROTULO[value] || 'Abrir';
-		if (kind === 'tema') return value === 'claro' ? '☀ Tema claro' : '🌙 Tema escuro';
-		if (kind === 'acao') return '⏏ Liberar a placa de video';
-		if (kind === 'tarefa') return '⌨ Fazer no computador (Nous Code)';
+		if (kind === 'tema') return value === 'claro' ? 'Tema claro' : 'Tema escuro';
+		if (kind === 'acao') return 'Liberar a placa de vídeo';
+		if (kind === 'tarefa') return 'Fazer no computador (Nous Code)';
 		return value;
 	}
 
@@ -148,6 +154,7 @@
 				b.type = 'button';
 				b.className = 'nous-act-btn';
 				b.textContent = label(kind, value);
+				if (iconeDe(kind, value)) b.insertAdjacentHTML('afterbegin', NousIcone(iconeDe(kind, value)) + ' ');
 				b.addEventListener('click', function () {
 					if (kind === 'opcao') {
 						var parts = value.split('|');

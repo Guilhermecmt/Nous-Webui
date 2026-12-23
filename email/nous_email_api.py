@@ -508,7 +508,7 @@ async def h_unsubscribe(request):
             return web.json_response({"error": "link de descadastro inválido"}, status=400)
         qs = urllib.parse.parse_qs(u.query)
         subject = one_line((qs.get("subject") or ["unsubscribe"])[0])[:200] or "unsubscribe"
-        text = (qs.get("body") or ["Por favor, remova meu endereco desta lista. / Please unsubscribe me."])[0][:1000]
+        text = (qs.get("body") or ["Por favor, remova meu endereço desta lista. / Please unsubscribe me."])[0][:1000]
         ok, msg = await _run(send_message, to, subject, text, None, _acct(request, body))
         if not ok:
             return web.json_response({"error": msg}, status=502)

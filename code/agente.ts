@@ -629,7 +629,7 @@ export async function turno(s: Sessao, pedido: string, ctx: Ctx, origem: 'humano
           continue;
         }
       }
-      ev({ t: 'resposta', texto: r.texto.trim() || '(o modelo nao respondeu nada)' });
+      ev({ t: 'resposta', texto: r.texto.trim() || '(o modelo não respondeu nada)' });
       await fecharTitulo(s, titulo);
       ctx.salvar();
       return;

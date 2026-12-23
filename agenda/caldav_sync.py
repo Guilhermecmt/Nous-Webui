@@ -94,7 +94,7 @@ def seal(text):
         try:
             return "dpapi:" + base64.b64encode(_dpapi(raw, True)).decode()
         except Exception:
-            raise DavError("O Windows nao deixou guardar a senha com seguranca. Tente de novo.")
+            raise DavError("O Windows não deixou guardar a senha com segurança. Tente de novo.")
     return "plain:" + base64.b64encode(raw).decode()
 
 
@@ -122,9 +122,9 @@ def check_url(url):
         url = "https://" + url
     p = urllib.parse.urlparse(url)
     if not p.hostname:
-        raise DavError("O endereco do servidor nao parece certo.")
+        raise DavError("O endereço do servidor não parece certo.")
     if p.scheme.lower() != "https" and not _is_local_host(p.hostname):
-        raise DavError("O endereco precisa comecar com https:// (a senha nao pode ir aberta pela internet).")
+        raise DavError("O endereço precisa começar com https:// (a senha não pode ir aberta pela internet).")
     return url
 
 
@@ -146,9 +146,9 @@ class Dav:
                 r = self.s.request(method, url, data=data, headers=h, auth=(self.user, self.password),
                                    timeout=TIMEOUT, allow_redirects=False)
             except requests.exceptions.SSLError:
-                raise DavError("Nao consegui confirmar a seguranca do servidor (certificado).")
+                raise DavError("Não consegui confirmar a segurança do servidor (certificado).")
             except requests.exceptions.ConnectionError:
-                raise DavError("Nao consegui falar com o servidor. Confira o endereco e a internet.")
+                raise DavError("Não consegui falar com o servidor. Confira o endereço e a internet.")
             except requests.exceptions.Timeout:
                 raise DavError("O servidor demorou demais para responder.")
             except requests.exceptions.RequestException as e:
@@ -157,7 +157,7 @@ class Dav:
                 nxt = urllib.parse.urljoin(url, r.headers["Location"])
                 pn = urllib.parse.urlparse(nxt)
                 if pn.scheme != "https" and not _is_local_host(pn.hostname or ""):
-                    raise DavError("O servidor tentou mandar para um endereco sem seguranca (http).")
+                    raise DavError("O servidor tentou mandar para um endereço sem segurança (http).")
                 url = nxt
                 continue
             return r
@@ -171,24 +171,24 @@ class Dav:
 
 def friendly_status(code, what="falar com o servidor"):
     if code == 401:
-        return ("O servidor nao aceitou o usuario ou a senha. Use uma SENHA DE APP (nao a senha normal) "
-                "e confira o usuario.")
+        return ("O servidor não aceitou o usuário ou a senha. Use uma SENHA DE APP (não a senha normal) "
+                "e confira o usuário.")
     if code == 403:
-        return "O servidor nao deixou fazer isso (sem permissao ou calendario so' de leitura)."
+        return "O servidor não deixou fazer isso (sem permissão ou calendário só de leitura)."
     if code == 404:
-        return "O servidor nao encontrou esse endereco. Confira o endereco do servidor."
+        return "O servidor não encontrou esse endereço. Confira o endereço do servidor."
     if code == 429:
         return "O servidor pediu para ir mais devagar. Tente de novo em alguns minutos."
     if code >= 500:
         return "O servidor esta com problema agora (erro %d). Tente mais tarde." % code
-    return "Nao deu para %s (erro %d)." % (what, code)
+    return "Não deu para %s (erro %d)." % (what, code)
 
 
 def _xml(r):
     try:
         return ET.fromstring(r.content)
     except ET.ParseError:
-        raise DavError("O servidor respondeu algo que nao e' CalDAV. Confira o endereco.")
+        raise DavError("O servidor respondeu algo que não é CalDAV. Confira o endereço.")
 
 
 def _multistatus(r):
@@ -233,7 +233,7 @@ PROP_BODY = '<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:" xm
 
 def propfind(dav, url, depth, props):
     r = dav.request("PROPFIND", url, PROP_BODY % "".join("<%s/>" % p for p in props), depth=depth)
-    dav.check(r, "ler o calendario")
+    dav.check(r, "ler o calendário")
     return _multistatus(r)
 
 
@@ -271,8 +271,8 @@ def discover(dav, url):
     host = urllib.parse.urlparse(url).hostname or ""
     if host.endswith("google.com") or host.endswith("googleusercontent.com"):
         raise DavError(
-            "O Google Agenda nao aceita senha de app no CalDAV (so' login do Google, que o Nous nao faz). "
-            "Para o Google use o endereco secreto iCal (so' leitura), ou veja o guia da Agenda.")
+            "O Google Agenda não aceita senha de app no CalDAV (só login do Google, que o Nous não faz). "
+            "Para o Google use o endereço secreto iCal (só leitura), ou veja o guia da Agenda.")
     tried = [url]
     pr = urllib.parse.urlparse(url)
     wk = "%s://%s/.well-known/caldav" % (pr.scheme, pr.netloc)
@@ -311,7 +311,7 @@ def discover(dav, url):
             return home_url, cals
     if last:
         raise last
-    raise DavError("Nao encontrei calendarios nesse endereco. Confira o endereco do servidor.")
+    raise DavError("Não encontrei calendários nesse endereço. Confira o endereço do servidor.")
 
 
 def list_calendars(dav, home_url):
@@ -588,11 +588,11 @@ def connect(cx, user_id, url, username, password, name=None):
     username = (username or "").strip()
     password = (password or "").strip()
     if not username or not password:
-        raise DavError("Preencha o usuario e a senha de app.")
+        raise DavError("Preencha o usuário e a senha de app.")
     dav = Dav(username, password)
     home, cals = discover(dav, url)
     if not cals:
-        raise DavError("Entrei na conta, mas nao achei nenhum calendario de compromissos nela.")
+        raise DavError("Entrei na conta, mas não achei nenhum calendário de compromissos nela.")
     aid = db.new_id()
     host = urllib.parse.urlparse(url).hostname or "CalDAV"
     cx.execute("INSERT INTO caldav_accounts (id, user_id, name, url, home_url, username, secret, created_at)"
@@ -645,14 +645,14 @@ def disconnect(cx, user_id, account_id):
 def _account(cx, user_id, account_id):
     r = cx.execute("SELECT * FROM caldav_accounts WHERE id=? AND user_id=?", (account_id, user_id)).fetchone()
     if not r:
-        raise ValueError("conta nao encontrada")
+        raise ValueError("conta não encontrada")
     return dict(r)
 
 
 def calendar_for_new(cx, user_id, cal_id):
     r = cx.execute("SELECT * FROM caldav_cals WHERE id=? AND user_id=? AND enabled=1", (cal_id, user_id)).fetchone()
     if not r:
-        raise ValueError("calendario nao encontrado")
+        raise ValueError("calendário não encontrado")
     return dict(r)
 
 
@@ -694,10 +694,10 @@ def sync_account(cx, account_id, user_id=None, force=False):
     """Sincroniza uma conta. Nunca levanta por causa de rede: grava o erro na conta."""
     r = cx.execute("SELECT * FROM caldav_accounts WHERE id=?", (account_id,)).fetchone()
     if not r:
-        raise ValueError("conta nao encontrada")
+        raise ValueError("conta não encontrada")
     acc = dict(r)
     if user_id and acc["user_id"] != user_id:
-        raise ValueError("conta nao encontrada")
+        raise ValueError("conta não encontrada")
     lock = _lock_for(account_id)
     if not lock.acquire(blocking=False):
         return {"busy": True}
@@ -883,7 +883,7 @@ def _apply_pull(cx, dav, acc, cal, changed, removed, st):
         if row is None:
             continue
         if row["dirty"] == 1:
-            _keep_copy(cx, acc, row, "foi apagado no servidor, mas voce tinha mudado aqui")
+            _keep_copy(cx, acc, row, "foi apagado no servidor, mas você tinha mudado aqui")
             st.conflicts.append(row["title"])
         cx.execute("DELETE FROM events WHERE id=?", (row["id"],))
         st.down_del += 1
@@ -904,7 +904,7 @@ def _apply_remote(cx, acc, cal, row, href, etag, ics, has_tomb, tomb, st):
     if has_tomb:  # apagado aqui, mas alguem mexeu la': o servidor vence, o evento volta
         cx.execute("DELETE FROM caldav_tomb WHERE id=?", (tomb["id"],))
         db.notify(cx, acc["user_id"], "sincronizacao", "Compromisso de volta: " + m.get("title", ""),
-                  "Voce apagou este compromisso, mas ele foi alterado no servidor depois. Mantivemos a versao do servidor.")
+                  "Você apagou este compromisso, mas ele foi alterado no servidor depois. Mantivemos a versão do servidor.")
         st.conflicts.append(m.get("title", ""))
     if row is not None:
         if row["dirty"]:
@@ -939,7 +939,7 @@ def _keep_copy(cx, acc, row, why):
     """Conflito: a versao do Nous vira um compromisso so' daqui, e o usuario e' avisado."""
     copy = {k: row[k] for k in ("title", "description", "location", "start_at", "end_at", "all_day", "rrule",
                                 "remind_min")}
-    copy["title"] = (row["title"] + " (versao do Nous)")[:200]
+    copy["title"] = (row["title"] + " (versão do Nous)")[:200]
     eid = db.event_create(cx, acc["user_id"], copy, source="local")
     if row.get("exdates"):
         cx.execute("UPDATE events SET exdates=? WHERE id=?", (row["exdates"], eid))
@@ -1007,7 +1007,7 @@ def _push(cx, dav, acc, cal, st):
                 etag, sics = got[n]
                 _apply_remote(cx, acc, cal, ev, ev["href"], etag, sics, False, None, st)
             else:  # sumiu de la'
-                _keep_copy(cx, acc, ev, "foi apagado no servidor, mas voce tinha mudado aqui")
+                _keep_copy(cx, acc, ev, "foi apagado no servidor, mas você tinha mudado aqui")
                 st.conflicts.append(ev["title"])
                 cx.execute("DELETE FROM events WHERE id=?", (ev["id"],))
         else:

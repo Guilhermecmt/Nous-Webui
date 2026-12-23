@@ -160,8 +160,8 @@ export class IoImprimir implements Io {
   largura() { return process.stderr.columns || 100; }
   saida(s: string) { process.stdout.write(s); }
   atividade(s: string) { process.stderr.write(s); }
-  async tecla(): Promise<string> { throw new Error('modo -p nao pergunta'); }
-  async linha(): Promise<Leitura> { throw new Error('modo -p nao pergunta'); }
+  async tecla(): Promise<string> { throw new Error('modo -p não pergunta'); }
+  async linha(): Promise<Leitura> { throw new Error('modo -p não pergunta'); }
   aoInterromper(cb: () => void) { process.on('SIGINT', cb); return () => { process.off('SIGINT', cb); }; }
   historico() { return []; }
   guardar() {}

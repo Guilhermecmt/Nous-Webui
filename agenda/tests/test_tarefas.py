@@ -135,7 +135,7 @@ class NovaTentativa(Base):
         r = self.row(tid)
         self.assertEqual(r["next_run"], self.agora + 300)
         self.assertEqual((r["retry_count"], r["last_status"]), (1, "tentando"))
-        self.assertIn("nao esta no ar", r["last_error"])
+        self.assertIn("não está no ar", r["last_error"])
         self.assertEqual((self.notifs(), self.notas()), ([], []))
 
     def test_escada_5_15_30_e_depois_falha_visivel(self):
@@ -149,10 +149,10 @@ class NovaTentativa(Base):
         self.assertEqual(self.roda_vencidas(), ["erro"])
         r = self.row(tid)
         self.assertEqual((r["last_status"], r["retry_count"]), ("erro", 0))
-        self.assertIn("nao esta no ar", r["last_error"])
+        self.assertIn("não está no ar", r["last_error"])
         avisos = self.notifs()
         self.assertEqual(len(avisos), 1)
-        self.assertIn("nao pode ser concluida", avisos[0]["body"])
+        self.assertIn("não pode ser concluída", avisos[0]["body"])
         self.assertIn("3 vez", avisos[0]["body"])
         self.assertEqual(r["next_run"], inicio + 86400)  # segue no horario normal
 
@@ -512,7 +512,7 @@ class TarefaPeloChat(unittest.TestCase):
         r = self.aplica("todo dia às 8h me manda a agenda", titulo="Agenda do dia")
         (b,) = self.criada()
         self.assertEqual((b["schedule"], b["kind"], b["name"]), ("diario 08:00", "resumo_dia", "Agenda do dia"))
-        self.assertIn('Tarefa criada: "Agenda do dia", todo dia as 08:00', r)
+        self.assertIn('Tarefa criada: "Agenda do dia", todo dia às 08:00', r)
         self.assertIn("Confirme", r)
 
     def test_horario_vem_da_regra_mesmo_com_modelo_dizendo_outra_coisa(self):

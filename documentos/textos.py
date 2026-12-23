@@ -29,7 +29,7 @@ def extrair(nome, dados):
     if len(dados or b"") > MAX_BYTES:
         raise ValueError("arquivo maior que 20 MB")
     if ext not in TIPOS:
-        raise ValueError("tipo de arquivo nao suportado (use .txt, .md, .docx, .pdf ou .html)")
+        raise ValueError("tipo de arquivo não suportado (use .txt, .md, .docx, .pdf ou .html)")
     if ext == ".docx":
         import docx2txt
         texto = docx2txt.process(io.BytesIO(dados))
@@ -39,7 +39,7 @@ def extrair(nome, dados):
             r = PdfReader(io.BytesIO(dados))
             texto = "\n\n".join((p.extract_text() or "").strip() for p in r.pages)
         except Exception:
-            raise ValueError("nao consegui abrir este PDF (protegido ou corrompido?)")
+            raise ValueError("não consegui abrir este PDF (protegido ou corrompido?)")
     elif ext in (".html", ".htm"):
         from bs4 import BeautifulSoup
         soup = BeautifulSoup(_decode(dados), "html.parser")
@@ -52,7 +52,7 @@ def extrair(nome, dados):
     texto = re.sub(r"\n{3,}", "\n\n", texto).strip()
     aviso = ""
     if not texto:
-        aviso = ("Nao achei texto neste arquivo." +
+        aviso = ("Não achei texto neste arquivo." +
                  (" Se for um PDF escaneado (foto do papel), mande a imagem no chat: o Nous le com OCR."
                   if ext == ".pdf" else ""))
     return texto, aviso

@@ -38,7 +38,7 @@
 		var b = document.createElement('button');
 		b.id = 'nous-code-open';
 		b.type = 'button';
-		b.textContent = '⌨ Código';
+		b.innerHTML = NousIcone('code') + ' Código';
 		b.addEventListener('click', function () { open(); });
 		body.appendChild(b);
 	}

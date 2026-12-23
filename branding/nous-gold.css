@@ -1,180 +1,225 @@
 /* =====================================================================
-   Nous — tema (camada de CSS customizada)
+   Nous — tema "Horizonte" (camada de CSS customizada)
    Carregado automaticamente pelo Open WebUI via /static/custom.css
    Edite e rode  branding/apply_branding.py  para reaplicar.
 
-   As cores vem das paletas (--nous-*, em nous-paletas.css, gerado de
-   paletas.json): o apply_branding.py poe aquele arquivo na frente deste no
-   mesmo custom.css. A paleta escolhida e' o atributo data-nous-paleta do <html>
-   (NousPaleta, em nous-loader.js); sem atributo vale a Ouro.
+   As cores vem do fundo escolhido (--nous-*, em nous-paletas.css, gerado de
+   fundos.json): o apply_branding.py poe aquele arquivo na frente deste no
+   mesmo custom.css. O fundo escolhido e' o atributo data-nous-paleta do <html>
+   (NousPaleta, em nous-loader.js); sem atributo vale a Serra.
+
+   A tela e' uma paisagem no <body>; menu, campo de texto, conversa e paineis sao
+   vidro por cima dela. Se um seletor do Open WebUI mudar de nome, aquela parte
+   volta ao visual dele, ja' com as cores do fundo.
    ===================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&display=swap');
+@font-face {
+    font-family: "Instrument Sans";
+    src: url(/static/nous/instrument.woff2) format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
 
-/* Acento da paleta nos controles nativos (checkbox, radio, range, progress) */
+:root {
+    --nous-letra: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+    --app-font-family: "Instrument Sans", "Segoe UI";   /* a do Open WebUI */
+    --nous-vidro: rgba(var(--nous-bg-rgb), var(--nous-vidro-a));
+    --nous-vidro-forte: rgba(var(--nous-bg-rgb), .88);  /* campo de texto */
+    --nous-vidro-janela: rgba(var(--nous-bg-rgb), .94);
+    --nous-desfoque: blur(28px) saturate(1.5);
+    --nous-borda: rgba(255, 255, 255, .5);
+    --nous-sombra: 0 24px 50px -24px rgba(0, 0, 0, .45);
+    --nous-raio: 20px;
+}
+.dark { --nous-borda: rgba(255, 255, 255, .16); }
+/* "Paineis sem transparencia" (Aparencia) ou a preferencia do Windows */
+:root[data-nous-solido] {
+    --nous-vidro: var(--nous-bg);
+    --nous-vidro-forte: var(--nous-bg);
+    --nous-vidro-janela: var(--nous-bg);
+    --nous-desfoque: none;
+}
+
+/* ===== Controles ===== */
 * { accent-color: var(--nous-acc); }
-
-/* Selecao de texto na cor da paleta */
-::selection { background: rgba(var(--nous-acc-rgb), 0.32); color: var(--nous-txt); }
-
-/* Barra de rolagem discreta, na cor da paleta */
+::selection { background: rgba(var(--nous-acc-rgb), 0.32); }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-thumb { background: rgba(var(--nous-acc-rgb), 0.38); border-radius: 999px; }
-*::-webkit-scrollbar-thumb:hover { background: var(--nous-acc); }
+*::-webkit-scrollbar-thumb { background: rgba(var(--nous-txt-rgb), 0.28); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background-color: rgba(var(--nous-txt-rgb), 0.5); }
 *::-webkit-scrollbar-track { background: transparent; }
-
-/* Links na cor de texto da paleta (a que se le' em cima do fundo) */
-a:not(.no-gold) { color: var(--nous-acc-txt); }
-
-/* Foco na cor da paleta */
+.markdown-prose a:not(.no-gold) { color: var(--nous-acc-txt); }
+::placeholder { color: color-mix(in srgb, var(--nous-mut) 80%, var(--nous-txt)) !important; opacity: 1 !important; }
+:focus-visible { outline-color: var(--nous-acc); }
 input:focus, textarea:focus, select:focus { outline-color: var(--nous-acc) !important; }
 .ring-2 { --tw-ring-color: var(--nous-acc) !important; }
-
-/* Botoes primarios (preto/cinza-escuro -> cor da paleta) */
 button.bg-black,
 button.bg-gray-900,
 button.bg-gray-850 {
     background-color: var(--nous-acc) !important;
     color: var(--nous-on-acc) !important;
-    transition: background-color 0.2s ease, filter 0.2s ease;
+    transition: filter 0.2s ease;
 }
 button.bg-black:hover,
 button.bg-gray-900:hover,
-button.bg-gray-850:hover { filter: brightness(0.9); }
-
-/* Cantos um pouco mais suaves (toque "Apple") */
+button.bg-gray-850:hover { filter: brightness(1.12); }
 .rounded-xl { border-radius: 1rem; }
 .rounded-2xl { border-radius: 1.25rem; }
 
-/* (Fundo de marmore removido a pedido — ficou poluido.) */
+/* superficies lisas do Open WebUI (menus, janelas, codigo) na cor do fundo */
+.bg-white { background-color: var(--nous-bg); }
+.dark .dark\:bg-gray-900, .dark .dark\:bg-gray-850 { background-color: var(--nous-alto); }
+.dark .dark\:bg-black { background-color: var(--nous-lado); }
 
-/* ===== Marca "Nous" (wordmark) — fonte serifada classica, no topo ===== */
-body::after {
-    content: "NOUS";
+/* icones de traco (NousIcone, em nous-loader.js) */
+.nous-ic {
+    display: inline-block;
+    width: 1.25em;
+    height: 1.25em;
+    vertical-align: -.26em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ===== Paisagem ===== */
+body {
+    background: var(--nous-ceu) var(--nous-fundo) center bottom / cover no-repeat !important;
+    color: var(--nous-txt);
+}
+.app > .bg-white, .app > .dark\:bg-gray-900 { background: transparent !important; }
+#splash-screen { background: var(--nous-ceu) !important; }
+
+/* ===== Vidro: menu e painel "Seu Nous" =====
+   As janelas (modules/) usam --nous-vidro-janela no proprio estilo. */
+#sidebar, #nous-pn {
+    background: var(--nous-vidro) !important;
+    -webkit-backdrop-filter: var(--nous-desfoque);
+    backdrop-filter: var(--nous-desfoque);
+    border: 0 !important;
+    border-radius: var(--nous-raio);
+    box-shadow: inset 0 0 0 1px var(--nous-borda), var(--nous-sombra) !important;
+}
+/* ===== Menu ===== */
+#sidebar {
+    margin: 10px 0 10px 10px;
+    height: calc(100dvh - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    min-height: 0 !important;
+}
+#sidebar > .h-screen { height: 100% !important; max-height: 100% !important; border: 0 !important; border-radius: inherit; }
+#sidebar-resizer { border-color: transparent !important; }
+#sidebar .sidebar-bg-gradient-to-b, #sidebar .sidebar-bg-gradient-to-t { display: none; }
+#sidebar :is(a, button):hover, #sidebar :is(a, button) > div:hover { background-color: rgba(var(--nous-txt-rgb), .09); }
+/* rotulos e horas: sobre o vidro, o cinza do Open WebUI some em alguns fundos */
+#sidebar :is(.text-gray-400, .text-gray-500, .text-gray-600), #sidebar [class*="text-gray-5"], #sidebar [class*="text-gray-4"] {
+    color: color-mix(in srgb, var(--nous-mut) 55%, var(--nous-txt)) !important;
+}
+nav.drag-region [class*="text-gray"] { color: var(--nous-txt) !important; }
+/* titulo da conversa: solto, passa por cima de nuvem, bolha e letreiro */
+nav.drag-region div:has(> span > #chat-context-menu-button) {
+    width: fit-content;
+    margin: 5px 0 0 6px;
+    padding: 0 6px 0 12px;
+    background: var(--nous-vidro);
+    -webkit-backdrop-filter: var(--nous-desfoque);
+    backdrop-filter: var(--nous-desfoque);
+    border-radius: 14px;
+}
+#chat-input p.is-editor-empty::before { color: color-mix(in srgb, var(--nous-mut) 80%, var(--nous-txt)) !important; opacity: 1 !important; }
+/* a coruja na cor da letra: a imagem vira um recorte pintado */
+#sidebar .sidebar-new-chat-icon, .nous-coruja {
+    background: currentColor;
+    -webkit-mask: url(/static/nous/molde.png) center / contain no-repeat;
+    mask: url(/static/nous/molde.png) center / contain no-repeat;
+}
+#sidebar .sidebar-new-chat-icon { object-position: -999px 0; color: var(--nous-txt); }
+
+/* ===== Campo de texto ===== */
+#message-input-container {
+    background: var(--nous-vidro-forte) !important;
+    -webkit-backdrop-filter: var(--nous-desfoque);
+    backdrop-filter: var(--nous-desfoque);
+    border-color: transparent !important;
+    border-radius: var(--nous-raio) !important;
+    box-shadow: inset 0 0 0 1px var(--nous-borda), var(--nous-sombra) !important;
+}
+
+/* ===== Conversa: uma folha de vidro do tamanho da tela =====
+   O vidro fica no rolador (#messages-container), nao no texto que rola: o desfoque
+   custa o mesmo numa conversa curta ou enorme. */
+#navbar-bg-gradient-to-b { display: none !important; }
+#messages-container {
+    max-width: min(57rem, calc(100% - 16px)) !important;
+    margin: 3.25rem auto 12px;
+    background: var(--nous-vidro);
+    -webkit-backdrop-filter: var(--nous-desfoque);
+    backdrop-filter: var(--nous-desfoque);
+    border-radius: var(--nous-raio);
+    box-shadow: inset 0 0 0 1px var(--nous-borda), var(--nous-sombra);
+}
+#messages-container .pt-18 { padding-top: 1rem; }
+/* "tela larga" nos Ajustes do Open WebUI: o campo perde o limite, a folha tambem */
+#chat-pane:not(:has(> div > div > div > .max-w-\[58rem\])) #messages-container { max-width: calc(100% - 16px) !important; }
+/* bloco de codigo na cor do fundo, sem o branco e o preto do Open WebUI */
+.cm-editor.cm-editor, .cm-gutters.cm-gutters.cm-gutters { background-color: var(--nous-lado) !important; }
+.markdown-prose .sticky.bg-white { background-color: var(--nous-lado) !important; }
+
+/* ===== Tela inicial: a coruja no astro do fundo =====
+   Estrutura real (chat/Placeholder.svelte): uma linha .justify-center.max-w-xl com
+   2 filhos -> [logo] + [nome do modelo]. O nome some e a logo vira o astro. */
+.flex.flex-row.justify-center.max-w-xl > .line-clamp-1.flex.items-center { display: none !important; }
+#chat-pane .flex.flex-row.justify-center.max-w-xl:has(img.rounded-2xl) {
+    --lado: clamp(84px, 21vh, 190px);
+    position: relative;
+    width: var(--lado);
+    height: var(--lado);
+    padding: 0;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    background: var(--nous-astro);
+    box-shadow: var(--nous-halo);
+}
+#chat-pane .flex.flex-row.justify-center.max-w-xl:has(img.rounded-2xl) > * { opacity: 0; }
+#chat-pane .flex.flex-row.justify-center.max-w-xl:has(img.rounded-2xl)::after {
+    content: "";
+    position: absolute;
+    inset: 13% 0;
+    background: var(--nous-coruja);
+    -webkit-mask: url(/static/nous/molde.png) center / contain no-repeat;
+    mask: url(/static/nous/molde.png) center / contain no-repeat;
+    pointer-events: none;
+}
+[data-nous-paleta="cyberpunk"] #chat-pane .flex.flex-row.justify-center.max-w-xl:has(img.rounded-2xl) {
+    filter: drop-shadow(0 0 5px rgb(255 120 210 / .75)) drop-shadow(0 0 22px rgb(190 90 255 / .7));
+}
+/* sugestoes: cada uma na sua pilula de vidro (sem isto, letra miuda em cima da paisagem) */
+#chat-pane .waterfall {
+    background: var(--nous-vidro) !important;
+    -webkit-backdrop-filter: var(--nous-desfoque);
+    backdrop-filter: var(--nous-desfoque);
+    border-radius: 14px;
+}
+#chat-pane .h-36:has(.waterfall) { height: auto; }
+#chat-pane :has(> .waterfall) { max-height: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+#chat-pane .waterfall:nth-child(n + 5) { display: none; }
+#chat-pane .mb-1.text-xs:has(+ .h-36) { display: none; }
+
+/* ===== Tela de entrada: a marca no topo ===== */
+body:has(#auth-page)::after {
+    content: "Nous";
     position: fixed;
-    top: 12px;
+    top: 26px;
     left: 50%;
     transform: translateX(-50%);
-    padding-left: 0.42em;            /* compensa o letter-spacing p/ centralizar */
-    font-family: 'Cinzel', 'Playfair Display', Georgia, serif;
-    font-weight: 600;
-    font-size: 18px;
-    letter-spacing: 0.42em;
-    color: var(--nous-acc-txt);
-    opacity: 0.92;
+    font: 600 32px/1.2 var(--nous-letra);
+    letter-spacing: -.02em;
+    color: var(--nous-txt);
     z-index: 9999;
     pointer-events: none;
-    user-select: none;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
-
-/* ===== Tela inicial: remove o nome do modelo e centraliza a logo =====
-   Estrutura real (chat/Placeholder.svelte): uma linha
-     .flex.flex-row.justify-center ... .max-w-xl
-   com 2 filhos -> [container da logo]  +  [nome do modelo].
-   Escondemos o 2o filho (o nome, .line-clamp-1.flex.items-center); a logo
-   fica sozinha e, como a linha e' justify-center, centralizada. */
-.flex.flex-row.justify-center.max-w-xl > .line-clamp-1.flex.items-center {
-    display: none !important;
-}
-/* Logo um pouco maior, ja' que agora e' o protagonista da tela */
-.flex.flex-row.justify-center.max-w-xl img.rounded-full {
-    width: 3.5rem !important;
-    height: 3.5rem !important;
-}
-
-/* ===== Botao flutuante de tema claro/escuro (criado por loader.js) =====
-   Aparece apenas na tela inicial; o comportamento esta' em branding/nous-loader.js. */
-#nous-theme-toggle {
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    z-index: 9998;
-    width: 42px;
-    height: 42px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    border: 1px solid var(--nous-acc);
-    background: rgba(var(--nous-acc-rgb), 0.10);
-    color: var(--nous-acc-txt);
-    cursor: pointer;
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-    transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
-}
-#nous-theme-toggle:hover {
-    background: var(--nous-acc);
-    color: var(--nous-on-acc);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(var(--nous-acc-rgb), 0.35);
-}
-#nous-theme-toggle:active { transform: translateY(0); }
-#nous-theme-toggle svg { width: 20px; height: 20px; display: block; }
-
-/* ===== Tela de login: logo e nome maiores (sem zoom ficava pequeno) ===== */
-/* O wordmark "NOUS" fica bem maior so' na pagina de login (#auth-page),
-   sem inflar o tamanho discreto que ele tem dentro do chat. */
-body:has(#auth-page)::after {
-    font-size: 32px;
-    top: 26px;
-    letter-spacing: 0.5em;
-    padding-left: 0.5em;
-    opacity: 1;
-}
-/* Logo da coruja no canto da tela de login (era w-6 = 1.5rem) */
-#logo.w-6 {
-    width: 3.25rem !important;
-    height: auto !important;
-}
-
-/* ===== Wordmark "NOUS" no topo, DENTRO do painel de conteudo =====
-   O body::after fixo e' centrado na viewport -> desalinha quando a barra
-   lateral abre/fecha. Em vez disso, o loader.js injeta #nous-mark-anchor como
-   1o filho do painel de conteudo (irmao da barra lateral). Sendo filho do
-   painel, o wordmark acompanha a animacao da barra via CSS PURO, sem delay.
-   O body::after fica reservado so' para a tela de login. */
-body.nous-shell-mark::after { opacity: 0; }
-
-#nous-mark-anchor {
-    position: relative;   /* contexto de posicionamento; height 0 = nao ocupa espaco */
-    width: 100%;
-    height: 0;
-    z-index: 30;
-    pointer-events: none;
-}
-#nous-home-wordmark {
-    position: absolute;
-    top: 12px;
-    left: 50%;
-    transform: translateX(-50%);   /* centra no painel de conteudo, nao na viewport */
-    font-family: 'Cinzel', 'Playfair Display', Georgia, serif;
-    font-weight: 600;
-    font-size: 18px;
-    letter-spacing: 0.42em;
-    padding-left: 0.42em;          /* compensa o letter-spacing p/ centralizar */
-    color: var(--nous-acc-txt);
-    opacity: 0.92;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-    user-select: none;
-    pointer-events: none;
-    white-space: nowrap;
-}
-
-/* Telas estreitas (celular / janela pela metade): o wordmark encavalava no
-   nome do modelo e o card Recursos cobria as sugestoes. */
-@media (max-width: 640px) {
-    #nous-home-wordmark,
-    #nous-monitor {
-        display: none !important;
-    }
-    /* sem barra lateral visivel o loader cai no body::after (o da tela de
-       login); fora do login ele tambem encavala no seletor de modelo */
-    body:not(:has(#auth-page))::after {
-        display: none !important;
-    }
-}
+#logo.w-6 { width: 3.25rem !important; height: auto !important; }
 
 /* Conversa limpa (como ChatGPT/Claude): sem o nome do modelo e sem o avatar em
    cima de cada resposta. O modelo em uso continua no seletor da caixa de texto;

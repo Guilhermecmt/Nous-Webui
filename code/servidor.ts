@@ -168,16 +168,16 @@ function gravarAjustes(a: Ajustes) {
  * "computador": qualquer pasta que exista. */
 function pastaValida(p: string, alcance: F.Alcance = lerAjustes().alcance): string {
   const abs = path.resolve(String(p || '').trim().replace(/^"|"$/g, ''));
-  if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) throw new Error('essa pasta nao existe: ' + abs);
+  if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) throw new Error('essa pasta não existe: ' + abs);
   if (alcance === 'computador') return abs;
   const casa = F.casa().toLowerCase();
   const proibidas = [process.env.SystemRoot || 'C:\\Windows', process.env.ProgramFiles || 'C:\\Program Files',
     process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)'].map((x) => path.resolve(x).toLowerCase());
   const baixo = abs.toLowerCase();
   const dica = ' (para abrir, mude o Alcance nos ajustes do Nous Code)';
-  if (path.parse(abs).root.toLowerCase() === baixo) throw new Error('escolha a pasta de um projeto, nao o disco inteiro' + dica);
+  if (path.parse(abs).root.toLowerCase() === baixo) throw new Error('escolha a pasta de um projeto, não o disco inteiro' + dica);
   if (proibidas.some((x) => baixo === x || baixo.startsWith(x + path.sep))) throw new Error('essa pasta e' + "'" + ' do sistema; escolha a pasta de um projeto' + dica);
-  if (alcance === 'projeto' && baixo === casa) throw new Error('essa e' + "'" + ' a sua pasta de usuario inteira; escolha a pasta de um projeto' + dica);
+  if (alcance === 'projeto' && baixo === casa) throw new Error('essa é a sua pasta de usuário inteira; escolha a pasta de um projeto' + dica);
   return abs;
 }
 
@@ -484,7 +484,7 @@ async function rota(req: http.IncomingMessage, res: http.ServerResponse) {
   if (r === 'POST /sessao/apagar') {
     const b = await corpo(req);
     const id = String(b.id);
-    if (rodando.has(id)) return json(req, res, 409, { erro: 'a conversa ainda esta rodando' });
+    if (rodando.has(id)) return json(req, res, 409, { erro: 'a conversa ainda está rodando' });
     J.encerrarSessao(id);
     R.apagarDaSessao(id);
     abertas.delete(id);
@@ -523,7 +523,7 @@ async function rota(req: http.IncomingMessage, res: http.ServerResponse) {
     const s = carregar(String(b.id));
     const texto = String(b.texto || '').trim();
     if (!texto) return json(req, res, 400, { erro: 'mensagem vazia' });
-    if (rodando.has(s.id)) return json(req, res, 409, { erro: 'esta conversa ainda esta trabalhando' });
+    if (rodando.has(s.id)) return json(req, res, 409, { erro: 'esta conversa ainda está trabalhando' });
     res.writeHead(200, cabecalhos(req, { 'Content-Type': 'application/x-ndjson; charset=utf-8' }));
     let aberto = true;
     res.on('close', () => { aberto = false; });  // o painel fechou: o agente segue e salva
@@ -587,8 +587,8 @@ setInterval(() => {
 }, 15_000).unref();
 
 function traduzir(msg: string): string {
-  if (/ECONNREFUSED|fetch failed/i.test(msg)) return 'O Ollama nao respondeu. Ele esta aberto?';
-  if (/not found|pull/i.test(msg)) return 'Esse modelo nao esta instalado. Escolha outro ou baixe na Loja de modelos.';
+  if (/ECONNREFUSED|fetch failed/i.test(msg)) return 'O Ollama não respondeu. Ele está aberto?';
+  if (/not found|pull/i.test(msg)) return 'Esse modelo não está instalado. Escolha outro ou baixe na Loja de modelos.';
   return 'Deu erro: ' + msg;
 }
 
@@ -598,12 +598,12 @@ const servidor = http.createServer((req, res) => {
   if (req.method === 'GET' && IDE.estatico(req.url || '/', res)) return;
   rota(req, res).catch((e) => {
     const msg = e instanceof Error ? e.message : String(e);
-    if (!res.headersSent) json(req, res, /ENOENT/.test(msg) ? 404 : 400, { erro: /ENOENT/.test(msg) ? 'conversa nao encontrada' : msg });
+    if (!res.headersSent) json(req, res, /ENOENT/.test(msg) ? 404 : 400, { erro: /ENOENT/.test(msg) ? 'conversa não encontrada' : msg });
     else res.end();
   });
 });
 servidor.on('error', (e: NodeJS.ErrnoException) => {
-  if (e.code === 'EADDRINUSE') { console.error('Nous Code ja esta rodando na porta ' + PORTA); process.exit(0); }
+  if (e.code === 'EADDRINUSE') { console.error('Nous Code já está rodando na porta ' + PORTA); process.exit(0); }
   throw e;
 });
 IDE.ligarWs(servidor, (o) => !o || ORIGENS.has(o), pastaValida);

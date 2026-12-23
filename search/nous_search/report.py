@@ -89,7 +89,7 @@ def _toc(body_html):
         return ""
     lis = "".join(f'<li class="l{lvl}"><a href="#{hid}">{re.sub("<[^>]+>", "", txt)}</a></li>'
                   for lvl, hid, txt in items)
-    return f'<nav class="toc"><b>Neste relatorio</b><ol>{lis}</ol></nav>'
+    return f'<nav class="toc"><b>Neste relatório</b><ol>{lis}</ol></nav>'
 
 
 # As cores do Nous (branding/nous-paletas.css) vao embutidas: o relatorio salvo ou
@@ -113,34 +113,34 @@ _CSS = """
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 Georgia,'Iowan Old Style',serif}
 .wrap{max-width:1080px;margin:0 auto;padding:40px 20px 80px;display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:40px}
 header{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:22px}
-.kicker{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.kicker{font:600 12px/1 system-ui,sans-serif;color:var(--gold)}
 h1{font-size:34px;line-height:1.2;margin:12px 0 14px}
-.meta{display:flex;flex-wrap:wrap;gap:8px;font:13px Inter,system-ui,sans-serif;color:var(--mut)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font:13px system-ui,sans-serif;color:var(--mut)}
 .chip{background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
 article h2{font-size:23px;margin:34px 0 8px;padding-top:6px;border-top:1px solid var(--line)}
 article>:first-child{margin-top:0;padding-top:0;border-top:0}
 article h3{font-size:18px;margin:24px 0 6px}
 article p,article li{max-width:68ch}
-article table{border-collapse:collapse;font:14px Inter,system-ui,sans-serif;margin:14px 0}
+article table{border-collapse:collapse;font:14px system-ui,sans-serif;margin:14px 0}
 article th,article td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 article code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:14px}
 article blockquote{margin:14px 0;padding:4px 16px;border-left:3px solid var(--gold2);color:var(--mut)}
 a{color:var(--gold)}
 a.cite{display:inline-block;min-width:18px;padding:0 4px;margin:0 1px;border-radius:5px;background:var(--chip);
- border:1px solid var(--line);font:600 11px/17px Inter,system-ui,sans-serif;text-align:center;text-decoration:none;vertical-align:2px}
-aside{position:sticky;top:20px;align-self:start;font:13px/1.5 Inter,system-ui,sans-serif}
+ border:1px solid var(--line);font:600 11px/17px system-ui,sans-serif;text-align:center;text-decoration:none;vertical-align:2px}
+aside{position:sticky;top:20px;align-self:start;font:13px/1.5 system-ui,sans-serif}
 .toc ol{list-style:none;padding:0;margin:8px 0 0}.toc li{margin:5px 0}.toc li.l3{padding-left:12px}
 .toc a{color:var(--mut);text-decoration:none}.toc a:hover{color:var(--gold)}
 .sources{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}
 .sources h2{font-size:23px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .src{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
- font:13px/1.45 Inter,system-ui,sans-serif;scroll-margin-top:20px}
+ font:13px/1.45 system-ui,sans-serif;scroll-margin-top:20px}
 .src:target{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(var(--nous-acc-rgb),.2)}
 .src .n{display:inline-flex;width:22px;height:22px;border-radius:6px;align-items:center;justify-content:center;
  background:var(--gold2);color:var(--nous-on-acc);font-weight:700;font-size:11px;margin-right:8px}
 .src .t{font-weight:600}.src .d{color:var(--mut);margin:4px 0}.src p{margin:6px 0 0;color:var(--mut)}
-footer{grid-column:1/-1;color:var(--mut);font:12px Inter,system-ui,sans-serif;text-align:center;margin-top:30px}
+footer{grid-column:1/-1;color:var(--mut);font:12px system-ui,sans-serif;text-align:center;margin-top:30px}
 @media (max-width:820px){.wrap{grid-template-columns:1fr}aside{position:static}}
 @media print{html[lang]{--bg:#fff;--fg:#000;--mut:#444;--card:#fff;--line:#ccc;--gold:#222;--gold2:#444;--chip:#fff;--nous-on-acc:#fff}
 aside{display:none}.wrap{display:block}body{background:#fff;color:#000}a.cite{border:0;background:none}}
@@ -176,11 +176,11 @@ def build_html(question, report_md, sources, meta):
 <title>{q[:90]} - Pesquisa Nous</title><style>{_paletas()}{_CSS}</style></head><body><div class="wrap">
 <header><div class="kicker">Pesquisa Profunda · Nous</div><h1>{q}</h1>
 <div class="meta"><span class="chip">{data}</span><span class="chip">{n} fontes</span>
-<span class="chip">{len(domains)} sites</span><span class="chip">~{max(1, round(words / 200))} min de leitura</span>
+<span class="chip">{len(domains)} site{"" if len(domains) == 1 else "s"}</span><span class="chip">~{max(1, round(words / 200))} min de leitura</span>
 <span class="chip">modelo {html.escape(meta.get("model") or "local")}</span></div></header>
 <article>{body}</article><aside>{toc}</aside>
 <section class="sources"><h2>Fontes</h2><div class="grid">{"".join(cards)}</div></section>
-<footer>Gerado localmente pelo Nous. Confira as fontes antes de decisoes importantes.</footer>
+<footer>Gerado localmente pelo Nous. Confira as fontes antes de decisões importantes.</footer>
 </div></body></html>"""
 
 

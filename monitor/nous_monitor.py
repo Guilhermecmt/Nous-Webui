@@ -462,12 +462,12 @@ _pull_tasks = {}   # tag -> asyncio.Task
 def _friendly_pull_error(msg):
     m = (msg or "").lower()
     if "file does not exist" in m or "manifest" in m or "not found" in m:
-        return "Modelo nao encontrado no catalogo do Ollama. Confira o nome."
+        return "Modelo não encontrado no catálogo do Ollama. Confira o nome."
     if ("connect" in m or "timeout" in m or "no such host" in m
             or "temporary failure" in m or "connection" in m):
-        return "Sem conexao com a internet (ou o Ollama esta fechado). Tente de novo."
+        return "Sem conexão com a internet (ou o Ollama está fechado). Tente de novo."
     if "space" in m or "disk" in m:
-        return "Sem espaco em disco suficiente para este modelo."
+        return "Sem espaço em disco suficiente para este modelo."
     return "O download falhou: " + (msg or "erro desconhecido")
 
 
@@ -531,7 +531,7 @@ async def _do_pull(tag):
                 motivo = ("O download parou de andar." if isinstance(e, (_Parado, asyncio.TimeoutError))
                           else _friendly_pull_error(str(e)))
             if tentativa < _TENTATIVAS:
-                st["nota"] = f"Conexao lenta: tentando de novo ({tentativa + 1}/{_TENTATIVAS})..."
+                st["nota"] = f"Conexão lenta: tentando de novo ({tentativa + 1}/{_TENTATIVAS})..."
                 await asyncio.sleep(3 * tentativa)
         st.update(status="erro", nota=None, error=motivo + " Verifique a internet e tente de novo.")
     except Exception as e:
@@ -692,28 +692,28 @@ def _manifest_url(name):
 async def h_model_check(request):
     name = _nome_modelo(request.query.get("name"))
     if not name:
-        return web.json_response({"ok": False, "erro": "Nao entendi esse nome. Exemplos: qwen3:8b, "
+        return web.json_response({"ok": False, "erro": "Não entendi esse nome. Exemplos: qwen3:8b, "
                                   "gemma3, ou um link do ollama.com ou do Hugging Face."})
     try:
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20)) as s:
             async with s.get(_manifest_url(name), headers={"Accept": _MANIFEST}) as r:
                 if r.status in (401, 404):
                     return web.json_response({"ok": False, "name": name, "erro": (
-                        "Nao achei esse modelo. Confira o nome (e o tamanho depois dos dois pontos)."
+                        "Não achei esse modelo. Confira o nome (e o tamanho depois dos dois pontos)."
                         if not name.lower().startswith("hf.co/") else
-                        "Nao achei esse modelo no Hugging Face. Ele precisa ter arquivos GGUF "
-                        "(procure repositorios com 'GGUF' no nome).")})
+                        "Não achei esse modelo no Hugging Face. Ele precisa ter arquivos GGUF "
+                        "(procure repositórios com 'GGUF' no nome).")})
                 if r.status != 200:
                     raise RuntimeError(f"HTTP {r.status}")
                 man = await r.json(content_type=None)
     except Exception as e:
         print(f"[Nous][loja] manifesto de {name}: {e}", file=sys.stderr)
         return web.json_response({"ok": False, "name": name,
-                                  "erro": "Sem conexao com o catalogo de modelos. Verifique a internet."})
+                                  "erro": "Sem conexão com o catálogo de modelos. Verifique a internet."})
     layers = man.get("layers") or []
     total = sum(int(x.get("size") or 0) for x in layers) + int((man.get("config") or {}).get("size") or 0)
     if not total:
-        return web.json_response({"ok": False, "name": name, "erro": "Esse modelo nao tem arquivos para baixar."})
+        return web.json_response({"ok": False, "name": name, "erro": "Esse modelo não tem arquivos para baixar."})
     gb = round(total / GB, 1)
     hw, installed = await asyncio.gather(_hardware(), _installed_tags())
     m = {"download_gb": gb, "min_vram_gb": round(gb * 1.1 + 1.0, 1), "min_ram_cpu_gb": round(gb * 1.5 + 4, 1)}
@@ -737,7 +737,7 @@ async def h_pull(request):
     tag = ((body or {}).get("model") or "").strip()
     if not tag:
         return web.json_response(
-            {"started": False, "reason": "modelo nao informado"}, status=400)
+            {"started": False, "reason": "modelo não informado"}, status=400)
     allowed = {m.get("tag") for m in _load_catalog()} | _EXTRA_PULLABLE
     if tag not in allowed:
         # Fora do catalogo, so' o que passou pelo /model/check ha' pouco (o
@@ -750,7 +750,7 @@ async def h_pull(request):
         try:
             free = shutil.disk_usage(str(_data_dir() if _data_dir().exists() else Path.home())).free / GB
             if free < chk["gb"] + 2:
-                return web.json_response({"started": False, "reason": "sem espaco em disco"}, status=400)
+                return web.json_response({"started": False, "reason": "sem espaço em disco"}, status=400)
         except Exception:
             pass
     cur = _pulls.get(tag)
@@ -762,7 +762,7 @@ async def h_pull(request):
         models = await _installed_models()
         nomes = {m.get("name") for m in (models or [])}
         if models is None or tag in nomes or (":" not in tag and tag + ":latest" in nomes):
-            return web.json_response({"started": False, "reason": "ja baixado"})
+            return web.json_response({"started": False, "reason": "já baixado"})
     _pulls[tag] = {"status": "baixando", "pct": 0.0,
                    "completed_gb": 0.0, "total_gb": 0.0, "error": None, "nota": None}
     _pull_tasks[tag] = asyncio.get_event_loop().create_task(_do_pull(tag))
@@ -797,15 +797,15 @@ def _friendly_voice_error(stderr_text: str) -> str:
     m = (stderr_text or "").lower()
     if ("could not" in m or "resolve" in m or "no such host" in m or "timed out" in m
             or "remote name" in m or "connection" in m or "internet" in m):
-        return ("Nao consegui baixar os arquivos de voz. Verifique sua conexao "
+        return ("Não consegui baixar os arquivos de voz. Verifique sua conexão "
                 "com a internet e tente de novo.")
     if "space" in m or "disk" in m or "espaco" in m:
-        return "Sem espaco em disco suficiente para instalar a voz."
+        return "Sem espaço em disco suficiente para instalar a voz."
     if "denied" in m or "unauthorized" in m or "negado" in m or "permission" in m:
-        return ("O Windows bloqueou a gravacao dos arquivos de voz. Tente rodar o "
+        return ("O Windows bloqueou a gravação dos arquivos de voz. Tente rodar o "
                 "Nous novamente (e verifique o antivirus).")
     # Qualquer outra falha (inclusive erro de script): mensagem generica e acionavel.
-    return ("Nao foi possivel ativar a voz agora. Tente de novo; se persistir, "
+    return ("Não foi possível ativar a voz agora. Tente de novo; se persistir, "
             "reinicie o Nous.")
 
 
@@ -850,7 +850,7 @@ async def _do_voice_install():
     except Exception as e:
         print(f"[Nous][voz] erro inesperado: {e}", file=sys.stderr)
         _voice_install.update(status="erro", pct=0.0, step="",
-                              error="Nao foi possivel ativar a voz agora. Tente de novo.")
+                              error="Não foi possível ativar a voz agora. Tente de novo.")
 
 
 async def h_voice_status(request):
@@ -864,7 +864,7 @@ async def h_voice_status(request):
 async def h_voice_install(request):
     global _voice_task
     if _voice_assets_present():
-        return web.json_response({"started": False, "reason": "ja instalado"})
+        return web.json_response({"started": False, "reason": "já instalado"})
     if _voice_install.get("status") == "instalando":
         return web.json_response({"started": False, "reason": "em andamento"})
     _voice_task = asyncio.get_event_loop().create_task(_do_voice_install())
@@ -1006,14 +1006,14 @@ def _move_to_recycle(path: str) -> bool:
 def _delete_image(img_id: str, permanent: bool) -> dict:
     db_path = _webui_db()
     if not db_path:
-        return {"ok": False, "error": "banco nao encontrado"}
+        return {"ok": False, "error": "banco não encontrado"}
 
     try:
         cx = sqlite3.connect(db_path, timeout=10)
         row = cx.execute("SELECT path FROM file WHERE id=?", (img_id,)).fetchone()
         if not row:
             cx.close()
-            return {"ok": False, "error": "imagem nao encontrada"}
+            return {"ok": False, "error": "imagem não encontrada"}
         file_path = row[0] or ""
         cx.execute("DELETE FROM file WHERE id=?", (img_id,))
         cx.commit()
@@ -1074,7 +1074,7 @@ async def h_research_list(request):
 async def h_research_view(request):
     p = _report_mod().report_path(request.query.get("id"))
     if not p:
-        return web.Response(status=404, text="Relatorio nao encontrado.")
+        return web.Response(status=404, text="Relatório não encontrado.")
     with open(p, encoding="utf-8") as f:
         html = f.read()
     try:  # o relatorio traz as paletas embutidas; aqui so' se marca a escolhida
@@ -1162,10 +1162,10 @@ async def h_remove_bg(request):
         except Exception as e:
             msg = str(e)
             if "urlopen" in msg or "getaddrinfo" in msg or "corrompido" in msg:
-                msg = "Nao consegui baixar o modelo de recorte (4,5 MB). Verifique a internet."
+                msg = "Não consegui baixar o modelo de recorte (4,5 MB). Verifique a internet."
             else:
                 print(f"[Nous][editor] remover fundo: {e}", file=sys.stderr)
-                msg = "Nao consegui abrir esta imagem."
+                msg = "Não consegui abrir esta imagem."
             return web.json_response({"error": msg}, status=500)
     return web.Response(body=png, content_type="image/png")
 
@@ -1175,16 +1175,16 @@ async def h_remove_bg(request):
 
 _SERVICOS = [
     ("Servidor do Nous", "http://127.0.0.1:8080/health", True,
-     "Feche o navegador e abra o Nous pelo atalho da area de trabalho."),
-    ("Memoria e personas", "http://127.0.0.1:8993/health", True,
-     "Abra o Nous pelo atalho: ele inicia este servico sozinho."),
+     "Feche o navegador e abra o Nous pelo atalho da área de trabalho."),
+    ("Memória e personas", "http://127.0.0.1:8993/health", True,
+     "Abra o Nous pelo atalho: ele inicia este serviço sozinho."),
     ("Assistente de Email", "http://127.0.0.1:8995/health", True,
-     "Abra o Nous pelo atalho: ele inicia este servico sozinho."),
+     "Abra o Nous pelo atalho: ele inicia este serviço sozinho."),
     ("Agenda, lembretes e tarefas", "http://127.0.0.1:8996/health", True,
-     "Abra o Nous pelo atalho. Sem este servico os lembretes nao avisam."),
+     "Abra o Nous pelo atalho. Sem este serviço os lembretes não avisam."),
     ("Habilidades", "http://127.0.0.1:8997/health", True,
-     "Abra o Nous pelo atalho: ele inicia este servico sozinho."),
-    ("Nous Code (painel Codigo)", "http://127.0.0.1:8998/health", False,
+     "Abra o Nous pelo atalho: ele inicia este serviço sozinho."),
+    ("Nous Code (painel Código)", "http://127.0.0.1:8998/health", False,
      "Opcional. Precisa do Node.js 22.18+ (winget install OpenJS.NodeJS.LTS); depois abra o Nous pelo atalho."),
     ("Voz (Piper)", "http://127.0.0.1:8994/health", False,
      "Opcional. Ative em Recursos > Ativar voz em PT-BR."),
@@ -1228,9 +1228,9 @@ async def h_diag(request):
     try:
         import shutil
         free = shutil.disk_usage(str(_data_dir())).free / GB
-        out.append({"nome": "Espaco livre em disco", "ok": free >= 5, "essencial": True,
+        out.append({"nome": "Espaço livre em disco", "ok": free >= 5, "essencial": True,
                     "detalhe": f"{free:.0f} GB livres",
-                    "dica": "" if free >= 5 else "Libere espaco: modelos de IA ocupam de 2 a 20 GB cada."})
+                    "dica": "" if free >= 5 else "Libere espaço: modelos de IA ocupam de 2 a 20 GB cada."})
     except Exception:
         pass
     return web.json_response({"itens": out})
@@ -1255,11 +1255,11 @@ def _pdf_mod():
 async def h_pdf_fields(request):
     data = await request.read()
     if not data.startswith(b"%PDF"):
-        return web.json_response({"error": "isso nao e' um PDF"}, status=400)
+        return web.json_response({"error": "isso não é um PDF"}, status=400)
     try:
         return web.json_response(await asyncio.get_event_loop().run_in_executor(None, _pdf_mod().fields, data))
     except Exception:
-        return web.json_response({"error": "nao consegui abrir este PDF (protegido ou corrompido?)"}, status=400)
+        return web.json_response({"error": "não consegui abrir este PDF (protegido ou corrompido?)"}, status=400)
 
 
 async def h_pdf_fill(request):
@@ -1268,7 +1268,7 @@ async def h_pdf_fill(request):
         body = await request.json()
         pdf = base64.b64decode(body.get("pdf") or "")
     except Exception:
-        return web.json_response({"error": "pedido invalido"}, status=400)
+        return web.json_response({"error": "pedido inválido"}, status=400)
     pt = _pdf_mod()
     sig = None
     if body.get("place"):
@@ -1282,7 +1282,7 @@ async def h_pdf_fill(request):
         return web.json_response({"error": str(e)}, status=400)
     except Exception as e:
         print(f"[Nous][pdf] {e}", file=sys.stderr)
-        return web.json_response({"error": "nao consegui preencher este PDF"}, status=500)
+        return web.json_response({"error": "não consegui preencher este PDF"}, status=500)
     return web.Response(body=out, content_type="application/pdf")
 
 
@@ -1296,7 +1296,7 @@ async def h_pdf_sig_get(request):
 async def h_pdf_sig_save(request):
     data = await request.read()
     if not data.startswith(b"\x89PNG") or len(data) > 2 * 1024 * 1024:
-        return web.json_response({"error": "assinatura invalida"}, status=400)
+        return web.json_response({"error": "assinatura inválida"}, status=400)
     p = Path(_pdf_mod().sig_path())
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(data)
@@ -1347,7 +1347,7 @@ async def h_pdf_autofill(request):
                     "options": {"temperature": 0, "num_ctx": int(os.environ.get("NOUS_NUM_CTX", "16384"))}}) as r:
                 values = json.loads((await r.json()).get("response") or "{}")
     except Exception:
-        return web.json_response({"error": "o modelo nao respondeu"}, status=502)
+        return web.json_response({"error": "o modelo não respondeu"}, status=502)
     return web.json_response({"values": {k: v for k, v in values.items() if isinstance(v, str) and v.strip()}})
 
 
@@ -1409,9 +1409,9 @@ async def h_compare_run(request):
         return web.json_response({"error": "faltou o modelo ou a pergunta"}, status=400)
     tags = await _installed_tags()
     if tags is None:
-        return web.json_response({"error": "o motor de IA (Ollama) nao esta no ar"}, status=503)
+        return web.json_response({"error": "o motor de IA (Ollama) não está no ar"}, status=503)
     if model not in tags or not _is_chat(model):
-        return web.json_response({"error": "esse modelo nao esta instalado"}, status=400)
+        return web.json_response({"error": "esse modelo não está instalado"}, status=400)
     payload = {"model": model, "stream": False, "think": False, "keep_alive": "2m",
                "messages": [{"role": "system", "content": _CMP_SYSTEM}, {"role": "user", "content": prompt}],
                "options": {"num_ctx": int(os.environ.get("NOUS_NUM_CTX", "16384"))}}
@@ -1426,7 +1426,7 @@ async def h_compare_run(request):
         except asyncio.TimeoutError:
             return web.json_response({"error": "o modelo demorou demais (10 min)"}, status=504)
         except Exception:
-            return web.json_response({"error": "o motor de IA nao respondeu"}, status=502)
+            return web.json_response({"error": "o motor de IA não respondeu"}, status=502)
     if status != 200:
         return web.json_response({"error": str(d.get("error") or "falhou")[:300]}, status=502)
     text = (d.get("message") or {}).get("content") or ""
@@ -1452,7 +1452,7 @@ async def h_compare_vote(request):
     winner = str(body.get("winner") or "")
     tps = body.get("tps") or {}
     if not 2 <= len(models) <= 4 or (winner and winner not in models):
-        return web.json_response({"error": "voto invalido"}, status=400)
+        return web.json_response({"error": "voto inválido"}, status=400)
     sc = _score_read()
     for m in models:
         v = sc.setdefault(m, {"jogos": 0, "vitorias": 0, "empates": 0, "tps_soma": 0.0, "tps_n": 0})
@@ -1504,7 +1504,7 @@ async def _pick_model(pedido):
     """O modelo pedido (se instalado e local) ou o primeiro de conversa local."""
     tags = await _installed_tags()
     if tags is None:
-        raise RuntimeError("o motor de IA (Ollama) nao esta no ar")
+        raise RuntimeError("o motor de IA (Ollama) não está no ar")
     chat = [m for m in tags if _local_chat(m)]
     if pedido in chat:
         return pedido
@@ -1529,7 +1529,7 @@ _FORMATOS = {"docx": "application/vnd.openxmlformats-officedocument.wordprocessi
 
 async def _exportar(titulo, md, formato):
     if formato not in _FORMATOS:
-        return web.json_response({"error": "formato invalido"}, status=400)
+        return web.json_response({"error": "formato inválido"}, status=400)
     if formato == "md":
         data = md.encode("utf-8")
     else:
@@ -1538,7 +1538,7 @@ async def _exportar(titulo, md, formato):
             data = await _run(getattr(ex, formato), titulo, md)
         except Exception as e:
             print(f"[Nous][docs] exportar {formato}: {e}", file=sys.stderr)
-            return web.json_response({"error": "nao consegui gerar o arquivo"}, status=500)
+            return web.json_response({"error": "não consegui gerar o arquivo"}, status=500)
     return _download(data, f"{titulo}.{formato}", _FORMATOS[formato])
 
 
@@ -1550,14 +1550,14 @@ async def h_docs_get(request):
     es = _doc_mod("escrita")
     doc = es.ler(request.query.get("id"))
     if not doc:
-        return web.json_response({"error": "documento nao encontrado"}, status=404)
+        return web.json_response({"error": "documento não encontrado"}, status=404)
     return web.json_response(es.resumo(doc))
 
 
 async def h_docs_save(request):
     b = await _body_json(request)
     if "texto" not in b:  # pedido quebrado nao vira documento vazio
-        return web.json_response({"error": "pedido invalido"}, status=400)
+        return web.json_response({"error": "pedido inválido"}, status=400)
     es = _doc_mod("escrita")
     doc = await _run(es.salvar, str(b.get("id") or ""), str(b.get("titulo") or ""),
                      str(b.get("texto") or ""), str(b.get("motivo") or "")[:80])
@@ -1573,7 +1573,7 @@ async def h_docs_delete(request):
 async def h_docs_version(request):
     texto = _doc_mod("escrita").versao(request.query.get("id"), request.query.get("i"))
     if texto is None:
-        return web.json_response({"error": "versao nao encontrada"}, status=404)
+        return web.json_response({"error": "versão não encontrada"}, status=404)
     return web.json_response({"texto": texto})
 
 
@@ -1652,7 +1652,7 @@ async def h_docs_ai(request):
             erro, status_erro = "o modelo demorou demais (7 min). Tente com um trecho menor.", 504
         except Exception as e:
             print(f"[Nous][docs] ia: {e}", file=sys.stderr)
-            erro = "o motor de IA nao respondeu"
+            erro = "o motor de IA não respondeu"
     if not erro:
         novo = es.limpar("".join(partes), alvo)
         if not novo.strip():
@@ -1719,9 +1719,9 @@ async def h_docs_porque(request):
                 status, d = await _cmp_chat(s, payload)
         motivo = json.loads((d.get("message") or {}).get("content") or "{}").get("motivo") or ""
     except Exception:
-        return web.json_response({"error": "o modelo nao respondeu"}, status=502)
+        return web.json_response({"error": "o modelo não respondeu"}, status=502)
     motivo = re.sub(r"\s+", " ", motivo).strip()[:300]
-    return web.json_response({"motivo": motivo or "O modelo nao soube explicar esta mudanca.", "fonte": "ia"})
+    return web.json_response({"motivo": motivo or "O modelo não soube explicar esta mudança.", "fonte": "ia"})
 
 
 async def h_docs_diff(request):
@@ -1740,7 +1740,7 @@ async def h_docs_import(request):
         return web.json_response({"error": str(e)}, status=400)
     except Exception as e:
         print(f"[Nous][docs] importar {nome}: {e}", file=sys.stderr)
-        return web.json_response({"error": "nao consegui ler este arquivo"}, status=400)
+        return web.json_response({"error": "não consegui ler este arquivo"}, status=400)
     return web.json_response({"titulo": os.path.splitext(os.path.basename(nome))[0][:120],
                               "texto": texto, "aviso": aviso})
 
@@ -1756,7 +1756,7 @@ async def h_research_export(request):
     rid = request.query.get("id")
     md = rep.como_markdown(rid)
     if md is None:
-        return web.json_response({"error": "relatorio nao encontrado"}, status=404)
+        return web.json_response({"error": "relatório não encontrado"}, status=404)
     meta = next((r for r in rep.list_reports() if r.get("id") == rid), {})
     titulo = (meta.get("question") or "Pesquisa").strip()[:100]
     return await _exportar(titulo, md, request.query.get("formato") or "pdf")
@@ -1812,27 +1812,27 @@ def build_app():
         import nous_update
         nous_update.add_routes(app, h_pull, _EXTRA_PULLABLE, _data_dir)
     except Exception as e:
-        print(f"[Nous][update] rotas de atualizacao indisponiveis: {e}", file=sys.stderr)
+        print(f"[Nous][update] rotas de atualização indisponíveis: {e}", file=sys.stderr)
     # Paleta de cores escolhida (Aparencia): rotas em aparencia.py
     try:
         import aparencia
         aparencia.add_routes(app, _data_dir)
     except Exception as e:
-        print(f"[Nous][aparencia] rotas da paleta indisponiveis: {e}", file=sys.stderr)
+        print(f"[Nous][aparência] rotas da paleta indisponíveis: {e}", file=sys.stderr)
     # Usar no celular (v2.11): ligar/desligar o portao, QR, aparelhos (celular/controle.py)
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "celular"))
         import controle as celular_controle
         celular_controle.add_routes(app, _data_dir)
     except Exception as e:
-        print(f"[Nous][celular] rotas do celular indisponiveis: {e}", file=sys.stderr)
+        print(f"[Nous][celular] rotas do celular indisponíveis: {e}", file=sys.stderr)
     # Telegram e WhatsApp (v2.12): conectar, parear, ligar/desligar (mensageiros/mensageiros_controle.py)
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mensageiros"))
         import mensageiros_controle
         mensageiros_controle.add_routes(app, _data_dir)
     except Exception as e:
-        print(f"[Nous][mensageiros] rotas indisponiveis: {e}", file=sys.stderr)
+        print(f"[Nous][mensageiros] rotas indisponíveis: {e}", file=sys.stderr)
     return app
 
 

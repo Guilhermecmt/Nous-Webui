@@ -73,7 +73,7 @@ class Conexao {
     p.stdout!.on('data', (d: Buffer) => this.receber(d));
     p.stderr!.on('data', () => { /* log do servidor: ignorado */ });
     const fim = (e: Error) => { this.morta = e; for (const x of this.pendentes.values()) x.erro(e); this.pendentes.clear(); };
-    p.on('exit', (c) => fim(new Error('o language server saiu (codigo ' + c + ')')));
+    p.on('exit', (c) => fim(new Error('o language server saiu (código ' + c + ')')));
     p.on('error', (e) => fim(e));
   }
 
@@ -142,7 +142,7 @@ class Conexao {
       const t = setTimeout(() => {
         this.pendentes.delete(id);
         this.enviar({ jsonrpc: '2.0', method: '$/cancelRequest', params: { id } });
-        erro(new Error('o language server nao respondeu em ' + Math.round(ms / 1000) + 's'));
+        erro(new Error('o language server não respondeu em ' + Math.round(ms / 1000) + 's'));
       }, ms);
       this.pendentes.set(id, { ok: (v) => { clearTimeout(t); ok(v); }, erro: (e) => { clearTimeout(t); erro(e); } });
       this.enviar({ jsonrpc: '2.0', id, method: metodo, params });

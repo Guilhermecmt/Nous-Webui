@@ -7,6 +7,7 @@ import path from 'node:path';
 const AQUI = import.meta.dirname;
 const BRANDING = path.join(AQUI, '..', 'branding');
 export const FOLHA_PALETAS = path.join(BRANDING, 'nous-paletas.css');
+export const LETRA = path.join(BRANDING, 'fundos', 'instrument.woff2');
 const PADRAO = 'serra';
 
 function ids(): string[] {

@@ -38,7 +38,7 @@ const arq = (id: string) => {
 };
 const gravar = (t: Tarefa) => fs.writeFileSync(arq(t.id), JSON.stringify(t, null, 1));
 export function ler(id: string): Tarefa {
-  try { return JSON.parse(fs.readFileSync(arq(id), 'utf8')) as Tarefa; } catch { throw new Error('essa tarefa nao existe mais'); }
+  try { return JSON.parse(fs.readFileSync(arq(id), 'utf8')) as Tarefa; } catch { throw new Error('essa tarefa não existe mais'); }
 }
 
 type R = { ok: boolean; saida: string; erro: string };

@@ -48,29 +48,7 @@
 		['nous-msg-open', 'Telegram e WhatsApp', 'balao'],
 		['nous-diag-open', 'Diagnóstico', 'pulse']
 	];
-	var ICON = {
-		doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
-		cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-		mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-		globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
-		img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
-		crop: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
-		form: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="m9 15 2 2 4-4"/>',
-		spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
-		scale: '<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0z"/>',
-		store: '<path d="M3 9 5 4h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>',
-		mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
-		pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
-		phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
-		balao: '<path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.5-4.5A8 8 0 1 1 21 12z"/>',
-		code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
-		sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-		moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
-		fechar: '<path d="m13 6 6 6-6 6M5 6l6 6-6 6"/>',
-		olho: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
-		estrela: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'
-	};
-	function svg(nome, cls) {
+	var ICON = window.NousIcone.desenhos;   /* nous-loader.js */	function svg(nome, cls) {
 		return '<svg class="' + (cls || 'nous-pn-ic') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICON[nome] + '</svg>';
 	}
 
@@ -88,15 +66,14 @@
 		st.id = 'nous-pn-style';
 		st.textContent =
 			/* tokens do painel: os da paleta escolhida (--nous-*, nous-paletas.css) */
-			':root{--pn-w:300px;--pn-bg:var(--nous-bg);--pn-alto:var(--nous-alto);--pn-linha:var(--nous-linha);--pn-ouro:var(--nous-acc);' +
-			'--pn-ouro2:var(--nous-acc-txt);--pn-txt:var(--nous-txt);--pn-mut:var(--nous-mut);--pn-trilho:rgba(var(--nous-acc-rgb),.14)}' +
+			':root{--pn-w:324px;--pn-bg:var(--nous-bg);--pn-alto:var(--nous-alto);--pn-linha:var(--nous-linha);--pn-ouro:var(--nous-acc);' +
+			'--pn-ouro2:var(--nous-acc-txt);--pn-txt:var(--nous-txt);--pn-mut:color-mix(in srgb,var(--nous-mut) 70%,var(--nous-txt));--pn-trilho:rgba(var(--nous-acc-rgb),.14)}' +
 
-			'#nous-pn{position:fixed;top:0;right:0;bottom:0;width:var(--pn-w);z-index:40;background:var(--pn-bg);' +
-			'border-left:1px solid var(--pn-linha);color:var(--pn-txt);font:14px/1.5 Inter,system-ui,sans-serif;' +
+			'#nous-pn{position:fixed;top:10px;right:10px;bottom:10px;width:calc(var(--pn-w) - 24px);z-index:40;background:var(--pn-bg);' +
+			'color:var(--pn-txt);font:14px/1.5 var(--nous-letra);' +
 			'display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;' +
 			'scrollbar-color:var(--pn-trilho) transparent;transition:transform .26s cubic-bezier(.2,.7,.2,1)}' +
-			'#nous-pn.nous-pn-off{transform:translateX(100%);visibility:hidden}' +
-			'body:not(.nous-pn-fixo) #nous-pn{box-shadow:-21px 0 55px rgba(0,0,0,.28)}' +
+			'#nous-pn.nous-pn-off{transform:translateX(calc(100% + 20px));visibility:hidden}' +
 			'#nous-pn button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}' +
 			'#nous-pn button:focus-visible,#nous-pn-alca:focus-visible,.nous-pn-estrela:focus-visible{outline:2px solid var(--pn-ouro);outline-offset:2px;border-radius:8px}' +
 			'.nous-pn-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}' +
@@ -109,8 +86,8 @@
 			'.nous-pn-anel .trilho{stroke:var(--pn-trilho)}' +
 			'.nous-pn-anel .uso{stroke:var(--pn-mut);stroke-linecap:round;transition:stroke-dashoffset .8s ease,stroke .4s}' +
 			'.nous-pn-anel.vivo .uso{stroke:var(--pn-ouro)}' +
-			'.nous-pn-anel img{position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%)}' +
-			'#nous-pn-titulo{margin:0;font:600 21px/1.15 Cinzel,Georgia,serif;letter-spacing:.06em;color:var(--pn-ouro2)}' +
+			'.nous-pn-anel i{position:absolute;left:50%;top:50%;width:20px;height:33px;transform:translate(-50%,-50%)}' +
+			'#nous-pn-titulo{margin:0;font:600 21px/1.15 var(--nous-letra);letter-spacing:-.02em;color:var(--pn-txt)}' +
 			'#nous-pn-estado{font-size:12.5px;line-height:1.45;color:var(--pn-mut);margin-top:5px;font-variant-numeric:tabular-nums}' +
 			'#nous-pn-estado b{font-weight:600;color:var(--pn-txt)}' +
 			'#nous-pn-liberar{margin-top:5px;padding:0!important;font-size:12.5px!important;font-weight:600!important;color:var(--pn-ouro2)!important;text-decoration:underline;text-underline-offset:3px}' +
@@ -152,25 +129,25 @@
 			'#nous-pn-ferr .grade{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}' +
 			'#nous-pn-ferr .grade button{display:flex;align-items:center;gap:8px;padding:6px 8px!important;border-radius:8px;text-align:left;font-size:13px!important;line-height:1.3}' +
 			'#nous-pn-ferr .grade button:hover{background:var(--pn-alto);color:var(--pn-ouro2)!important}' +
-			'#nous-pn-ferr .grade .nous-pn-ic{width:16px;height:16px;color:var(--pn-ouro2)}' +
+			'#nous-pn-ferr .grade .nous-pn-ic{width:17px;height:17px}' +
 
 			/* coruja sozinha, com o painel fechado */
 			'#nous-pn-alca{position:fixed;right:13px;top:68px;z-index:39;width:44px;height:44px;border-radius:50%;border:0;padding:0;cursor:pointer;' +
 			'background:var(--pn-bg);box-shadow:0 5px 21px rgba(0,0,0,.18)}' +
-			'#nous-pn-alca .nous-pn-anel{width:44px;height:44px}#nous-pn-alca .nous-pn-anel img{width:24px;height:24px}' +
+			'#nous-pn-alca .nous-pn-anel{width:44px;height:44px}#nous-pn-alca .nous-pn-anel i{width:16px;height:26px}' +
 			'#nous-pn-alca.nous-pn-off{display:none}' +
 
 			/* o chat abre espaco para o painel (so' em tela larga) */
 			'body.nous-pn-fixo #chat-container,body.nous-pn-fixo .nous-pn-conteudo{padding-right:var(--pn-w)!important}' +
 			'body.nous-pn-fixo #nous-mem-panel{right:calc(var(--pn-w) + 13px)!important;bottom:21px!important}' +
 			/* o que o painel substitui */
-			'body.nous-pn-on #nous-monitor,body.nous-pn-on #nous-mem-btn,body.nous-pn-on #nous-theme-toggle,' +
-			'body.nous-pn-on #nous-home-wordmark,body.nous-pn-on #temporary-chat-button,body.nous-pn-on .nous-pn-def-velho{display:none!important}' +
+			'body.nous-pn-on #nous-monitor,body.nous-pn-on #nous-mem-btn,' +
+			'body.nous-pn-on #temporary-chat-button,body.nous-pn-on .nous-pn-def-velho{display:none!important}' +
 			'body.nous-pn-on #nous-ini-priv{display:none}' +
 
 			/* casca: marca maior na barra lateral e estrela do modelo padrao */
-			'#sidebar .sidebar-new-chat-icon{width:30px!important;height:30px!important;border-radius:0!important}' +
-			'#sidebar-webui-name{font:600 21px Cinzel,Georgia,serif!important;letter-spacing:.16em;color:var(--pn-ouro2)!important;padding-left:5px}' +
+			'#sidebar .sidebar-new-chat-icon{width:22px!important;height:32px!important;border-radius:0!important}' +
+			'#sidebar-webui-name{font:600 21px var(--nous-letra)!important;letter-spacing:-.02em;color:var(--pn-txt)!important;padding-left:5px}' +
 			'.nous-pn-estrela{display:grid;place-items:center;width:28px;height:28px;margin-left:2px;border-radius:8px;border:0;background:none;cursor:pointer;color:var(--pn-mut);align-self:center}' +
 			'.nous-pn-estrela:hover{color:var(--pn-ouro2);background:var(--pn-alto)}' +
 			'.nous-pn-estrela .nous-pn-ic{width:17px;height:17px}' +
@@ -185,7 +162,7 @@
 	function anel(cls) {
 		return '<span class="nous-pn-anel ' + (cls || '') + '"><svg viewBox="0 0 55 55" aria-hidden="true">' +
 			'<circle class="trilho" cx="27.5" cy="27.5" r="25.5"/><circle class="uso" cx="27.5" cy="27.5" r="25.5"/></svg>' +
-			'<img src="/static/favicon.png" alt=""></span>';
+			'<i class="nous-coruja"></i></span>';
 	}
 
 	function build() {
@@ -197,8 +174,7 @@
 			'<div id="nous-pn-head">' + anel() +
 				'<div><h2 id="nous-pn-titulo">Seu Nous</h2><div id="nous-pn-estado">Conferindo a placa de vídeo…</div>' +
 				'<button id="nous-pn-liberar" type="button" hidden>Liberar a placa de vídeo</button></div>' +
-				'<div class="nous-pn-acoes"><button id="nous-pn-tema" type="button"></button>' +
-				'<button id="nous-pn-fechar" type="button" aria-label="Fechar o painel" title="Fechar o painel">' + svg('fechar') + '</button></div>' +
+				'<div class="nous-pn-acoes"><button id="nous-pn-fechar" type="button" aria-label="Fechar o painel" title="Fechar o painel">' + svg('fechar') + '</button></div>' +
 			'</div>' +
 			'<div class="nous-pn-sec" style="border-top:0;padding-top:0">' +
 				'<button id="nous-pn-priv" type="button" role="switch" aria-checked="false">' + svg('olho') +
@@ -212,14 +188,10 @@
 			'<section class="nous-pn-sec" id="nous-pn-ferr"><div class="nous-pn-sec-h"><h3>Ferramentas</h3></div><div class="grade"></div></section>' +
 			'<section class="nous-pn-sec" id="nous-pn-aparencia"><div class="nous-pn-sec-h"><h3>Aparência</h3></div><div class="corpo"></div></section>';
 		document.body.appendChild(el);
-		/* paleta de cores + claro/escuro: o seletor e' do nous-loader.js (NousPaleta) */
+		/* o seletor de fundo e' do nous-loader.js (NousPaleta) */
 		if (window.NousPaleta) window.NousPaleta.seletor(el.querySelector('#nous-pn-aparencia .corpo'));
 
 		el.querySelector('#nous-pn-fechar').addEventListener('click', function () { abrir(false, true); });
-		el.querySelector('#nous-pn-tema').addEventListener('click', function () {
-			if (UI.setTheme) UI.setTheme(escuro() ? 'light' : 'dark');
-			setTimeout(pintarTema, 60);
-		});
 		el.querySelector('#nous-pn-liberar').addEventListener('click', liberar);
 		el.querySelector('#nous-pn-priv').addEventListener('click', alternarPrivada);
 		el.querySelector('#nous-pn-mem-ver').addEventListener('click', function () {
@@ -250,7 +222,6 @@
 			if (el.contains(e.target) || alca.contains(e.target)) return;
 			abrir(false);
 		});
-		pintarTema();
 		pintarFerr();
 	}
 
@@ -333,16 +304,6 @@
 	}
 
 	/* ------------------------------------------------------------ tema */
-	function escuro() { return document.documentElement.classList.contains('dark'); }
-	function pintarTema() {
-		var b = el && el.querySelector('#nous-pn-tema');
-		if (!b) return;
-		var e = escuro();
-		b.innerHTML = svg(e ? 'sun' : 'moon');
-		b.setAttribute('aria-label', e ? 'Usar o tema claro' : 'Usar o tema escuro');
-		b.title = b.getAttribute('aria-label');
-	}
-
 	/* ------------------------------------------------------------ conversa privada */
 	function privada() { return /[?&]temporary-chat=true/.test(location.search); }
 	function alternarPrivada() {
@@ -559,10 +520,9 @@
 		largoAntes = l;
 		abrir(l && ler('nous-pn', '1') !== '0');
 	});
-	new MutationObserver(function () { pintarTema(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
 	window.NousPainel = { abrir: function () { if (el) abrir(true, true); }, recarregar: carregarListas,
-		/* abre o painel ja' na secao Aparencia (menu "?" > Cores do Nous) */
+		/* abre o painel ja' na secao Aparencia (menu "?" > Fundo do Nous) */
 		aparencia: function () {
 			if (!el) return;
 			abrir(true, true);

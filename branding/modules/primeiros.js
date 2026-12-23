@@ -47,22 +47,22 @@
 			'<p>Para a IA olhar uma foto ou ler um documento, clique no <b>+</b> ao lado da caixa de mensagem e escolha o arquivo. Também dá para <b>arrastar</b> o arquivo para a conversa ou <b>colar</b> uma imagem com Ctrl+V.</p>' +
 			'<p><b>Documentos</b> (PDF, Word, texto): ela lê e responde perguntas sobre o conteúdo.</p>' +
 			'<p><b>Fotos</b>: só funcionam com um modelo que <b>entende imagens</b>. Na Loja de Modelos, eles têm esse aviso.</p>', anexo: true },
-		{ t: 'Escolha as cores', h:
-			'<p>Deixe o Nous com a sua cara. São sete paletas: o Ouro de sempre e seis inspiradas em frutas e na natureza.</p>' +
-			'<p>Clique numa para ver na hora. Dá para trocar quando quiser no painel <b>Seu Nous</b>, em <b>Aparência</b>.</p>', cores: true }
+		{ t: 'Escolha o fundo', h:
+			'<p>Deixe o Nous com a sua cara. São 11 fundos, e as cores da tela mudam junto. Uns são claros, outros são escuros.</p>' +
+			'<p>Clique em um para ver na hora. Dá para trocar quando quiser no painel <b>Seu Nous</b>, em <b>Aparência</b>.</p>', cores: true }
 	];
 
 	var CARTOES = [
-		{ i: '✉️', t: 'Escrever uma mensagem', d: 'Um recado educado, sem enrolação',
+		{ i: 'mail', t: 'Escrever uma mensagem', d: 'Um recado educado, sem enrolação',
 			p: 'Escreva uma mensagem curta e educada para o meu vizinho, pedindo para ele baixar o volume da música depois das 22h. Tom amigável.',
 			e: 'Isso é uma mensagem que você pode copiar e mandar. Ficou formal demais? Escreva "mais simples" ou "mais curto".' },
-		{ i: '🧾', t: 'Entender uma conta', d: 'O que significa cada item',
+		{ i: 'conta', t: 'Entender uma conta', d: 'O que significa cada item',
 			p: 'Explique em palavras simples o que é cada item de uma conta de luz (consumo, bandeira tarifária, iluminação pública, impostos) e o que posso fazer para pagar menos.',
 			e: 'Com a sua conta de verdade, clique no + e envie a foto ou o PDF: a IA explica item por item. Os valores e as regras mudam de lugar para lugar, então confira na própria conta.' },
-		{ i: '📅', t: 'Planejar a semana', d: 'Uma tabela simples, dia a dia',
+		{ i: 'cal', t: 'Planejar a semana', d: 'Uma tabela simples, dia a dia',
 			p: 'Me ajude a planejar minha semana. Trabalho de segunda a sexta, das 9h às 18h, e quero caminhar três vezes e arrumar a casa no sábado. Monte uma tabela simples por dia.',
 			e: 'Esse é um rascunho para você ajustar: troque os horários, tire o que não cabe e peça "refaça com mais tempo livre".' },
-		{ i: '💡', t: 'Tirar uma dúvida', d: 'Explicado para quem está começando',
+		{ i: 'lampada', t: 'Tirar uma dúvida', d: 'Explicado para quem está começando',
 			p: 'Qual é a diferença entre poupança e Tesouro Selic? Explique como se eu nunca tivesse investido.',
 			e: 'Boa para entender um assunto. Para decidir sobre dinheiro, confirme números e taxas em um site oficial ou com um profissional: a IA pode errar.' }
 	];
@@ -73,7 +73,7 @@
 		{ k: 'anexo', t: 'Como mandar foto e documento', d: 'Mostra onde fica o botão para anexar.' },
 		{ k: 'passeio', t: 'Passeio pela tela', d: 'Para que serve cada parte do Nous.' },
 		{ k: 'paineis', t: 'Dicas de cada painel', d: 'As dicas de Agenda, E-mail, Documentos e do resto voltam a aparecer.' },
-		{ k: 'cores', t: 'Cores do Nous', d: 'Escolha a paleta e se a tela fica clara, escura ou igual ao Windows.' }
+		{ k: 'cores', t: 'Fundo do Nous', d: 'Escolha entre 11 paisagens, claras e escuras.' }
 	];
 
 	var ov = null, voltarFoco = null, coach = null, cartoesEl = null, forcarCartoes = false, usou = null;
@@ -94,39 +94,39 @@
 		var g = 'rgba(var(--nous-acc-rgb),';
 		st.textContent =
 			/* botao "?" : no trilho da esquerda (tela larga) ou abaixo da coruja (estreita) */
-			'#nous-pp-aj{position:fixed;z-index:38;left:7px;bottom:58px;width:30px;height:30px;border-radius:50%;padding:0;cursor:pointer;' +
-			'border:1.5px solid ' + g + '.7);background:var(--nd-bg);color:var(--nd-texto-ouro);font:700 15px/1 Inter,system-ui,sans-serif;' +
+			'#nous-pp-aj{position:fixed;z-index:38;left:16px;bottom:62px;width:30px;height:30px;border-radius:50%;padding:0;cursor:pointer;' +
+			'border:1.5px solid ' + g + '.7);background:var(--nd-bg);color:var(--nd-texto-ouro);font:700 15px/1 var(--nous-letra);' +
 			'box-shadow:0 3px 12px var(--nd-sombra);transition:background .15s,transform .15s}' +
 			'#nous-pp-aj:hover{background:' + g + '.3);transform:scale(1.06)}' +
 			'#nous-pp-aj:focus-visible,.nous-pp-card:focus-visible,#nous-pp-ov button:focus-visible,#nous-pp-coach button:focus-visible{outline:2px solid var(--nd-texto-ouro);outline-offset:2px}' +
 			'@media (max-width:767px){#nous-pp-aj{left:auto;right:13px;bottom:auto;top:120px;width:44px;height:44px;font-size:19px}}' +
 			/* janela (licoes e menu do "?") */
 			'#nous-pp-ov{position:fixed;inset:0;z-index:10020;background:var(--nd-veu);display:flex;align-items:center;justify-content:center;' +
-			'backdrop-filter:blur(4px);font-family:Inter,system-ui,sans-serif;color:var(--nd-txt)}' +
-			'#nous-pp-jan{width:520px;max-width:94vw;max-height:92vh;overflow:auto;background:var(--nd-bg);border:1px solid ' + g + '.45);' +
+			'font-family:var(--nous-letra);color:var(--nd-txt)}' +
+			'#nous-pp-jan{width:520px;max-width:94vw;max-height:92vh;overflow:auto;background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid ' + g + '.45);' +
 			'border-radius:18px;padding:20px 22px 18px;box-shadow:0 20px 60px var(--nd-sombra)}' +
-			'#nous-pp-jan h2{margin:0 0 4px;font:600 17px Cinzel,Georgia,serif;letter-spacing:.05em;color:var(--nd-texto-ouro)}' +
+			'#nous-pp-jan h2{margin:0 0 4px;font:600 17px var(--nous-letra);letter-spacing:-.01em;color:var(--nd-texto-ouro)}' +
 			'#nous-pp-jan .sub{font-size:12.5px;color:var(--nd-mut);margin-bottom:12px}' +
 			'.nous-pp-fecha{float:right;margin:-4px -6px 0 8px;width:32px;height:32px;border-radius:8px;border:0;background:none;color:var(--nd-txt);font-size:20px;cursor:pointer}' +
 			'.nous-pp-fecha:hover{background:rgba(var(--nd-tom),.08);color:var(--nd-txt)}' +
 			'.nous-pp-item{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:12px;cursor:pointer;color:var(--nd-txt);' +
-			'border:1px solid ' + g + '.35);background:' + g + '.07);font:13px/1.45 Inter,system-ui,sans-serif}' +
+			'border:1px solid ' + g + '.35);background:' + g + '.07);font:13px/1.45 var(--nous-letra)}' +
 			'.nous-pp-item:hover{background:' + g + '.18)}.nous-pp-item b{display:block;color:var(--nd-texto-ouro);font-size:13.5px}' +
 			'.nous-pp-item span{color:var(--nd-mut);font-size:12px}' +
 			'.nous-pp-troca{display:flex;align-items:center;gap:10px;margin-top:6px;padding:8px 2px 0;font-size:12.5px;opacity:.9}.nous-pp-troca span{flex:1}' +
-			'.nous-pp-troca button{white-space:nowrap;padding:5px 11px;border-radius:8px;border:1px solid ' + g + '.5);background:' + g + '.18);color:var(--nd-texto-ouro);font:600 12px Inter,system-ui,sans-serif;cursor:pointer}' +
+			'.nous-pp-troca button{white-space:nowrap;padding:5px 11px;border-radius:8px;border:1px solid ' + g + '.5);background:' + g + '.18);color:var(--nd-texto-ouro);font:600 12px var(--nous-letra);cursor:pointer}' +
 			/* licoes */
 			'.nous-pp-lic{text-align:left;font-size:13.5px;line-height:1.55}' +
 			'.nous-pp-lic .topo{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;opacity:.8}' +
 			'.nous-pp-lic .topo span{flex:1}' +
-			'.nous-pp-lic h3{margin:0 0 8px;font:600 16px Inter,system-ui,sans-serif;color:var(--nd-texto-ouro);outline:none;border-radius:6px}' +
+			'.nous-pp-lic h3{margin:0 0 8px;font:600 16px var(--nous-letra);color:var(--nd-texto-ouro);outline:none;border-radius:6px}' +
 			'.nous-pp-lic h3:focus-visible{outline:2px solid var(--nd-texto-ouro);outline-offset:3px}' +
 			'.nous-pp-lic .corpo{min-height:19.5em}.nous-pp-lic .corpo p{margin:0 0 9px}.nous-pp-lic .corpo ul{margin:0 0 9px;padding-left:20px}.nous-pp-lic .corpo li{margin-bottom:4px}' +
 			'.nous-pp-lic .corpo b{color:var(--nd-texto-ouro)}' +
 			'.nous-pp-ex{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 9px}' +
 			'.nous-pp-ex>div{padding:8px 10px;border-radius:10px;font-size:12.5px;background:rgba(var(--nd-tom),.05);border:1px solid rgba(var(--nd-tom),.1)}' +
 			'.nous-pp-ex .bom{border-color:' + g + '.5);background:' + g + '.1)}' +
-			'.nous-pp-ex i{display:block;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--nd-mut);margin-bottom:2px}' +
+			'.nous-pp-ex i{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--nd-mut);margin-bottom:2px}' +
 			'.nous-pp-ex .bom i{color:var(--nd-texto-ouro);opacity:1}' +
 			'@media (max-width:767px){.nous-pp-btn,.nous-pp-troca button,#nous-pp-coach button{min-height:44px}.nous-pp-fecha{width:44px;height:44px}.nous-pp-lic .topo .nous-pp-btn{min-height:40px}}' +
 			'@media (max-width:480px){.nous-pp-ex{grid-template-columns:1fr}.nous-pp-lic .corpo{min-height:0}}' +
@@ -134,33 +134,33 @@
 			'.nous-pp-lic .pontos{flex:1;display:flex;gap:6px;justify-content:center}' +
 			'.nous-pp-lic .pontos i{width:7px;height:7px;border-radius:50%;background:rgba(var(--nd-tom),.22)}' +
 			'.nous-pp-lic .pontos i.v{background:' + g + '.6)}.nous-pp-lic .pontos i.a{background:var(--nd-texto-ouro);transform:scale(1.25)}' +
-			'.nous-pp-btn{padding:7px 14px;border-radius:9px;border:1px solid ' + g + '.5);background:' + g + '.2);color:var(--nd-texto-ouro);font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}' +
+			'.nous-pp-btn{padding:7px 14px;border-radius:9px;border:1px solid ' + g + '.5);background:' + g + '.2);color:var(--nd-texto-ouro);font:600 12.5px var(--nous-letra);cursor:pointer}' +
 			'.nous-pp-btn:hover:not(:disabled){background:' + g + '.35)}.nous-pp-btn:disabled{opacity:.35;cursor:default}' +
 			'.nous-pp-btn.g{background:transparent;color:var(--nd-mut);border-color:rgba(var(--nd-tom),.18)}' +
 			'.nous-pp-lic .mostra{margin-top:4px}' +
 			/* cartoes da primeira conversa (tela inicial, claro e escuro) */
-			'#nous-pp-cartoes{width:100%;max-width:660px;margin:12px auto 0;padding:0 8px;box-sizing:border-box;font-family:Inter,system-ui,sans-serif;text-align:center}' +
-			'#nous-pp-cartoes .tit{display:flex;justify-content:center;align-items:baseline;gap:10px;font-size:12.5px;color:#7a7a7a;margin-bottom:8px}' +
-			'.dark #nous-pp-cartoes .tit{color:#8c8c8c}' +
-			'#nous-pp-cartoes .tit button{border:0;background:none;padding:2px 4px;cursor:pointer;font:12px Inter,system-ui,sans-serif;color:var(--nous-acc-txt);text-decoration:underline;text-underline-offset:2px}' +
+			'#nous-pp-cartoes{width:100%;max-width:660px;margin:12px auto 0;padding:0 8px;box-sizing:border-box;font-family:var(--nous-letra);text-align:center}' +
+			'#nous-pp-cartoes .tit{display:flex;justify-content:center;align-items:baseline;gap:10px;font-size:13px;color:var(--nous-txt);width:fit-content;margin:0 auto 8px;padding:5px 14px;border-radius:14px;' +
+			'background:var(--nous-vidro);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque)}' +
+			'#nous-pp-cartoes .tit button{border:0;background:none;padding:2px 4px;cursor:pointer;font:12px var(--nous-letra);color:var(--nous-acc-txt);text-decoration:underline;text-underline-offset:2px}' +
 			'.dark #nous-pp-cartoes .tit button{color:var(--nd-texto-ouro)}' +
 			'#nous-pp-cartoes .grade{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}' +
 			'@media (max-width:480px){#nous-pp-cartoes .grade{grid-template-columns:1fr}}' +
 			'.nous-pp-card{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:12px;cursor:pointer;color:inherit;' +
-			'border:1px solid ' + g + '.45);background:' + g + '.06);font:inherit;transition:background .15s}' +
-			'.nous-pp-card:hover{background:' + g + '.16)}.nous-pp-card.on{background:' + g + '.22);border-color:var(--nous-acc)}' +
-			'.nous-pp-card .ic{font-size:20px;line-height:1.2}.nous-pp-card b{display:block;font-size:13.5px;color:var(--nous-acc-txt)}' +
-			'.dark .nous-pp-card b{color:var(--nd-texto-ouro)}.nous-pp-card span.d{display:block;font-size:12px;color:#6b6b6b}.dark .nous-pp-card span.d{color:#9a9a9a}' +
+			'border:0;box-shadow:inset 0 0 0 1px var(--nous-borda);background:var(--nous-vidro);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);font:inherit}' +
+			'.nous-pp-card:hover,.nous-pp-card.on{background:var(--nous-vidro-forte);box-shadow:inset 0 0 0 1.5px var(--nous-acc)}' +
+			'.nous-pp-card .ic{font-size:20px;line-height:1.2}.nous-pp-card b{display:block;font-size:14px;font-weight:600;color:var(--nous-txt)}' +
+			'.nous-pp-card span.d{display:block;font-size:13px;color:var(--nous-txt)}' +
 			'#nous-pp-cartoes.escolheu .grade,#nous-pp-cartoes.escolheu .tit{display:none}' +
-			'body.nous-pp-cartoes #nous-ini .nous-ini-dica,body.nous-pp-cartoes .nous-pp-sug{display:none!important}' +
+			'body.nous-pp-cartoes .nous-ini-dica,body.nous-pp-cartoes .nous-pp-sug{display:none!important}' +
 			/* avisos que acompanham a primeira conversa (acima da caixa de mensagem) */
-			'#nous-pp-coach{max-width:560px;padding:11px 14px;border-radius:12px;background:var(--nd-bg);' +
-			'border:1px solid ' + g + '.6);color:var(--nd-txt);font:13px/1.5 Inter,system-ui,sans-serif;box-shadow:0 12px 32px var(--nd-sombra);box-sizing:border-box;text-align:left}' +
+			'#nous-pp-coach{max-width:560px;padding:11px 14px;border-radius:12px;background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);' +
+			'border:1px solid ' + g + '.6);color:var(--nd-txt);font:13px/1.5 var(--nous-letra);box-shadow:0 12px 32px var(--nd-sombra);box-sizing:border-box;text-align:left}' +
 			'#nous-pp-coach.fixo{position:fixed;z-index:10004}#nous-pp-coach.dentro{margin:0 auto;box-shadow:none}' +
 			'#nous-pp-coach.fluxo{margin:6px auto 16px;width:calc(100% - 32px);max-width:760px;box-shadow:0 6px 20px var(--nd-sombra)}' +
 			'#nous-pp-coach b{color:var(--nd-texto-ouro)}#nous-pp-coach ul{margin:6px 0 0;padding-left:18px}#nous-pp-coach li{margin-bottom:3px}' +
 			'#nous-pp-coach .r{display:flex;justify-content:flex-end;margin-top:8px}' +
-			'#nous-pp-coach button{padding:5px 12px;border-radius:8px;border:1px solid ' + g + '.5);cursor:pointer;background:' + g + '.2);color:var(--nd-texto-ouro);font:600 12px Inter,system-ui,sans-serif}' +
+			'#nous-pp-coach button{padding:5px 12px;border-radius:8px;border:1px solid ' + g + '.5);cursor:pointer;background:' + g + '.2);color:var(--nd-texto-ouro);font:600 12px var(--nous-letra)}' +
 			'@media (prefers-reduced-motion:reduce){#nous-pp-aj,.nous-pp-card{transition:none}#nous-pp-aj:hover{transform:none}}';
 		document.head.appendChild(st);
 	}
@@ -182,7 +182,7 @@
 			pontos = sec.querySelector('.pontos'), n = sec.querySelector('#nous-pp-lic-n'),
 			ant = sec.querySelector('[data-x=ant]'), prox = sec.querySelector('[data-x=prox]');
 		pontos.innerHTML = LICOES.map(function () { return '<i></i>'; }).join('');
-		var cores = null;   /* seletor de paleta da licao "Escolha as cores" */
+		var cores = null;   /* seletor da licao "Escolha o fundo" */
 		function pinta(foco) {
 			var l = LICOES[i];
 			n.textContent = 'Lição ' + (i + 1) + ' de ' + LICOES.length;
@@ -293,7 +293,7 @@
 		}
 		if (k === 'exemplos') {
 			forcarCartoes = true;
-			if (!document.getElementById('nous-ini')) {   /* ja' ha' uma conversa na tela: abre uma nova */
+			if (!document.getElementById('nous-ini')) {   /* ja' há' uma conversa na tela: abre uma nova */
 				try { sessionStorage.setItem('nous-pp-depois', 'exemplos'); } catch (e) {}
 				location.href = '/';
 				return;
@@ -364,7 +364,7 @@
 				p.setVeterano(vet);
 				if (vet) ['home', 'licoes', 'cartoes'].forEach(function (k) { p.marcar(k); });
 			})
-			.catch(function () { verificando = false; });   /* tenta de novo no proximo ciclo; ate' la' nada aparece sozinho */
+			.catch(function () { verificando = false; });   /* tenta de novo no proximo ciclo; ate' lá' nada aparece sozinho */
 	}
 	/* pode mostrar coisas de iniciante sozinho? */
 	function novato() {
@@ -421,7 +421,7 @@
 		cartoesEl.setAttribute('aria-label', 'Exemplos para começar');
 		cartoesEl.innerHTML = '<div class="tit"><span>Sem ideia do que pedir? Experimente um destes:</span><button type="button" data-x="x">Não mostrar mais</button></div><div class="grade">' +
 			CARTOES.map(function (c, k) {
-				return '<button type="button" class="nous-pp-card" data-k="' + k + '"><span class="ic" aria-hidden="true">' + c.i + '</span><span><b>' + esc(c.t) + '</b><span class="d">' + esc(c.d) + '</span></span></button>';
+				return '<button type="button" class="nous-pp-card" data-k="' + k + '"><span class="ic" aria-hidden="true">' + NousIcone(c.i) + '</span><span><b>' + esc(c.t) + '</b><span class="d">' + esc(c.d) + '</span></span></button>';
 			}).join('') + '</div>';
 		ini.insertAdjacentElement('afterend', cartoesEl);
 		document.body.classList.add('nous-pp-cartoes');
