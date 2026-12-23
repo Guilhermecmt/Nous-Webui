@@ -48,20 +48,20 @@
 			'display:flex;gap:8px;align-items:flex-start}' +
 			'.nous-sk-main{flex:1;min-width:0;cursor:pointer}' +
 			'.nous-sk-name{font-weight:700}' +
-			'.nous-sk-sub{font-size:11px;color:var(--nd-mut);margin-top:2px}' +
-			'.nous-sk-act{background:none;border:none;color:var(--nd-mut);cursor:pointer;font-size:13px}' +
-			'.nous-sk-act:hover{color:var(--nd-texto-ouro)}' +
+			'.nous-sk-sub{font-size:12px;color:var(--nd-mut);margin-top:2px}' +
+			'.nous-sk-act{min-width:28px;min-height:28px;padding:0;background:none;border:none;border-radius:7px;color:var(--nd-mut);cursor:pointer;font-size:14px}' +
+			'.nous-sk-act:hover{color:var(--nd-texto-ouro);background:rgba(var(--nd-tom),.08)}' +
 			'.nous-sk-form input,.nous-sk-form textarea{box-sizing:border-box;width:100%;padding:7px 9px;margin:3px 0 9px;' +
 			'background:rgba(var(--nd-tom),.07);border:1px solid ' + g + '.28);border-radius:8px;color:var(--nd-txt);' +
 			'font-size:12px;outline:none;font-family:inherit}' +
 			'.nous-sk-form textarea{min-height:220px;resize:vertical;font-family:ui-monospace,Consolas,monospace;line-height:1.5}' +
-			'.nous-sk-lbl{font-size:11px;color:var(--nd-mut)}' +
+			'.nous-sk-lbl{font-size:12px;color:var(--nd-mut)}' +
 			'.nous-sk-btn{padding:6px 12px;border:1px solid ' + g + '.45);border-radius:8px;cursor:pointer;' +
 			'background:' + g + '.18);color:var(--nd-texto-ouro);font-weight:600;font-size:12px;margin-right:6px}' +
 			'.nous-sk-btn:hover{background:' + g + '.32)}.nous-sk-btn.ghost{background:transparent}' +
 			'.nous-sk-row{display:flex;gap:8px;margin-bottom:10px}.nous-sk-row input{flex:1;margin:0}' +
-			'.nous-sk-msg{font-size:11px;margin-left:4px}.nous-sk-bad{color:var(--nd-perigo)}' +
-			'.nous-sk-warn{font-size:11px;line-height:1.5;padding:7px 9px;border-radius:8px;margin-bottom:9px;' +
+			'.nous-sk-msg{font-size:12px;margin-left:4px}.nous-sk-bad{color:var(--nd-perigo)}' +
+			'.nous-sk-warn{font-size:12px;line-height:1.5;padding:7px 9px;border-radius:8px;margin-bottom:9px;' +
 			'background:rgba(220,160,60,.1);border:1px solid rgba(220,160,60,.3)}' +
 			'.nous-sk-empty{color:var(--nd-mut);text-align:center;padding:16px 8px;font-size:12px;line-height:1.6}';
 		var st = document.createElement('style');
@@ -107,7 +107,7 @@
 				html += '<div class="nous-sk-item"><div class="nous-sk-main" data-open="' + esc(s.id) + '">' +
 					'<div class="nous-sk-name">' + esc(s.nome) + '</div>' +
 					'<div class="nous-sk-sub">Usar ' + esc(s.quando_usar) + '</div>' +
-					'<div class="nous-sk-sub">' + (ORIGEM[s.origem] || esc(s.origem)) + (s.criado ? ' · ' + esc(s.criado) : '') + '</div></div>' +
+					'<div class="nous-sk-sub">' + (ORIGEM[s.origem] || esc(s.origem)) + (s.criado ? ' · ' + esc(String(s.criado).replace(/^(\d{4})-(\d\d)-(\d\d).*/, '$3/$2/$1')) : '') + '</div></div>' +
 					'<button class="nous-sk-act" title="Editar" data-open="' + esc(s.id) + '">' + NousIcone('lapis') + '</button>' +
 					'<button class="nous-sk-act" title="Apagar" data-del="' + esc(s.id) + '">' + NousIcone('lixo') + '</button></div>';
 			});

@@ -10,6 +10,9 @@
          -> {montar, abrir, fechar, aberto, repintar}
          janela do Nous que acompanha o tema: Esc e clique fora fecham, o foco
          fica preso dentro e volta ao botao que abriu
+     janela(caixa, {titulo, esc, foco}) -> {abriu, fechou}
+         o mesmo Esc e o mesmo foco para as janelas que montam o proprio HTML
+     qtd(n, 'pagina', 'paginas') -> "1 pagina", "3 paginas"
    Tema: --nd-* no :root e no .dark da' as cores dos dois temas, a partir dos
    tokens --pn-* do painel. --nd-tom e' o "branco" dos tons translucidos:
    rgba(var(--nd-tom),.07) e' claro sobre o escuro e escuro sobre o claro.
@@ -18,6 +21,9 @@
 	'use strict';
 
 	var g = 'rgba(var(--nous-acc-rgb),';
+	/* as janelas que montam o proprio HTML (as outras usam dialogo()) */
+	var JANELAS = ['#nous-ag', '#nous-store', '#nous-gal-box', '#nous-voice-box', '#nous-dc', '#nous-mem-panel', '#nous-ed-ov'];
+	var FECHAR = ['.nous-dlg-x', '#nous-ag-close', '#nous-ag-gear', '#nous-store-close', '#nous-gal-close', '#nous-voice-close', '#nous-dc-close', '#nous-mem-close'];
 
 	function injectStyle() {
 		if (document.getElementById('nous-base-style')) return;
@@ -37,8 +43,10 @@
 			'.dark{--nd-texto-ouro:var(--nous-acc-txt);--nd-mut:var(--nous-mut);--nd-perigo:var(--nous-perigo);--nd-ok:var(--nous-ok);' +
 			'--nd-azul:#9db8ee;--nd-campo:rgba(0,0,0,.3);--nd-esquema:dark;--nd-veu:rgba(0,0,0,.55);--nd-sombra:rgba(0,0,0,.55)}' +
 
-			'#nous-toasts{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:10050;display:flex;' +
-			'flex-direction:column;gap:8px;align-items:center;pointer-events:none;max-width:92vw}' +
+			/* no alto e no meio da area do chat: embaixo ele tapava o campo de mensagem */
+			'#nous-toasts{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:10050;display:flex;' +
+			'flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:min(92vw,560px)}' +
+			'body.nous-pn-fixo #nous-toasts{left:calc((100% - var(--pn-w))/2);max-width:min(560px,calc(100vw - var(--pn-w) - 32px))}' +
 			'.nous-toast{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 14px;border-radius:12px;' +
 			'font:500 13px var(--nous-letra);color:var(--nd-txt);background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid ' + g + '.45);' +
 			'box-shadow:0 10px 30px var(--nd-sombra);animation:nous-toast-in .18s ease-out}' +
@@ -46,8 +54,8 @@
 			'.nous-toast-i{color:var(--nd-texto-ouro);font-weight:700}' +
 			'.nous-toast button{border:1px solid ' + g + '.5);background:' + g + '.18);color:var(--nd-texto-ouro);border-radius:8px;' +
 			'padding:4px 10px;font:600 12px var(--nous-letra);cursor:pointer}.nous-toast button:hover{background:' + g + '.32)}' +
-			'.nous-toast.sai{opacity:0;transform:translateY(6px);transition:all .2s}' +
-			'@keyframes nous-toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
+			'.nous-toast.sai{opacity:0;transform:translateY(-6px);transition:all .2s}' +
+			'@keyframes nous-toast-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}' +
 			'#nous-cf-ov{position:fixed;inset:0;z-index:10040;background:var(--nd-veu);display:flex;align-items:center;justify-content:center;' +
 			'}' +
 			'#nous-cf{width:380px;max-width:90vw;padding:18px 18px 14px;border-radius:16px;background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);' +
@@ -68,7 +76,15 @@
 			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid ' + g + '.4);border-radius:16px;box-shadow:0 16px 48px var(--nd-sombra);outline:none}' +
 			'.nous-dlg-head{display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid var(--nd-linha)}' +
 			'.nous-dlg-tit{flex:1;font:600 16px var(--nous-letra);letter-spacing:-.01em;color:var(--nd-txt)}' +
-			'.nous-dlg-x{background:none;border:none;color:var(--nd-mut);cursor:pointer;font-size:19px}.nous-dlg-x:hover{color:var(--nd-txt)}' +
+			/* o "fechar" de toda janela: do tamanho de um dedo, sempre igual */
+			FECHAR.join(',') + '{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;margin:-6px -6px -6px 0;padding:0;' +
+			'border:0;border-radius:9px;background:none;color:var(--nd-mut);font-size:17px;line-height:1;cursor:pointer}' +
+			FECHAR.join(':hover,') + ':hover{background:rgba(var(--nd-tom),.09);color:var(--nd-txt)}' +
+			JANELAS.map(function (j) { return j + ' :is(button,a,select,summary,input[type=checkbox],input[type=range]):focus-visible'; }).join(',') +
+			'{outline:2px solid var(--nd-ouro);outline-offset:2px}' +
+			JANELAS.join(',') + '{outline:none}' +
+			/* marcar e escolher na cor do fundo, sem o azul de fabrica do Open WebUI */
+			'[id^="nous-"] input:is([type=checkbox],[type=radio]){-webkit-appearance:auto;appearance:auto;accent-color:var(--nous-acc);width:15px;height:15px}' +
 			'.nous-dlg button:focus-visible,.nous-dlg a:focus-visible{outline:2px solid var(--nd-ouro);outline-offset:2px}' +
 			'.nous-dlg-corpo{padding:14px 16px 18px}.nous-dlg-corpo p{margin:0 0 10px}' +
 			'.nous-dlg-corpo a:not(.no-gold){color:var(--nd-texto-ouro);overflow-wrap:anywhere}' +
@@ -77,6 +93,9 @@
 			'.nous-dlg-aviso b{color:var(--nd-texto-ouro)}.nous-dlg-mut{font-size:12px;color:var(--nd-mut)}' +
 			'.nous-dlg-btn{padding:8px 14px;border:1px solid ' + g + '.5);border-radius:9px;cursor:pointer;background:' + g + '.16);' +
 			'color:var(--nd-texto-ouro);font:600 13px var(--nous-letra);margin:2px 8px 2px 0}.nous-dlg-btn:hover{background:' + g + '.3)}' +
+			'.nous-dlg-inp{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:9px;border:1px solid ' + g + '.45);' +
+			'background:rgba(var(--nd-tom),.06);color:var(--nd-txt);font:400 14px var(--nous-letra)}' +
+			'.nous-dlg-dica{margin:7px 0 12px;font-size:12.5px;line-height:1.45;color:var(--nd-mut)}' +
 			'.nous-dlg-btn:disabled{opacity:.5;cursor:default}.nous-dlg-btn.sec{background:transparent}' +
 			'.nous-dlg-btn.perigo{border-color:rgba(220,80,80,.6);color:var(--nd-perigo);background:transparent}' +
 			'.nous-dlg-h{font-size:13px;font-weight:600;color:var(--nd-texto-ouro);margin:16px 0 6px}' +
@@ -210,6 +229,36 @@
 		}
 	}
 
+	/* ------------------------------------------------------------ janela
+	 * Para as janelas que montam o proprio HTML: quem abre chama abriu(), quem fecha chama
+	 * fechou(). op.esc e' o que o Esc faz (fechar, ou um passo antes: sair do corte, fechar
+	 * um menu); op.foco e' onde o foco comeca (sem ele, na propria janela). */
+	function janela(caixa, op) {
+		var origem = null, soltar = null;
+		caixa.setAttribute('role', 'dialog');
+		caixa.setAttribute('aria-modal', 'true');
+		caixa.setAttribute('aria-label', op.titulo);
+		caixa.tabIndex = -1;
+		return {
+			abriu: function () {
+				if (soltar) return;
+				origem = document.activeElement;
+				soltar = cercar(caixa, op.esc);
+				(op.foco && caixa.querySelector(op.foco) || caixa).focus();
+			},
+			fechou: function () {
+				if (!soltar) return;
+				soltar();
+				soltar = null;
+				var o = origem;
+				origem = null;
+				devolver(o);
+			}
+		};
+	}
+
+	function qtd(n, um, varios) { return n + ' ' + (Number(n) === 1 ? um : varios); }
+
 	/* ------------------------------------------------------------ dialogo
 	 * Ids a partir de op.id, para os modulos acharem as pecas: <id>-ov (fundo),
 	 * <id> (caixa), <id>-head, <id>-tit, <id>-close, <id>-body. */
@@ -319,6 +368,38 @@
 		});
 	}
 
+	/* pergunta(titulo, {valor, dica, sugestoes, ok}): um texto curto, no lugar do
+	 * prompt() cinza do navegador. Devolve o texto, ou null se a pessoa desistiu. */
+	function pergunta(titulo, op) {
+		op = op || {};
+		return new Promise(function (resolve) {
+			var resposta = null;
+			var d = dialogo({ id: 'nous-pg', titulo: titulo, largura: 380, aoFechar: function () {
+				var ov = document.getElementById('nous-pg-ov');
+				if (ov) ov.remove();
+				resolve(resposta);
+			} });
+			var ov = d.abrir(), corpo = ov.querySelector('#nous-pg-body');
+			corpo.innerHTML = '<form><input id="nous-pg-txt" class="nous-dlg-inp" type="text" autocomplete="off" list="nous-pg-lista" maxlength="80">' +
+				'<datalist id="nous-pg-lista"></datalist><p class="nous-dlg-dica" id="nous-pg-dica"></p>' +
+				'<button class="nous-dlg-btn" type="submit"></button></form>';
+			var campo = corpo.querySelector('input');
+			campo.value = op.valor || '';
+			campo.setAttribute('aria-label', titulo);
+			campo.setAttribute('aria-describedby', 'nous-pg-dica');
+			corpo.querySelector('p').textContent = op.dica || '';
+			corpo.querySelector('button').textContent = op.ok || 'Salvar';
+			(op.sugestoes || []).forEach(function (s) { corpo.querySelector('datalist').appendChild(new Option(s, s)); });
+			corpo.querySelector('form').addEventListener('submit', function (e) {
+				e.preventDefault();
+				resposta = campo.value.trim();
+				d.fechar();
+			});
+			campo.focus();
+			campo.select();
+		});
+	}
+
 	/* pede(texto): o confirmar() pronto para os paineis antigos. A 1a frase
 	 * (ate' o "?") vira o titulo, o resto o texto; o botao repete o verbo e
 	 * apagar/remover/descadastrar ficam vermelhos. */
@@ -355,7 +436,12 @@
 	var ui = window.NousUI = window.NousUI || {};
 	ui.toast = toast;
 	ui.confirmar = confirmar;
+	ui.pergunta = pergunta;
 	ui.dialogo = dialogo;
+	ui.janela = janela;
+	ui.devolver = devolver;
+	ui.qtd = qtd;
+	ui.janelaAberta = function () { return pilha.length > 0; };
 	ui.pede = pede;
 	ui.aviso = aviso;
 	/* ja' na carga tambem: as cores --nd-* valem para todos os paineis */

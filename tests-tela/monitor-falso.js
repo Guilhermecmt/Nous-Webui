@@ -53,12 +53,13 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 
 const PALETAS = require('../branding/fundos.json').fundos.map(({ id, nome, tag, modo }) => ({ id, nome, tag, modo }));
 
-/* inicio.paleta: o que o "aparencia.json" guarda; inicio.atrasoAparencia: ms ate'
- * responder /aparencia; inicio.aparenciaFora: /aparencia nao responde (monitor fora) */
+/* inicio.paleta: o que o "aparencia.json" guarda; inicio.segurarAparencia: /aparencia so'
+ * responde depois de m.soltar(); inicio.aparenciaFora: /aparencia nao responde (monitor fora) */
 async function ligarMonitor(page, inicio) {
   const m = { mensageiros: 'desligado', celular: 'desligado', extra: {}, recebidos: [], corpos: [], instalados: ['modelo-a', 'modelo-b'],
-    paleta: 'serra', atrasoAparencia: 0, aparenciaFora: false };
+    paleta: 'serra', segurarAparencia: false, aparenciaFora: false };
   Object.assign(m, inicio);
+  const solto = new Promise((ok) => { m.soltar = ok; });
 
   await page.route(/^http:\/\/127\.0\.0\.1:899\d\//, async (rota) => {
     const pedido = rota.request();
@@ -72,7 +73,7 @@ async function ligarMonitor(page, inicio) {
     }
     if (url.port === '8990' && url.pathname === '/aparencia') {
       if (m.aparenciaFora) return rota.abort();
-      if (m.atrasoAparencia) await new Promise((r) => setTimeout(r, m.atrasoAparencia));
+      if (m.segurarAparencia) await solto;
       if (pedido.method() === 'POST') {
         const id = (m.corpos[m.corpos.length - 1].corpo || {}).paleta;
         if (!PALETAS.some((p) => p.id === id)) return rota.fulfill({ status: 400, headers: CORS, contentType: 'application/json', body: '{"error":"paleta desconhecida"}' });

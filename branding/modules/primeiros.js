@@ -23,7 +23,7 @@
 		{ t: 'O que é um modelo?', h:
 			'<p>O <b>modelo</b> é o cérebro da IA. É um arquivo grande, guardado no seu computador, que lê o que você escreve e responde.</p>' +
 			'<p>Por isso o download demora: são vários gigabytes. Mas só se baixa <b>uma vez</b>.</p>' +
-			'<p>Cada modelo tem o seu jeito: uns respondem mais rápido, outros escrevem com mais capricho. Depois você pode baixar outros na <b>Loja de Modelos</b> e trocar pelo topo da conversa.</p>' },
+			'<p>Cada modelo tem o seu jeito: uns respondem mais rápido, outros escrevem com mais capricho. Depois você pode baixar outros na <b>Loja de Modelos</b> e trocar no próprio campo de mensagem.</p>' },
 		{ t: 'A IA pode errar', h:
 			'<p>Ela escreve frases que <b>parecem certas</b>, mesmo quando estão erradas. Pode inventar nomes, datas, números e até leis.</p>' +
 			'<p>Como conferir:</p>' +

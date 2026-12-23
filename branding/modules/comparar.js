@@ -53,7 +53,7 @@
 			'.nous-cp-col.win{border-color:var(--nd-ok);box-shadow:0 0 0 1px var(--nd-ok) inset}' +
 			'.nous-cp-ch{padding:8px 10px;border-bottom:1px solid rgba(var(--nd-tom),.08);font-weight:700;color:var(--nd-texto-ouro);' +
 			'white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-			'.nous-cp-st{font-size:11px;font-weight:400;color:var(--nd-mut)}' +
+			'.nous-cp-st{font-size:12px;font-weight:400;color:var(--nd-mut)}' +
 			'.nous-cp-tx{flex:1;overflow:auto;padding:9px 10px;white-space:pre-wrap;line-height:1.5;font-size:12.5px;max-height:52vh}' +
 			'.nous-cp-ft{padding:7px 10px;border-top:1px solid rgba(var(--nd-tom),.08)}' +
 			'.nous-cp-tb{width:100%;border-collapse:collapse;font-size:12.5px}' +
@@ -121,10 +121,10 @@
 				'<div class="nous-cp-chips">' + chat.map(function (m) {
 					return '<span class="nous-cp-chip' + (escolhidos.indexOf(m) >= 0 ? ' on' : '') + '" data-m="' + esc(m) + '">' + esc(m) + '</span>';
 				}).join('') + '</div>' +
-				'<textarea id="nous-cp-q" placeholder="A pergunta que todos vao responder. Ex.: Explique juros compostos para uma criança de 10 anos."></textarea>' +
+				'<textarea id="nous-cp-q" placeholder="A pergunta que todos vão responder. Ex.: Explique juros compostos para uma criança de 10 anos."></textarea>' +
 				'<div class="nous-cp-row"><button class="nous-cp-btn" id="nous-cp-go" type="button">Comparar</button>' +
 				'<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="nous-cp-cego"' +
-				(cego ? ' checked' : '') + ' style="accent-color:var(--nous-acc)">As cegas (os nomes só aparecem depois do voto)</label>' +
+				(cego ? ' checked' : '') + ' style="accent-color:var(--nous-acc)">Às cegas (os nomes só aparecem depois do voto)</label>' +
 				'<span class="nous-cp-dim" id="nous-cp-msg"></span></div>';
 			box.querySelectorAll('.nous-cp-chip').forEach(function (c) {
 				c.addEventListener('click', function () {

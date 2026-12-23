@@ -1,5 +1,5 @@
 /* Fundos: a escolha guardada no Nous vale na tela, sem piscar; o fundo decide claro ou
- * escuro; e a pessoa troca pelo painel "Seu Nous" (secao Aparencia) e pelas licoes. */
+ * escuro; e a pessoa troca pela janela Fundos (painel "Seu Nous") e pelas licoes. */
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const { FUNDOS, TEMAS, tema, entrar } = require('./ajuda');
@@ -10,6 +10,11 @@ const [CLARO, ESCURO] = TEMAS;
 const variavel = (page, nome) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), nome);
 const atributo = (page) => page.evaluate(() => document.documentElement.getAttribute('data-nous-paleta'));
 const escuro = (page) => page.evaluate(() => document.documentElement.classList.contains('dark') && localStorage.theme === 'dark');
+async function abrirFundos(page) {
+  await page.locator('#nous-pn-aparencia .nous-fundo-abre').click();
+  await expect(page.locator('#nous-fundos')).toBeVisible();
+  return page.locator('#nous-fundos');
+}
 const cor = (id) => { const f = FUNDOS.find((x) => x.id === id); return f[f.modo].acc; };
 
 test('aplica o fundo guardado no Nous: paisagem, cores e modo', async ({ page }) => {
@@ -33,8 +38,9 @@ test('Serra fica sem atributo', async ({ page }) => {
 test('sem piscar: a ultima escolha vale antes do monitor responder', async ({ page }) => {
   /* o Nous diz mar, mas so' depois de 9 s: ate' la' vale a ultima escolha */
   await page.addInitScript(() => localStorage.setItem('nous-paleta', 'japao'));
-  await entrar(page, tema('japao'), { paleta: 'mar', atrasoAparencia: 9000 });
+  const m = await entrar(page, tema('japao'), { paleta: 'mar', segurarAparencia: true });
   expect(await atributo(page)).toBe('japao');
+  m.soltar();
   await expect.poll(() => atributo(page), { timeout: 15000 }).toBe('mar');
 });
 
@@ -44,10 +50,9 @@ test('monitor fora do ar: fica a ultima escolha e a tela abre', async ({ page })
   expect(await atributo(page)).toBe('aurora');
 });
 
-test('escolher no painel troca na hora e guarda no Nous', async ({ page }) => {
+test('escolher na janela Fundos troca na hora e guarda no Nous', async ({ page }) => {
   const m = await entrar(page, CLARO, {});
-  const sec = page.locator('#nous-pn-aparencia');
-  await sec.scrollIntoViewIfNeeded();
+  const sec = await abrirFundos(page);
   await expect(sec.locator('.nous-cor')).toHaveCount(11);
   await expect(sec.locator('.nous-cor[data-id="serra"]')).toHaveAttribute('aria-pressed', 'true');
   await page.evaluate(() => { window.__semRecarregar = 1; });
@@ -62,7 +67,7 @@ test('escolher no painel troca na hora e guarda no Nous', async ({ page }) => {
 
 test('teclado: Enter escolhe o fundo', async ({ page }) => {
   const m = await entrar(page, ESCURO, {});
-  await page.locator('#nous-pn-aparencia .nous-cor[data-id="praia"]').focus();
+  await (await abrirFundos(page)).locator('.nous-cor[data-id="praia"]').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('html')).toHaveAttribute('data-nous-paleta', 'praia');
   await expect.poll(() => m.paleta).toBe('praia');
@@ -100,7 +105,7 @@ test('paleta antiga guardada abre a Serra e avisa uma vez dos fundos', async ({ 
   await page.keyboard.press('Escape');
   await expect(aviso).toBeVisible({ timeout: 20000 });
   await aviso.getByRole('button', { name: 'Escolher o meu' }).click();
-  await expect(page.locator('#nous-pn-aparencia')).toBeInViewport();
+  await expect(page.locator('#nous-fundos')).toBeVisible();
   await page.reload();
   await expect(page.locator('#nous-pn')).toBeVisible({ timeout: 30000 });
   await page.waitForTimeout(4000);
@@ -111,7 +116,7 @@ test('paineis sem transparencia: liga, fica guardado e tira a paisagem de tras',
   await entrar(page, tema('mar'), {});
   const vidro = () => page.locator('#nous-pn').evaluate((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.backgroundImage]; });
   expect((await vidro())[1]).toContain('vidro-mar.webp');
-  await page.locator('#nous-pn-aparencia .nous-cores-sol input').check();
+  await (await abrirFundos(page)).locator('.nous-cores-sol input').check();
   expect(await vidro()).toEqual(['rgb(3, 43, 51)', 'none']);
   await page.reload();
   await expect(page.locator('#nous-pn')).toBeVisible({ timeout: 30000 });

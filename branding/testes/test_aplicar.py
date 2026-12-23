@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """apply_branding: as paisagens chegam ao Open WebUI e uma imagem nova reaplica tudo."""
 import importlib
+import json
 import os
 import sys
 import tempfile
@@ -46,6 +47,25 @@ class TestAplicar(unittest.TestCase):
             tem = set(os.listdir(os.path.join(self.pacote, d, "nous")))
             self.assertTrue({"serra.webp", "mini-vulcao.webp", "planeta.webp", "instrument.woff2", "molde.png"} <= tem, tem)
             self.assertNotIn("gerar", tem)
+
+    def test_versao_da_tela_igual_no_carregador_e_no_arquivo(self):
+        def versoes():
+            self.aplicar()
+            for d in ("static", os.path.join("frontend", "static")):
+                base = os.path.join(self.pacote, d)
+                with open(os.path.join(base, "nous", "versao.json"), encoding="utf-8") as f:
+                    servida = json.load(f)["versao"]
+                with open(os.path.join(base, "loader.js"), encoding="utf-8") as f:
+                    self.assertTrue(f.read().startswith("window.NOUS_VERSAO = '%s';" % servida))
+            return servida
+        antes = versoes()
+        self.assertEqual(antes, versoes())     # reaplicar o mesmo nao muda: ninguem recarrega a toa
+        nova = os.path.join(self.tmp.name, "nova.js")
+        with open(nova, "w", encoding="utf-8") as f:
+            f.write("/* mudou */")
+        modulos = self.ab._module_files
+        self.ab._module_files = lambda: modulos() + [nova]
+        self.assertNotEqual(antes, versoes())
 
     def test_marcador_muda_com_imagem_nova_e_cai_se_ela_sumir(self):
         dados = os.path.join(self.tmp.name, "dados")

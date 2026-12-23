@@ -31,14 +31,16 @@
     tudo continua abrindo no navegador (`NOUS_JANELA=0` também volta ao
     navegador). As DLLs do SDK do WebView2 (Microsoft, licença BSD) estão em
     `janela/lib`.
-- **Visual novo: 11 fundos, com vidro por cima** (painel **Seu Nous › Aparência** e
+- **Visual novo: 11 fundos, com vidro por cima** (no alto do painel **Seu Nous** e
   a lição "Escolha o fundo" dos Primeiros passos). Serra, Galáxia, Floresta,
   Cidade, Cyberpunk, Faroeste, Fundo do mar, Aurora boreal, Japão, Praia e Vulcão.
   A paisagem ocupa a tela, com menu, painel, conversa e janelas em vidro, e a
   coruja aparece dentro do astro de cada fundo.
-  - O fundo traz as próprias cores e decide se o Nous é claro ou escuro; o seletor
-    separado saiu. Pedir "tema escuro" ou "tema claro" no chat leva ao último fundo
-    daquele tipo que você usou.
+  - O fundo traz as próprias cores e decide se o Nous é claro ou escuro. Os botões
+    **Claro** e **Escuro**, no alto do painel, levam ao último fundo daquele tipo que
+    você usou; pedir "tema escuro" ou "tema claro" no chat faz o mesmo.
+  - **Trocar**, logo abaixo, abre a janela **Fundos** com os 11, separados em claros e
+    escuros. Com o painel fechado, o botão de sol embaixo da coruja abre a mesma janela.
   - Vale para o Nous inteiro: chat, Nous Code, página de ligar o celular, tela de
     carregamento, relatórios de pesquisa novos, terminal e barra de título.
   - **Painéis sem transparência**, em Aparência, tira o vidro. Liga sozinha quando os
@@ -49,11 +51,25 @@
   - As páginas do Open WebUI (Espaço de Trabalho, Notas, Administração, Calendário)
     também ficam em vidro e não passam mais por baixo do painel "Seu Nous".
   - As sugestões prontas embaixo do campo de texto saíram: mudavam a cada letra e
-    faziam o campo pular de lugar.
+    faziam o campo pular de lugar. A saudação e o campo também ficam parados quando a
+    pergunta passa de uma linha: o campo cresce só para baixo.
   - Substitui as sete paletas de cores. Quem tinha uma escolhida começa na Serra e
     recebe um aviso de onde trocar.
   - As imagens foram desenhadas por código (`branding/fundos/gerar`). As cores saem de
     `branding/fundos.json`, e `branding/gerar_paletas.py` gera as folhas de estilo.
+- **Auditoria de uso, tela por tela.**
+  - Todas as janelas: Esc fecha, o Tab não escapa para trás, o foco volta para o botão
+    de onde a pessoa veio, o "fechar" tem o mesmo tamanho e nada tem letra menor que 12 px.
+  - A tela percebe quando o Nous foi atualizado: parada na abertura, recarrega sozinha;
+    com algo escrito, só avisa. Antes, uma janela aberta seguia na versão antiga.
+  - A dica de boas-vindas não aparece mais por cima de uma janela aberta.
+  - Os avisos rápidos sobem para o topo e não cobrem mais o campo de mensagem.
+  - No celular, dentro da conversa, a coruja vai para a barra do topo; solta, ela tapava o
+    texto e o "Copiar" do código.
+  - Galeria: as ações da imagem funcionam por teclado e toque, o álbum é pedido numa caixa
+    do Nous, com os álbuns que já existem, e filtro vazio não diz mais que não há imagens.
+  - Nous Code: esconder a lateral desmontava a tela (o agente ia parar numa tira de
+    poucos pixels); botões e letras miúdos cresceram.
 - **Letra do próprio Nous** (Instrument Sans, licença OFL). Nenhuma tela busca letra
   na internet; antes, o chat e o Nous Code pediam ao Google ao abrir.
 - **Ícones de traço no lugar dos emojis** e **acentos** nos textos e nas mensagens de

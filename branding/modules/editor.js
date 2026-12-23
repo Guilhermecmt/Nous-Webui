@@ -9,7 +9,7 @@
 	'use strict';
 
 	var MON = window.NousUrl(8990);
-	var ov = null, view = null, vctx = null;
+	var ov = null, jan = null, view = null, vctx = null;
 	var base = null;            /* canvas com as edicoes destrutivas (corte, giro, fundo) */
 	var adj = null;             /* ajustes nao destrutivos */
 	var undo = [], redo = [];
@@ -54,14 +54,14 @@
 			'#nous-ed-side{width:250px;border-left:1px solid ' + g + '.2);padding:12px 14px;overflow-y:auto}' +
 			'#nous-ed-side h4{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--nous-acc-txt)}' +
 			'#nous-ed-side h4:first-child{margin-top:0}' +
-			'#nous-ed-side label{display:block;font-size:11px;opacity:.75;margin-top:6px}' +
+			'#nous-ed-side label{display:block;font-size:12px;opacity:.75;margin-top:6px}' +
 			'#nous-ed-side input[type=range]{width:100%;accent-color:var(--nous-acc)}' +
 			'#nous-ed-side select,#nous-ed-side input[type=number]{width:100%;box-sizing:border-box;padding:5px 7px;margin-top:3px;' +
 			'background:rgba(var(--nd-tom),.07);border:1px solid ' + g + '.28);border-radius:7px;color:var(--nd-txt);font-size:12px;color-scheme:var(--nd-esquema)}' +
 			'.nous-ed-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}' +
-			'#nous-ed-msg{font-size:11px;min-height:16px;margin-top:8px;opacity:.85}' +
+			'#nous-ed-msg{font-size:12px;min-height:16px;margin-top:8px;opacity:.85}' +
 			'#nous-ed-chip{position:fixed;z-index:9990;padding:4px 9px;border-radius:8px;border:1px solid ' + g + '.6);' +
-			'background:var(--nous-bg);color:var(--nous-acc-txt);font:600 11px var(--nous-letra);cursor:pointer;display:none}' +
+			'background:var(--nous-bg);color:var(--nous-acc-txt);font:600 12px var(--nous-letra);cursor:pointer;display:none}' +
 			'@media (max-width:760px){#nous-ed-mid{flex-direction:column}#nous-ed-side{width:auto;border-left:0;' +
 			'border-top:1px solid ' + g + '.2);max-height:40vh}}';
 		var st = document.createElement('style');
@@ -80,35 +80,35 @@
 		ov.innerHTML =
 			'<div id="nous-ed-top"><span class="t">' + NousIcone('img') + ' Editor de fotos</span>' +
 			'<label class="nous-ed-b">Abrir...<input id="nous-ed-file" type="file" accept="image/*" style="display:none"></label>' +
-			'<button class="nous-ed-b" data-a="undo" title="Desfazer (Ctrl+Z)">↶</button>' +
-			'<button class="nous-ed-b" data-a="redo" title="Refazer (Ctrl+Y)">↷</button>' +
+			'<button class="nous-ed-b" data-a="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button>' +
+			'<button class="nous-ed-b" data-a="redo" title="Refazer (Ctrl+Y)" aria-label="Refazer">↷</button>' +
 			'<span class="sp"></span>' +
 			'<button class="nous-ed-b" data-a="copy">Copiar</button>' +
 			'<button class="nous-ed-b main" data-a="png">Baixar PNG</button>' +
 			'<button class="nous-ed-b main" data-a="jpg">Baixar JPG</button>' +
-			'<button class="nous-ed-b" data-a="close" title="Fechar (Esc)">✕</button></div>' +
+			'<button class="nous-ed-b" data-a="close" title="Fechar (Esc)" aria-label="Fechar">✕</button></div>' +
 			'<div id="nous-ed-mid"><div id="nous-ed-stage"><canvas id="nous-ed-view"></canvas>' +
-			'<div id="nous-ed-drop">Arraste uma imagem para ca, cole com Ctrl+V<br>ou clique em <b>Abrir...</b></div></div>' +
+			'<div id="nous-ed-drop"><span>Arraste uma imagem para cá, cole com Ctrl+V<br>ou clique em <b>Abrir...</b></span></div></div>' +
 			'<div id="nous-ed-side">' +
 			'<h4>Diga o que fazer</h4>' +
-			'<input id="nous-ed-say" placeholder="ex.: tira o fundo e deixa mais claro" ' +
+			'<input id="nous-ed-say" aria-label="Diga o que fazer" placeholder="ex.: tira o fundo e deixa mais claro" ' +
 			'style="width:100%;box-sizing:border-box;padding:6px 8px;background:rgba(var(--nd-tom),.07);border:1px solid rgba(var(--nous-acc-rgb),.28);' +
 			'border-radius:7px;color:var(--nd-txt);font-size:12px;outline:none">' +
 			'<button class="nous-ed-b" data-a="say" style="width:100%;margin-top:5px">Fazer</button>' +
 			'<h4>Recortar e girar</h4>' +
 			'<div class="nous-ed-grid"><button class="nous-ed-b" data-a="crop">' + NousIcone('tesoura') + ' Cortar</button>' +
-			'<select id="nous-ed-asp"><option value="0">Livre</option><option value="1">1:1</option>' +
+			'<select id="nous-ed-asp" aria-label="Proporção do corte"><option value="0">Livre</option><option value="1">1:1</option>' +
 			'<option value="1.3333">4:3</option><option value="1.7778">16:9</option><option value="0.5625">9:16</option></select>' +
 			'<button class="nous-ed-b" data-a="rotl">⟲ 90°</button><button class="nous-ed-b" data-a="rotr">⟳ 90°</button>' +
 			'<button class="nous-ed-b" data-a="fliph">⇋ Espelhar</button><button class="nous-ed-b" data-a="flipv">⇵ Inverter</button></div>' +
 			'<button class="nous-ed-b" data-a="cropok" style="width:100%;margin-top:5px;display:none">Aplicar corte</button>' +
 			'<h4>Luz e cor</h4>' +
-			'<label>Brilho <span data-v="brilho"></span></label><input type="range" min="30" max="200" data-k="brilho">' +
-			'<label>Contraste <span data-v="contraste"></span></label><input type="range" min="30" max="200" data-k="contraste">' +
-			'<label>Saturação <span data-v="saturacao"></span></label><input type="range" min="0" max="250" data-k="saturacao">' +
-			'<label>Temperatura <span data-v="temperatura"></span></label><input type="range" min="-50" max="50" data-k="temperatura">' +
-			'<label>Desfoque <span data-v="desfoque"></span></label><input type="range" min="0" max="20" data-k="desfoque">' +
-			'<label>Filtro</label><select id="nous-ed-flt">' + filtros + '</select>' +
+			'<label>Brilho <span data-v="brilho"></span></label><input type="range" min="30" max="200" data-k="brilho" aria-label="Brilho">' +
+			'<label>Contraste <span data-v="contraste"></span></label><input type="range" min="30" max="200" data-k="contraste" aria-label="Contraste">' +
+			'<label>Saturação <span data-v="saturacao"></span></label><input type="range" min="0" max="250" data-k="saturacao" aria-label="Saturação">' +
+			'<label>Temperatura <span data-v="temperatura"></span></label><input type="range" min="-50" max="50" data-k="temperatura" aria-label="Temperatura">' +
+			'<label>Desfoque <span data-v="desfoque"></span></label><input type="range" min="0" max="20" data-k="desfoque" aria-label="Desfoque">' +
+			'<label for="nous-ed-flt">Filtro</label><select id="nous-ed-flt">' + filtros + '</select>' +
 			'<button class="nous-ed-b" data-a="reset" style="width:100%;margin-top:8px">Zerar ajustes</button>' +
 			'<h4>Inteligência artificial</h4>' +
 			'<button class="nous-ed-b" data-a="rembg" style="width:100%">' + NousIcone('varinha') + ' Remover fundo</button>' +
@@ -118,6 +118,7 @@
 			'<button class="nous-ed-b" data-a="resize" style="width:100%;margin-top:5px">Redimensionar</button>' +
 			'<div id="nous-ed-msg"></div></div></div>';
 		document.body.appendChild(ov);
+		jan = window.NousUI.janela(ov, { titulo: 'Editor de fotos', esc: function () { if (crop) { setCrop(false); render(); } else close(); } });
 		view = ov.querySelector('#nous-ed-view');
 		view.width = view.height = 0;  /* sem imagem: nada de caixa vazia 300x150 */
 		vctx = view.getContext('2d');
@@ -166,9 +167,10 @@
 	function open() {
 		build();
 		ov.classList.remove('nous-hidden');
+		jan.abriu();
 		if (!base) { adj = clone(ADJ0); syncControls(); }
 	}
-	function close() { ov.classList.add('nous-hidden'); setCrop(false); }
+	function close() { ov.classList.add('nous-hidden'); setCrop(false); jan.fechou(); }
 	function isOpen() { return ov && !ov.classList.contains('nous-hidden'); }
 	function msg(t, bad) {
 		var m = ov.querySelector('#nous-ed-msg');
@@ -224,8 +226,7 @@
 
 	function onKey(e) {
 		if (!isOpen()) return;
-		if (e.key === 'Escape') { if (crop) { setCrop(false); render(); } else close(); }
-		else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); action('undo'); }
+		if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); action('undo'); }
 		else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); action('redo'); }
 		else if (e.key === 'Enter' && crop) action('cropok');
 	}

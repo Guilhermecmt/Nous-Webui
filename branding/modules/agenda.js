@@ -13,7 +13,7 @@
 	var UI = window.NousUI || {};
 	var esc = UI.esc || function (s) { return String(s || ''); };
 	var uid = null;
-	var ov = null, tab = 'hoje', calMonth = null, calDay = null, editNote = null, editEv = null;
+	var ov = null, jan = null, tab = 'hoje', calMonth = null, calDay = null, editNote = null, editEv = null;
 	var DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 	var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho',
 		'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -106,8 +106,8 @@
 			'.nous-ag-main{flex:1;min-width:0}' +
 			'.nous-ag-tt{font-weight:600;font-size:13px;word-wrap:break-word}' +
 			'.nous-ag-sub{font-size:12px;opacity:.85;margin-top:2px;white-space:pre-wrap;word-wrap:break-word}' +
-			'.nous-ag-act{background:none;border:none;color:var(--nd-mut);cursor:pointer;font-size:13px;padding:0 3px}' +
-			'.nous-ag-act:hover{color:var(--nous-acc-txt)}' +
+			'.nous-ag-act{min-width:28px;min-height:28px;background:none;border:none;border-radius:7px;color:var(--nd-mut);cursor:pointer;font-size:14px;padding:0 4px}' +
+			'.nous-ag-act:hover{color:var(--nous-acc-txt);background:rgba(var(--nd-tom),.08)}' +
 			'.nous-ag-empty{opacity:.85;text-align:center;padding:18px 8px;font-size:12px;line-height:1.5}' +
 			'.nous-ag-form{background:rgba(var(--nd-tom),.03);border:1px solid ' + g + '.2);border-radius:10px;' +
 			'padding:10px;margin-bottom:10px}' +
@@ -122,10 +122,10 @@
 			'background:' + g + '.18);color:var(--nous-acc-txt);font-weight:600;font-size:12px}' +
 			'.nous-ag-btn:hover{background:' + g + '.32)}' +
 			'.nous-ag-btn.ghost{background:transparent}' +
-			'.nous-ag-msg{font-size:11px;margin-top:6px;opacity:.8}.nous-ag-bad{color:var(--nd-perigo);opacity:1}' +
+			'.nous-ag-msg{font-size:12px;margin-top:6px;opacity:.8}.nous-ag-bad{color:var(--nd-perigo);opacity:1}' +
 			'.nous-ag-hint{font-size:12px;opacity:.85;line-height:1.5;margin:4px 0 8px}' +
 			'.nous-ag-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px}' +
-			'.nous-ag-cal div{text-align:center;font-size:11px;opacity:.8;padding:2px 0}' +
+			'.nous-ag-cal div{text-align:center;font-size:12px;opacity:.8;padding:2px 0}' +
 			'.nous-ag-cal button{position:relative;height:38px;border:1px solid rgba(var(--nd-tom),.06);' +
 			'border-radius:7px;background:rgba(var(--nd-tom),.03);color:var(--nd-txt);cursor:pointer;font-size:12px}' +
 			'.nous-ag-cal button.out{opacity:.5}.nous-ag-cal button.today{border-color:var(--nous-acc);color:var(--nous-acc-txt)}' +
@@ -137,7 +137,7 @@
 			'.nous-ag-list{opacity:.9}.nous-ag-chk{display:flex;gap:6px;align-items:center;cursor:pointer;margin:2px 0}' +
 			'.nous-ag-chk.on{text-decoration:line-through;opacity:.75}.nous-ag-chk input{accent-color:var(--nous-acc);margin:0}' +
 			'#nous-ag-gear{background:none;border:none;color:var(--nd-mut);cursor:pointer;font-size:16px}#nous-ag-gear:hover{color:var(--nous-acc-txt)}' +
-			'.nous-ag-tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:9px;' +
+			'.nous-ag-tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:9px;' +
 			'background:' + g + '.18);color:var(--nous-acc-txt);margin-left:5px;font-weight:600}' +
 			'#nous-ag-toasts{position:fixed;top:16px;right:16px;z-index:10002;display:flex;flex-direction:column;gap:8px;' +
 			'font-family:var(--nous-letra)}' +
@@ -179,6 +179,7 @@
 			}).join('') +
 			'</div><div id="nous-ag-body"></div></div>';
 		document.body.appendChild(ov);
+		jan = window.NousUI.janela(ov.firstChild, { titulo: 'Agenda', esc: close });
 		ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
 		ov.querySelector('#nous-ag-close').addEventListener('click', close);
 		ov.querySelector('#nous-ag-gear').addEventListener('click', function () { show('avisos'); });
@@ -192,10 +193,11 @@
 			uid = id;
 			build();
 			ov.classList.remove('nous-hidden');
+			jan.abriu();
 			show(which || tab);
 		});
 	}
-	function close() { if (ov) ov.classList.add('nous-hidden'); }
+	function close() { if (ov) { ov.classList.add('nous-hidden'); jan.fechou(); } }
 
 	function show(which) {
 		tab = which === 'avisos' ? tab : which;
@@ -326,7 +328,7 @@
 		t.setMinutes(0);
 		return '<div class="nous-ag-form"><div class="nous-ag-row">' +
 			'<input id="nous-ag-qt" placeholder="Novo lembrete (ex.: pagar a luz)">' +
-			'<input id="nous-ag-qw" type="datetime-local" value="' + localInput(t.getTime() / 1000) + '" style="flex:.8"></div>' +
+			'<input id="nous-ag-qw" aria-label="Quando avisar" type="datetime-local" value="' + localInput(t.getTime() / 1000) + '" style="flex:.8"></div>' +
 			'<button class="nous-ag-btn" id="nous-ag-qb" type="button">Adicionar lembrete</button>' +
 			'<span class="nous-ag-msg" id="nous-ag-qm"></span></div>';
 	}
@@ -649,7 +651,7 @@
 			cals.forEach(function (c) {
 				html += '<div class="nous-ag-chk" style="justify-content:space-between"><label style="display:flex;gap:6px;align-items:center;flex:1">' +
 					'<input type="checkbox" data-dcal="' + c.id + '"' + (c.enabled ? ' checked' : '') + '> ' + esc(c.name) + '</label>' +
-					'<label title="Calendário padrão para compromissos novos" style="font-size:11px;opacity:.7"><input type="radio" name="nous-dv-def" data-ddef="' + c.id + '"' +
+					'<label title="Calendário padrão para compromissos novos" style="font-size:12px;opacity:.7"><input type="radio" name="nous-dv-def" data-ddef="' + c.id + '"' +
 					(c.is_default ? ' checked' : '') + '></label></div>' +
 					(c.last_error ? '<div class="nous-ag-sub nous-ag-bad">' + esc(c.last_error) + '</div>' : '');
 			});
@@ -831,7 +833,7 @@
 			f.text().then(function (txt) {
 				return api('POST', '/ics/import', { ics: txt });
 			}).then(function (d) {
-				window.NousUI.aviso(d.imported + ' compromisso(s) importado(s).');
+				window.NousUI.aviso(window.NousUI.qtd(d.imported, 'compromisso importado.', 'compromissos importados.'));
 				renderCal(box);
 			}).catch(function (err) { window.NousUI.aviso('Não consegui importar: ' + err.message); });
 		});

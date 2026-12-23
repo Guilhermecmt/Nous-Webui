@@ -27,14 +27,14 @@
 			'#nous-pdf-head span{flex:1;font-weight:700;font-size:15px;color:var(--nd-texto-ouro)}' +
 			'#nous-pdf-body{overflow-y:auto;padding:12px 16px 16px}' +
 			'.nous-pdf-h{font-size:13px;font-weight:600;color:var(--nd-texto-ouro);margin:14px 0 6px}' +
-			'.nous-pdf-f{display:flex;gap:8px;align-items:center;margin-bottom:6px}.nous-pdf-f label{width:38%;font-size:11px;color:var(--nd-mut);word-wrap:break-word}' +
+			'.nous-pdf-f{display:flex;gap:8px;align-items:center;margin-bottom:6px}.nous-pdf-f label{width:38%;font-size:12px;color:var(--nd-mut);word-wrap:break-word}' +
 			'.nous-pdf-f input,.nous-pdf-f select,.nous-pdf-sel{flex:1;box-sizing:border-box;padding:6px 8px;background:rgba(var(--nd-tom),.07);' +
 			'border:1px solid ' + g + '.28);border-radius:7px;color:var(--nd-txt);font-size:12px;outline:none;color-scheme:var(--nd-esquema)}' +
 			'.nous-pdf-f input[type=checkbox]{flex:0;accent-color:var(--nous-acc)}' +
 			'.nous-pdf-btn{padding:6px 12px;border:1px solid ' + g + '.45);border-radius:8px;cursor:pointer;background:' + g + '.18);' +
 			'color:var(--nd-texto-ouro);font-weight:600;font-size:12px;margin:3px 5px 3px 0}.nous-pdf-btn:hover{background:' + g + '.32)}' +
 			'.nous-pdf-btn.ghost{background:transparent}.nous-pdf-btn:disabled{opacity:.4}' +
-			'.nous-pdf-hint{font-size:11px;color:var(--nd-mut);line-height:1.5;margin:4px 0 8px}.nous-pdf-msg{font-size:11px}.nous-pdf-bad{color:var(--nd-perigo)}' +
+			'.nous-pdf-hint{font-size:12px;color:var(--nd-mut);line-height:1.5;margin:4px 0 8px}.nous-pdf-msg{font-size:12px}.nous-pdf-bad{color:var(--nd-perigo)}' +
 			'#nous-pdf-pad{width:100%;height:140px;background:#fff;border:1px solid ' + g + '.45);box-sizing:border-box;border-radius:8px;touch-action:none;cursor:crosshair;display:block}' +
 			'#nous-pdf-sigimg{max-height:70px;background:#fff;border-radius:6px;padding:4px}';
 		var st = document.createElement('style');
@@ -92,8 +92,8 @@
 
 	function renderForm() {
 		var flds = info.fields.filter(function (f) { return f.type !== 'signature'; });
-		var html = '<div style="font-weight:700">' + esc(pdfName) + '.pdf</div><div class="nous-pdf-hint">' + info.pages + ' página(s) · ' +
-			flds.length + ' campo(s) preenchível(is)</div>';
+		var html = '<div style="font-weight:700">' + esc(pdfName) + '.pdf</div><div class="nous-pdf-hint">' + window.NousUI.qtd(info.pages, 'página', 'páginas') + ' · ' +
+			window.NousUI.qtd(flds.length, 'campo para preencher', 'campos para preencher') + '</div>';
 		if (!flds.length) html += '<div class="nous-pdf-hint">Este PDF não tem campos preenchíveis. Você ainda pode assiná-lo.</div>';
 		else html += '<button class="nous-pdf-btn ghost" id="nous-pdf-auto" type="button">' + NousIcone('varinha') + ' Preencher com o que o Nous sabe de mim</button>' +
 			'<span class="nous-pdf-msg" id="nous-pdf-am"></span>';
@@ -145,7 +145,7 @@
 						var el = body().querySelector('[data-i="' + i + '"]');
 						if (el && d.values[f.name] && !el.value && !el.disabled) { el.value = d.values[f.name]; el.style.borderColor = 'var(--nous-acc)'; n++; }
 					});
-					m.textContent = n ? ' ' + n + ' campo(s) sugerido(s), em dourado. Confira antes de gerar.' : ' Nada que eu saiba combina com estes campos.';
+					m.textContent = n ? ' ' + window.NousUI.qtd(n, 'campo sugerido', 'campos sugeridos') + ', em destaque. Confira antes de gerar.' : ' Nada que eu saiba combina com estes campos.';
 				}).catch(function (e) { m.innerHTML = ' <span class="nous-pdf-bad">' + esc(e.message) + '</span>'; });
 		});
 	}

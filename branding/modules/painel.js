@@ -52,7 +52,7 @@
 		return '<svg class="' + (cls || 'nous-pn-ic') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICON[nome] + '</svg>';
 	}
 
-	var el = null, alca = null, aberto = null, uid = null, conteudo = null;
+	var el = null, alca = null, alcaFundo = null, aberto = null, uid = null, conteudo = null;
 	var stats = null, mems = null, agenda = null, nomeConta = '';
 
 	function ler(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
@@ -79,7 +79,7 @@
 			'.nous-pn-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}' +
 
 			/* cabecalho: a coruja no anel */
-			'#nous-pn-head{display:grid;grid-template-columns:55px 1fr auto;gap:13px;align-items:center;padding:21px 13px 21px 21px}' +
+			'#nous-pn-head{display:grid;grid-template-columns:55px 1fr auto;gap:13px;align-items:center;padding:18px 13px 14px 21px}' +
 			'.nous-pn-anel{position:relative;display:block;width:55px;height:55px}' +
 			'.nous-pn-anel svg{position:absolute;inset:0;transform:rotate(-90deg)}' +
 			'.nous-pn-anel circle{fill:none;stroke-width:2.5}' +
@@ -90,16 +90,18 @@
 			'#nous-pn-titulo{margin:0;font:600 21px/1.15 var(--nous-letra);letter-spacing:-.02em;color:var(--pn-txt)}' +
 			'#nous-pn-estado{font-size:12.5px;line-height:1.45;color:var(--pn-mut);margin-top:5px;font-variant-numeric:tabular-nums}' +
 			'#nous-pn-estado b{font-weight:600;color:var(--pn-txt)}' +
-			'#nous-pn-liberar{margin-top:5px;padding:0!important;font-size:12.5px!important;font-weight:600!important;color:var(--pn-ouro2)!important;text-decoration:underline;text-underline-offset:3px}' +
+			/* nome comprido de modelo fica numa linha so' (inteiro no title) */
+			'#nous-pn-estado .m{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nous-pn-head>div{min-width:0}' +
+			'#nous-pn-liberar{margin-top:5px;padding:0!important;font-size:12.5px!important;font-weight:600!important;color:var(--pn-ouro2)!important;text-decoration:underline;text-underline-offset:3px;min-height:26px}' +
 			'.nous-pn-acoes{display:flex;flex-direction:column;gap:2px;align-self:start}' +
 			'.nous-pn-acoes button{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;color:var(--pn-mut)!important}' +
 			'.nous-pn-acoes button:hover{background:var(--pn-alto);color:var(--pn-ouro2)!important}' +
 
 			/* secoes */
 			'.nous-pn-sec{padding:13px 21px 21px;border-top:1px solid var(--pn-linha)}' +
-			'.nous-pn-sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}' +
+			'.nous-pn-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}' +
 			'.nous-pn-sec-h h3{margin:0;font-size:13.5px;font-weight:600;color:var(--pn-txt)}' +
-			'.nous-pn-sec-h button{font-size:12.5px!important;color:var(--pn-ouro2)!important;padding:0!important}' +
+			'.nous-pn-sec-h button{font-size:12.5px!important;color:var(--pn-ouro2)!important;padding:0 6px!important;margin-right:-6px;min-height:28px}' +
 			'.nous-pn-sec-h button:hover{text-decoration:underline;text-underline-offset:3px}' +
 			'.nous-pn-vazio{font-size:13px;color:var(--pn-mut);line-height:1.5}' +
 
@@ -125,6 +127,9 @@
 			'.nous-pn-fatos li{position:relative;padding:4px 0 4px 13px;font-size:13.5px;line-height:1.45}' +
 			'.nous-pn-fatos li::before{content:"";position:absolute;left:0;top:12px;width:5px;height:5px;border-radius:50%;background:var(--nous-sec)}' +
 
+			/* ate' a resposta chegar, o lugar fica guardado: as ferramentas nao descem sob o mouse */
+			'#nous-pn-hoje .corpo:empty{min-height:56px}#nous-pn-mem .corpo:empty{min-height:84px}' +
+
 			/* ferramentas */
 			'#nous-pn-ferr .grade{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}' +
 			'#nous-pn-ferr .grade button{display:flex;align-items:center;gap:8px;padding:6px 8px!important;border-radius:8px;text-align:left;font-size:13px!important;line-height:1.3}' +
@@ -135,11 +140,32 @@
 			'#nous-pn-alca{position:fixed;right:13px;top:68px;z-index:39;width:44px;height:44px;border-radius:50%;border:0;padding:0;cursor:pointer;' +
 			'background:var(--pn-bg);box-shadow:0 5px 21px rgba(0,0,0,.18)}' +
 			'#nous-pn-alca .nous-pn-anel{width:44px;height:44px}#nous-pn-alca .nous-pn-anel i{width:16px;height:26px}' +
-			'#nous-pn-alca.nous-pn-off{display:none}' +
+			/* celular, dentro da conversa: solta ali ela tapava o texto e o "Copiar" do codigo. Sobe para a
+			 * barra do topo, ao lado de "nova conversa"; a ajuda (?) fica para a tela inicial */
+			'@media (max-width:767px){body:has(#chat-context-menu-button) #nous-pn-alca{top:8px;right:80px;width:38px;height:38px;box-shadow:none}' +
+			'body:has(#chat-context-menu-button) #nous-pn-alca .nous-pn-anel{width:38px;height:38px}' +
+			'body:has(#chat-context-menu-button) #nous-pn-alca .nous-pn-anel i{width:14px;height:22px}' +
+			'nav div:has(> div > div > #chat-context-menu-button),nav div:has(> div > #chat-context-menu-button){min-width:0}' +
+			'nav .flex-1:has(#chat-context-menu-button){margin-right:52px}' +
+			'body:has(#chat-context-menu-button) #nous-pp-aj{display:none}}' +
+			'#nous-pn-alca.nous-pn-off,#nous-fundo-alca.nous-pn-off{display:none}' +
+			'#nous-fundo-alca{position:fixed;right:13px;top:120px;z-index:39;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;' +
+			'border:0;padding:0;cursor:pointer;color:var(--pn-ouro2);background:var(--pn-bg);box-shadow:0 5px 21px rgba(0,0,0,.18)}' +
+			'#nous-fundo-alca:focus-visible{outline:2px solid var(--pn-ouro);outline-offset:2px}' +
+			/* no celular o lugar e' do "?" e a coruja abre o painel, que tem os mesmos botoes */
+			'@media (max-width:767px){#nous-fundo-alca{display:none}}' +
+
+			/* aparencia: claro, escuro e o fundo em uso */
+			'#nous-pn-aparencia .nous-fundo-abre{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:8px;padding:5px 12px 5px 5px!important;' +
+			'border:1px solid var(--pn-linha)!important;border-radius:12px;text-align:left;font-size:13px!important}' +
+			'#nous-pn-aparencia .nous-fundo-abre:hover{background:var(--pn-alto)}' +
+			'#nous-pn-aparencia .mini{width:52px;height:32px;flex:none;border-radius:8px;background:var(--nous-ceu) var(--nous-mini) center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}' +
+			'#nous-pn-aparencia .t{flex:1;min-width:0}#nous-pn-aparencia .t b{font-weight:600}#nous-pn-aparencia .v{color:var(--pn-ouro2);font-weight:600}' +
 
 			/* o chat abre espaco para o painel (so' em tela larga) */
 			'body.nous-pn-fixo #chat-container,body.nous-pn-fixo .nous-pn-conteudo{padding-right:var(--pn-w)!important}' +
-			'body.nous-pn-fixo #nous-mem-panel{right:calc(var(--pn-w) + 13px)!important;bottom:21px!important}' +
+			/* pelo alto: embaixo ele tapava o campo de mensagem da conversa */
+			'body.nous-pn-fixo #nous-mem-panel{right:calc(var(--pn-w) + 13px)!important;top:60px;bottom:auto!important;max-height:min(520px,calc(100dvh - 190px))}' +
 			/* o que o painel substitui */
 			'body.nous-pn-on #nous-monitor,body.nous-pn-on #nous-mem-btn,' +
 			'body.nous-pn-on #temporary-chat-button,body.nous-pn-on .nous-pn-def-velho{display:none!important}' +
@@ -176,6 +202,11 @@
 				'<button id="nous-pn-liberar" type="button" hidden>Liberar a placa de vídeo</button></div>' +
 				'<div class="nous-pn-acoes"><button id="nous-pn-fechar" type="button" aria-label="Fechar o painel" title="Fechar o painel">' + svg('fechar') + '</button></div>' +
 			'</div>' +
+			/* logo no alto: era o ultimo bloco, abaixo de 15 ferramentas, e ninguem achava */
+			'<section class="nous-pn-sec" id="nous-pn-aparencia" aria-label="Aparência" style="border-top:0;padding-top:0;padding-bottom:13px">' +
+				'<div class="modo"></div>' +
+				'<button type="button" class="nous-fundo-abre" aria-haspopup="dialog"><span class="mini" aria-hidden="true"></span>' +
+				'<span class="t">Fundo: <b></b></span><span class="v">Trocar</span></button></section>' +
 			'<div class="nous-pn-sec" style="border-top:0;padding-top:0">' +
 				'<button id="nous-pn-priv" type="button" role="switch" aria-checked="false">' + svg('olho') +
 				'<span><span class="t">Conversa privada</span><br><span class="s">Não fica no histórico nem vira memória</span></span>' +
@@ -185,11 +216,13 @@
 				'<button type="button" data-abre="nous-agenda-open">Abrir agenda</button></div><div class="corpo"></div></section>' +
 			'<section class="nous-pn-sec" id="nous-pn-mem"><div class="nous-pn-sec-h"><h3>O que eu sei de você</h3>' +
 				'<button type="button" id="nous-pn-mem-ver">Ver e editar</button></div><div class="corpo"></div></section>' +
-			'<section class="nous-pn-sec" id="nous-pn-ferr"><div class="nous-pn-sec-h"><h3>Ferramentas</h3></div><div class="grade"></div></section>' +
-			'<section class="nous-pn-sec" id="nous-pn-aparencia"><div class="nous-pn-sec-h"><h3>Aparência</h3></div><div class="corpo"></div></section>';
+			'<section class="nous-pn-sec" id="nous-pn-ferr"><div class="nous-pn-sec-h"><h3>Ferramentas</h3></div><div class="grade"></div></section>';
 		document.body.appendChild(el);
-		/* o seletor de fundo e' do nous-loader.js (NousPaleta) */
-		if (window.NousPaleta) window.NousPaleta.seletor(el.querySelector('#nous-pn-aparencia .corpo'));
+		/* claro, escuro e a janela dos fundos sao do nous-loader.js (NousPaleta) */
+		window.NousPaleta.interruptor(el.querySelector('#nous-pn-aparencia .modo'));
+		el.querySelector('.nous-fundo-abre').addEventListener('click', window.NousPaleta.abrir);
+		window.addEventListener('nous-paleta', pintarFundo);
+		pintarFundo();
 
 		el.querySelector('#nous-pn-fechar').addEventListener('click', function () { abrir(false, true); });
 		el.querySelector('#nous-pn-liberar').addEventListener('click', liberar);
@@ -216,6 +249,17 @@
 		alca.addEventListener('click', function () { abrir(true, true); });
 		document.body.appendChild(alca);
 
+		/* com o painel fechado, o atalho dos fundos fica embaixo da coruja */
+		alcaFundo = document.createElement('button');
+		alcaFundo.id = 'nous-fundo-alca';
+		alcaFundo.type = 'button';
+		alcaFundo.setAttribute('aria-label', 'Claro, escuro e fundos');
+		alcaFundo.setAttribute('aria-haspopup', 'dialog');
+		alcaFundo.title = 'Claro, escuro e fundos';
+		alcaFundo.innerHTML = window.NousIcone('sol', 'nous-pn-ic');
+		alcaFundo.addEventListener('click', window.NousPaleta.abrir);
+		document.body.appendChild(alcaFundo);
+
 		/* clique fora fecha a gaveta (tela estreita) */
 		document.addEventListener('mousedown', function (e) {
 			if (largo() || !aberto) return;
@@ -225,12 +269,17 @@
 		pintarFerr();
 	}
 
+	function pintarFundo() {
+		el.querySelector('.nous-fundo-abre b').textContent = window.NousPaleta.nome(window.NousPaleta.atual());
+	}
+
 	/* ------------------------------------------------------------ abrir/fechar */
 	function abrir(sim, escolhido) {
 		aberto = !!sim;
 		if (escolhido) gravar('nous-pn', aberto ? '1' : '0');
 		el.classList.toggle('nous-pn-off', !aberto);
 		alca.classList.toggle('nous-pn-off', aberto);
+		alcaFundo.classList.toggle('nous-pn-off', aberto);
 		document.body.classList.toggle('nous-pn-fixo', aberto && largo());
 		if (aberto) { carregarListas(); if (escolhido) el.querySelector('#nous-pn-fechar').focus(); }
 	}
@@ -274,7 +323,7 @@
 		var uso = gb(g.ded_used) + ' de ' + gb(g.ded_total) + ' GB em uso';
 		if (ms.length) {
 			var m = ms[0];
-			est.innerHTML = '<b>' + esc(m.name) + ' pronto</b><br>' + minutos(m.seconds_left) + ' da memória';
+			est.innerHTML = '<b class="m" title="' + esc(m.name) + '">' + esc(m.name) + '</b><span title="Sem uso, ele sai da placa de vídeo e volta sozinho na próxima pergunta">Pronto, ' + minutos(m.seconds_left) + '</span>';
 			lib.hidden = false;
 		} else {
 			est.innerHTML = '<b>Descansando</b><br>' + uso;
@@ -504,6 +553,7 @@
 			/* volta da tela /auth (entrada automatica) com o estado de antes */
 			el.classList.toggle('nous-pn-off', !aberto);
 			alca.classList.toggle('nous-pn-off', aberto);
+			alcaFundo.classList.toggle('nous-pn-off', aberto);
 			document.body.classList.toggle('nous-pn-fixo', aberto && largo());
 		}
 		marcarConteudo();
@@ -522,15 +572,8 @@
 	});
 
 	window.NousPainel = { abrir: function () { if (el) abrir(true, true); }, recarregar: carregarListas,
-		/* abre o painel ja' na secao Aparencia (menu "?" > Fundo do Nous) */
-		aparencia: function () {
-			if (!el) return;
-			abrir(true, true);
-			var s = el.querySelector('#nous-pn-aparencia');
-			if (s && s.scrollIntoView) s.scrollIntoView({ block: 'start' });
-			var b = s && (s.querySelector('.nous-cor[aria-pressed="true"]') || s.querySelector('.nous-cor'));
-			if (b) b.focus();
-		} };
+		/* a janela dos fundos (menu "?" > Fundo do Nous) */
+		aparencia: function () { window.NousPaleta.abrir(); } };
 
 	function start() {
 		injectStyle();

@@ -63,17 +63,17 @@
 			'box-shadow:0 16px 48px var(--nd-sombra);overflow:hidden}' +
 			'#nous-em-head{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}' +
 			'#nous-em-head span{flex:1;font-weight:700;font-size:15px;color:var(--nd-texto-ouro)}' +
-			'#nous-em-acc{background:rgba(var(--nd-tom),.07);border:1px solid ' + g + '.3);border-radius:7px;color:var(--nd-txt);font-size:11px;padding:3px 6px;color-scheme:var(--nd-esquema)}' +
+			'#nous-em-acc{background:rgba(var(--nd-tom),.07);border:1px solid ' + g + '.3);border-radius:7px;color:var(--nd-txt);font-size:12px;padding:3px 6px;color-scheme:var(--nd-esquema)}' +
 			'#nous-em-tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid ' + g + '.15);flex-wrap:wrap}' +
 			'.nous-em-tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--nd-mut);padding:8px 9px;cursor:pointer;font-size:12px;font-weight:600}' +
 			'.nous-em-tab.on{color:var(--nd-texto-ouro);border-bottom-color:var(--nous-acc)}' +
-			'.nous-em-badge{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:var(--nous-det);color:var(--nous-on-det);font-size:10px}' +
+			'.nous-em-badge{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:var(--nous-det);color:var(--nous-on-det);font-size:12px}' +
 			'#nous-em-body{flex:1;overflow-y:auto;padding:12px 16px 16px}' +
 			'.nous-em-row{padding:8px 9px;border-radius:9px;background:rgba(var(--nd-tom),.04);margin-bottom:5px;cursor:pointer}' +
 			'.nous-em-row:hover{background:' + g + '.08)}.nous-em-row.unread .nous-em-subj{font-weight:700}' +
 			'.nous-em-top{display:flex;gap:6px;align-items:center}.nous-em-from{font-size:12px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-			'.nous-em-subj{font-size:12px;margin:2px 0}.nous-em-sub{font-size:11px;color:var(--nd-mut);line-height:1.45}' +
-			'.nous-em-cat{font-size:10px;padding:1px 6px;border-radius:9px;background:' + g + '.2);color:var(--nd-texto-ouro);white-space:nowrap}' +
+			'.nous-em-subj{font-size:12px;margin:2px 0}.nous-em-sub{font-size:12px;color:var(--nd-mut);line-height:1.45}' +
+			'.nous-em-cat{font-size:12px;padding:1px 6px;border-radius:9px;background:' + g + '.2);color:var(--nd-texto-ouro);white-space:nowrap}' +
 			'.nous-em-cat.imp{background:rgba(220,80,60,.25);color:var(--nd-perigo)}.nous-em-cat.spam{color:var(--nd-mut);background:none}' +
 			'.nous-em-btn{padding:6px 11px;border:1px solid ' + g + '.45);border-radius:8px;cursor:pointer;background:' + g + '.18);' +
 			'color:var(--nd-texto-ouro);font-weight:600;font-size:12px;margin:3px 4px 3px 0}.nous-em-btn:hover{background:' + g + '.32)}' +
@@ -83,10 +83,10 @@
 			'.nous-em-form input,.nous-em-form textarea,.nous-em-form select{box-sizing:border-box;width:100%;padding:7px 9px;margin:3px 0 8px;' +
 			'background:rgba(var(--nd-tom),.07);border:1px solid ' + g + '.28);border-radius:8px;color:var(--nd-txt);font-size:12px;outline:none;font-family:inherit;color-scheme:var(--nd-esquema)}' +
 			'.nous-em-form textarea{min-height:170px;resize:vertical;line-height:1.5}' +
-			'.nous-em-lbl{font-size:11px;color:var(--nd-mut)}.nous-em-msg{font-size:11px;margin-left:4px}.nous-em-bad{color:var(--nd-perigo)}.nous-em-ok{color:var(--nd-ok)}' +
+			'.nous-em-lbl{font-size:12px;color:var(--nd-mut)}.nous-em-msg{font-size:12px;margin-left:4px}.nous-em-bad{color:var(--nd-perigo)}.nous-em-ok{color:var(--nd-ok)}' +
 			'.nous-em-empty{color:var(--nd-mut);text-align:center;padding:18px 8px;font-size:12px;line-height:1.6}' +
-			'.nous-em-hint{font-size:11px;color:var(--nd-mut);line-height:1.5;margin:2px 0 8px}' +
-			'.nous-em-st{font-size:10px;padding:1px 6px;border-radius:9px;margin-left:6px}' +
+			'.nous-em-hint{font-size:12px;color:var(--nd-mut);line-height:1.5;margin:2px 0 8px}' +
+			'.nous-em-st{font-size:12px;padding:1px 6px;border-radius:9px;margin-left:6px}' +
 			'.nous-em-st.pendente{background:' + g + '.25);color:var(--nd-texto-ouro)}.nous-em-st.agendado{background:rgba(110,150,230,.2);color:var(--nd-azul)}' +
 			'.nous-em-st.enviado{background:rgba(58,208,122,.15);color:var(--nd-ok)}.nous-em-st.erro{background:rgba(220,60,60,.2);color:var(--nd-perigo)}';
 		var st = document.createElement('style');
@@ -189,7 +189,7 @@
 			if (inv) inv.addEventListener('click', function () {
 				(UI.loadUserId || function (cb) { cb(null); })(function (uidUser) {
 					api('POST', '/invite/add', { uid: uid, user_id: uidUser }).then(function (d) {
-						box().querySelector('#nous-em-im').innerHTML = '<span class="nous-em-ok">✓ ' + d.imported + ' compromisso(s) na Agenda.</span>';
+						box().querySelector('#nous-em-im').innerHTML = '<span class="nous-em-ok">✓ ' + window.NousUI.qtd(d.imported, 'compromisso', 'compromissos') + ' na Agenda.</span>';
 					}).catch(function (e) { box().querySelector('#nous-em-im').innerHTML = '<span class="nous-em-bad">' + esc(e.message) + '</span>'; });
 				});
 			});
@@ -281,7 +281,7 @@
 					(x.status !== 'enviado' ? '<div style="margin-top:5px"><button class="nous-em-btn" data-send="' + x.id + '" type="button">Enviar</button>' +
 						'<button class="nous-em-btn ghost" data-edit="' + x.id + '" type="button">Editar</button>' +
 						'<input type="datetime-local" data-when="' + x.id + '" value="' + localInput(Date.now() / 1000 + 3600) + '" ' +
-						'style="background:rgba(var(--nd-tom),.07);border:1px solid rgba(var(--nous-acc-rgb),.28);border-radius:7px;color:var(--nd-txt);font-size:11px;padding:4px;color-scheme:var(--nd-esquema)">' +
+						'style="background:rgba(var(--nd-tom),.07);border:1px solid rgba(var(--nous-acc-rgb),.28);border-radius:7px;color:var(--nd-txt);font-size:12px;padding:4px;color-scheme:var(--nd-esquema)">' +
 						'<button class="nous-em-btn ghost" data-sched="' + x.id + '" type="button">Agendar</button>' +
 						'<button class="nous-em-btn danger" data-del="' + x.id + '" type="button">Apagar</button></div>' : '') + '</div>';
 			});
@@ -330,7 +330,7 @@
 			if (!d.newsletters.length) html += '<div class="nous-em-empty">Nenhuma lista encontrada.</div>';
 			d.newsletters.forEach(function (n, i) {
 				html += '<div class="nous-em-row" style="cursor:default"><div class="nous-em-top"><span class="nous-em-from">' + esc(nameOf(n.sender)) + '</span>' +
-					'<span class="nous-em-cat">' + n.count + ' e-mail(s)</span></div><div class="nous-em-sub">' + esc(n.last_subject) + '</div>' +
+					'<span class="nous-em-cat">' + window.NousUI.qtd(n.count, 'e-mail', 'e-mails') + '</span></div><div class="nous-em-sub">' + esc(n.last_subject) + '</div>' +
 					'<button class="nous-em-btn ghost" data-un="' + i + '" type="button">Descadastrar</button></div>';
 			});
 			box().innerHTML = html;
@@ -357,7 +357,7 @@
 			d.contacts.forEach(function (c) {
 				html += '<div class="nous-em-row" style="cursor:default;display:flex;gap:6px;align-items:center"><div style="flex:1;min-width:0">' +
 					'<div class="nous-em-from">' + esc(c.name || '(sem nome)') + '</div><div class="nous-em-sub">' + esc(c.email) +
-					(c.phone ? ' · ' + esc(c.phone) : '') + (c.seen ? ' · ' + c.seen + ' e-mail(s)' : '') + '</div></div>' +
+					(c.phone ? ' · ' + esc(c.phone) : '') + (c.seen ? ' · ' + window.NousUI.qtd(c.seen, 'e-mail', 'e-mails') : '') + '</div></div>' +
 					'<button class="nous-em-btn ghost" data-write="' + esc(c.email) + '" data-n="' + esc(c.name) + '" type="button">' + NousIcone('mail') + '</button>' +
 					'<button class="nous-em-btn danger" data-cdel="' + c.id + '" type="button">' + NousIcone('lixo') + '</button></div>';
 			});
@@ -372,7 +372,7 @@
 			box().querySelector('#nous-em-cimp').addEventListener('change', function (ev) {
 				var f = ev.target.files && ev.target.files[0];
 				if (f) f.text().then(function (txt) { return api('POST', '/contacts/import', { vcf: txt }); })
-					.then(function (r) { window.NousUI.aviso(r.imported + ' contato(s) importado(s).'); renderContacts(); });
+					.then(function (r) { window.NousUI.aviso(window.NousUI.qtd(r.imported, 'contato importado.', 'contatos importados.')); renderContacts(); });
 			});
 			box().querySelectorAll('[data-write]').forEach(function (b) {
 				b.addEventListener('click', function () { compose({ to: b.getAttribute('data-write'), to_name: b.getAttribute('data-n') }); });

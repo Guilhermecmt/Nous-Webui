@@ -26,7 +26,7 @@
 			'#nous-dg-head span{flex:1;font-weight:700;font-size:15px;color:var(--nd-texto-ouro)}' +
 			'#nous-dg-body{padding:12px 16px 16px}' +
 			'.nous-dg-it{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(var(--nd-tom),.06)}' +
-			'.nous-dg-ic{width:20px;text-align:center}.nous-dg-n{font-weight:600}.nous-dg-s{font-size:11px;color:var(--nd-mut);line-height:1.45}' +
+			'.nous-dg-ic{width:20px;text-align:center}.nous-dg-n{font-weight:600}.nous-dg-s{font-size:12px;color:var(--nd-mut);line-height:1.45}' +
 			'.nous-dg-h{font-size:13px;font-weight:600;color:var(--nd-texto-ouro);margin:14px 0 6px}' +
 			'.nous-dg-btn{padding:6px 12px;border:1px solid ' + g + '.45);border-radius:8px;cursor:pointer;background:' + g + '.18);' +
 			'color:var(--nd-texto-ouro);font-weight:600;font-size:12px;margin:4px 6px 0 0}' +
@@ -60,7 +60,7 @@
 		fetch(MON + '/diag', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
 			var falhas = d.itens.filter(function (x) { return !x.ok && x.essencial; }).length;
 			var html = '<div class="nous-dg-s" style="font-size:12px;color:var(--nd-txt);margin-bottom:6px">' +
-				(falhas ? NousIcone('alerta') + ' ' + falhas + ' parte(s) essencial(is) com problema. Veja o que fazer abaixo.' : '✓ Tudo o que é essencial está funcionando.') + '</div>';
+				(falhas ? NousIcone('alerta') + ' ' + window.NousUI.qtd(falhas, 'parte essencial', 'partes essenciais') + ' com problema. Veja o que fazer abaixo.' : '✓ Tudo o que é essencial está funcionando.') + '</div>';
 			d.itens.forEach(function (x) {
 				var ic = x.ok ? '<span style="color:var(--nd-ok)">✓</span>' : x.essencial ? '<span style="color:var(--nd-perigo)">✗</span>' : '<span style="color:var(--nd-mut)">○</span>';
 				html += '<div class="nous-dg-it"><div class="nous-dg-ic">' + ic + '</div><div><div class="nous-dg-n">' + esc(x.nome) + '</div>' +

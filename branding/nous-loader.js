@@ -93,7 +93,9 @@
  *   NousPaleta.atual() / aplicar(id) / escolher(id) -> Promise / lista() -> Promise
  *   NousPaleta.modo(id) -> 'claro'|'escuro' / porModo('claro'|'escuro') -> Promise
  *   NousPaleta.solido(sim?) -> liga, desliga ou le' "sem transparencia"
- *   NousPaleta.aoMudar(fn) / seletor(host) -> {destruir}   (evento 'nous-paleta') */
+ *   NousPaleta.aoMudar(fn) / seletor(host) -> {destruir}   (evento 'nous-paleta')
+ *   NousPaleta.abrir() -> janela Fundos / interruptor(host) -> os botoes Claro e Escuro
+ *   NousPaleta.nome(id) */
 (function () {
 	'use strict';
 	var CHAVE = 'nous-paleta', PADRAO = 'serra', RAIZ = document.documentElement;
@@ -187,6 +189,17 @@
 		/* cada cartao tem o proprio data-nous-paleta: a miniatura e o astro dentro dele
 		 * sao os daquele fundo; a letra e' a da tela, porque o nome fica fora da miniatura */
 		st.textContent =
+			'.nous-cores-t{margin:18px 0 10px;font:600 13.5px var(--nous-letra)}.nous-cores-g>.nous-cores-t:first-child{margin-top:0}' +
+			'.nous-modo{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:12px;background:rgba(var(--nous-txt-rgb),.09)}' +
+			'.nous-modo button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 12px!important;border:0!important;' +
+			'border-radius:9px!important;background:none;color:inherit!important;font:500 13px var(--nous-letra)!important;cursor:pointer}' +
+			'.nous-modo button:hover{background:rgba(var(--nous-txt-rgb),.07)}' +
+			'.nous-modo button[aria-pressed="true"]{background:var(--nous-acc)!important;color:var(--nous-on-acc)!important;font-weight:600!important}' +
+			'.nous-modo button:focus-visible{outline:2px solid var(--nous-acc-txt)!important;outline-offset:2px!important}' +
+			'.nous-modo .nous-ic{width:16px;height:16px;margin:0}' +
+			/* na janela cabem os 6 claros numa linha so' */
+			'#nous-fundos .nous-cores{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}#nous-fundos-head{gap:14px}#nous-fundos-head .nous-modo{width:206px;flex:none}' +
+			'@media (max-width:520px){#nous-fundos-head{flex-wrap:wrap}#nous-fundos-head .nous-modo{order:3;width:100%}}' +
 			'.nous-cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:13px 10px}' +
 			'.nous-cor{display:block;padding:0!important;cursor:pointer;text-align:left;background:none!important;border:0!important;' +
 			'border-radius:12px;color:inherit!important;font:500 13px/1.35 var(--nous-letra)}' +
@@ -212,16 +225,21 @@
 		estiloSeletor();
 		/* --nous-casa-rgb: a cor da letra da tela, guardada fora dos cartoes (dentro de cada
 		 * um, --nous-txt-rgb ja' e' a do fundo que ele mostra) */
-		host.innerHTML = '<div class="nous-cores-g" style="--nous-casa-rgb:var(--nous-txt-rgb)"><div class="nous-cores" role="group" aria-label="Fundo">' +
-			FUNDOS.map(function (f) {
+		function grupo(m, titulo) {
+			return '<div class="nous-cores-t">' + titulo + '</div><div class="nous-cores" data-modo="' + m + '" role="group" aria-label="' + titulo + '">' +
+				FUNDOS.filter(function (f) { return f.modo === m; }).map(function (f) {
 				return '<button type="button" class="nous-cor" data-id="' + f.id + '" data-nous-paleta="' + f.id + '">' +
 					'<span class="nous-cor-tela" aria-hidden="true"></span><span class="nous-cor-nome">' + f.nome +
 					'<svg class="nous-cor-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span></button>';
-			}).join('') + '</div><label class="nous-cores-sol"><input type="checkbox"> Painéis sem transparência</label></div>';
-		var grade = host.querySelector('.nous-cores'), sol = host.querySelector('.nous-cores-sol input');
+				}).join('') + '</div>';
+		}
+		host.innerHTML = '<div class="nous-cores-g" style="--nous-casa-rgb:var(--nous-txt-rgb)">' +
+			grupo('claro', 'Fundos claros') + grupo('escuro', 'Fundos escuros') +
+			'<label class="nous-cores-sol"><input type="checkbox"> Painéis sem transparência</label></div>';
+		var grade = host.firstChild, sol = host.querySelector('.nous-cores-sol input');
 		function marcar() {
 			var a = atual();
-			[].forEach.call(grade.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === a ? 'true' : 'false'); });
+			[].forEach.call(grade.querySelectorAll('.nous-cor'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === a ? 'true' : 'false'); });
 			sol.checked = RAIZ.hasAttribute('data-nous-solido');
 		}
 		grade.addEventListener('click', function (e) {
@@ -234,6 +252,40 @@
 		return { destruir: function () { window.removeEventListener('nous-paleta', marcar); host.innerHTML = ''; } };
 	}
 
+	/* Os botoes Claro e Escuro. Cada um leva ao ultimo fundo daquele lado que a pessoa usou. */
+	function interruptor(host) {
+		estiloSeletor();
+		var d = document.createElement('div');
+		d.className = 'nous-modo';
+		d.setAttribute('role', 'group');
+		d.setAttribute('aria-label', 'Claro ou escuro');
+		d.innerHTML = '<button type="button" data-m="claro">' + window.NousIcone('sol') + 'Claro</button>' +
+			'<button type="button" data-m="escuro">' + window.NousIcone('lua') + 'Escuro</button>';
+		function marcar() {
+			var m = modo(atual());
+			[].forEach.call(d.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-m') === m ? 'true' : 'false'); });
+		}
+		d.addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (b) porModo(b.getAttribute('data-m')); });
+		window.addEventListener('nous-paleta', marcar);
+		marcar();
+		host.appendChild(d);
+		return d;
+	}
+
+	/* A janela Fundos: abre do painel "Seu Nous", do botao na tela com o painel fechado, do
+	 * menu "?" e do chat. Escolher nao fecha: da' para experimentar varios. */
+	var jan = null;
+	function abrir() {
+		if (!jan) jan = window.NousUI.dialogo({ id: 'nous-fundos', titulo: 'Fundos', largura: 720, aoMontar: function (ov) {
+			interruptor(ov.querySelector('.nous-dlg-head'));
+			ov.querySelector('.nous-dlg-head').appendChild(ov.querySelector('.nous-dlg-x'));   /* o "fechar" segue por ultimo */
+			seletor(ov.querySelector('.nous-dlg-corpo'));
+		} });
+		jan.abrir();
+		var b = document.querySelector('#nous-fundos .nous-cor[aria-pressed="true"]');
+		if (b) b.focus();
+	}
+
 	/* Quem ja' usava o Nous com as paletas: um aviso, uma vez, de que agora sao fundos. */
 	function estreia() {
 		if (ler('nous-fundos-visto')) return;
@@ -244,10 +296,10 @@
 			if (++n > 60) return;
 			var ocupado = !document.getElementById('chat-input') || document.getElementById('nous-wiz-box') ||
 				document.getElementById('nous-tour-card') || document.querySelector('.nous-dlg-ov:not(.nous-hidden)');
-			if (ocupado || !window.NousUI || !NousUI.toast || !window.NousPainel) { setTimeout(espera, 1000); return; }
+			if (ocupado || !window.NousUI || !NousUI.toast) { setTimeout(espera, 1000); return; }
 			gravar('nous-fundos-visto', '1');
 			NousUI.toast('O Nous agora tem 11 fundos no lugar das paletas.', { tipo: 'info', ms: 15000, rotulo: 'Escolher o meu',
-				acao: function () { NousPainel.aparencia(); } });
+				acao: abrir });
 		})();
 	}
 
@@ -269,7 +321,8 @@
 
 	window.NousPaleta = { atual: atual, aplicar: aplicar, escolher: escolher, modo: modo, porModo: porModo, solido: solido,
 		lista: function () { return Promise.resolve(FUNDOS.slice()); },
-		aoMudar: function (fn) { ouvintes.push(fn); }, seletor: seletor };
+		aoMudar: function (fn) { ouvintes.push(fn); }, seletor: seletor, interruptor: interruptor, abrir: abrir,
+		nome: function (id) { return fundo(valido(id)).nome; } };
 })();
 
 (function () {
@@ -305,7 +358,7 @@
 			'#nous-mon-body{padding:0 10px 10px;display:flex;flex-wrap:wrap;column-gap:5px}' +
 			'#nous-mon-body>*{flex:1 1 100%;min-width:0}' +
 			/* atalhos dos paineis (Baixar modelos, Agenda, Habilidades...) em 2 colunas */
-			'#nous-mon-body>button:not(#nous-mon-stop){flex:1 1 calc(50% - 5px);font-size:11px!important;' +
+			'#nous-mon-body>button:not(#nous-mon-stop){flex:1 1 calc(50% - 5px);font-size:12px!important;' +
 			'padding:6px 3px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
 			'.nous-mon-row{display:flex;justify-content:space-between;margin:6px 0 3px;opacity:.85}' +
 			'.nous-mon-val{font-variant-numeric:tabular-nums}' +
@@ -314,7 +367,7 @@
 			'.nous-mon-fill2{background:linear-gradient(90deg,#6b7280,#9ca3af)}' +
 			'#nous-mon-models{margin:9px 0 4px;display:flex;flex-direction:column;gap:5px}' +
 			'.nous-mon-model{display:flex;flex-direction:column;background:rgba(var(--nd-tom),.05);border-radius:7px;padding:5px 7px}' +
-			'.nous-mon-model span{color:var(--nd-mut);font-size:11px}' +
+			'.nous-mon-model span{color:var(--nd-mut);font-size:12px}' +
 			'.nous-mon-empty{color:var(--nd-mut);font-style:italic;padding:4px 0}' +
 			'#nous-mon-stop{width:100%;margin-top:4px;padding:6px;border:0;border-radius:8px;cursor:pointer;' +
 			'background:rgba(var(--nous-acc-rgb),.18);color:var(--nd-texto-ouro);font-weight:600;font-size:12px;transition:background .15s}' +
@@ -343,7 +396,7 @@
 			'#nous-voice-desc{font-size:12px;line-height:1.55;opacity:.8;margin-bottom:12px}' +
 			'#nous-voice-status{font-size:12px;margin-bottom:10px}' +
 			'.nous-voice-prog{display:flex;flex-direction:column;gap:5px}' +
-			'.nous-voice-ptxt{font-size:11px;color:var(--nd-mut)}' +
+			'.nous-voice-ptxt{font-size:12px;color:var(--nd-mut)}' +
 			'#nous-voice-btn{width:100%;padding:8px;border:0;border-radius:9px;cursor:pointer;' +
 			'background:rgba(var(--nous-acc-rgb),.22);color:var(--nd-texto-ouro);font-weight:700;font-size:13px;transition:background .15s}' +
 			'#nous-voice-btn:hover:not(:disabled){background:rgba(var(--nous-acc-rgb),.38)}' +
@@ -370,8 +423,8 @@
 			'background:rgba(var(--nd-tom),.07);border:1px solid rgba(var(--nous-acc-rgb),.3);' +
 			'border-radius:8px;color:var(--nd-txt);font-size:12px;outline:none}' +
 			'.nous-email-form input:focus{border-color:var(--nous-acc)}' +
-			'.nous-email-label{font-size:11px;color:var(--nd-mut);margin-bottom:2px}' +
-			'.nous-email-hint{font-size:11px;color:var(--nd-mut);line-height:1.5;margin-bottom:12px}' +
+			'.nous-email-label{font-size:12px;color:var(--nd-mut);margin-bottom:2px}' +
+			'.nous-email-hint{font-size:12px;color:var(--nd-mut);line-height:1.5;margin-bottom:12px}' +
 			'.nous-email-btn{width:100%;padding:8px;border:0;border-radius:9px;cursor:pointer;margin-top:6px;' +
 			'background:rgba(var(--nous-acc-rgb),.22);color:var(--nd-texto-ouro);font-weight:700;font-size:13px;transition:background .15s}' +
 			'.nous-email-btn:hover:not(:disabled){background:rgba(var(--nous-acc-rgb),.38)}' +
@@ -384,9 +437,9 @@
 			'.nous-email-row:hover{background:rgba(var(--nous-acc-rgb),.06);border-radius:6px}' +
 			'.nous-email-from{font-weight:600;font-size:12px}' +
 			'.nous-email-subj{font-size:12px;margin:2px 0}' +
-			'.nous-email-cat{display:inline-block;font-size:10px;padding:1px 6px;border-radius:10px;' +
+			'.nous-email-cat{display:inline-block;font-size:12px;padding:1px 6px;border-radius:10px;' +
 			'background:rgba(var(--nous-acc-rgb),.2);color:var(--nd-texto-ouro);margin-right:5px}' +
-			'.nous-email-summ{font-size:11px;color:var(--nd-mut);margin-top:2px}' +
+			'.nous-email-summ{font-size:12px;color:var(--nd-mut);margin-top:2px}' +
 			'.nous-email-back{background:none;border:none;color:var(--nd-texto-ouro);cursor:pointer;font-size:12px;' +
 			'padding:0 0 10px;display:block}' +
 			'.nous-email-back:hover{text-decoration:underline}' +
@@ -408,7 +461,7 @@
 			'#nous-gal-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;' +
 			'border-bottom:1px solid rgba(var(--nd-tom),.07);flex-shrink:0}' +
 			'#nous-gal-head span{flex:1;font-weight:700;font-size:15px;color:var(--nd-texto-ouro)}' +
-			'#nous-gal-count{font-size:11px;color:var(--nd-mut);font-weight:400}' +
+			'#nous-gal-count{font-size:12px;color:var(--nd-mut);font-weight:400}' +
 			'#nous-gal-close{background:none;border:none;color:var(--nd-mut);cursor:pointer;font-size:19px;line-height:1}' +
 			'#nous-gal-close:hover{color:var(--nd-txt)}' +
 			'#nous-gal-grid{flex:1;overflow-y:auto;padding:14px;' +
@@ -422,16 +475,18 @@
 			'.nous-gal-card img{width:100%;height:100%;object-fit:cover;display:block}' +
 			'.nous-gal-card .nous-gal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.0);' +
 			'display:flex;flex-direction:column;justify-content:flex-end;transition:background .2s}' +
-			'.nous-gal-card:hover .nous-gal-overlay{background:rgba(0,0,0,.55)}' +
-			'.nous-gal-actions{display:flex;gap:5px;padding:8px;opacity:0;transition:opacity .2s}' +
-			'.nous-gal-card:hover .nous-gal-actions{opacity:1}' +
-			'.nous-gal-btn{flex:1;padding:5px;border:none;border-radius:6px;font-size:11px;' +
+			'.nous-gal-card:is(:hover,:focus-within) .nous-gal-overlay{background:rgba(0,0,0,.62)}' +
+			'.nous-gal-actions{display:flex;flex-wrap:wrap;gap:5px;padding:8px;opacity:0;transition:opacity .2s}' +
+			'.nous-gal-card:is(:hover,:focus-within) .nous-gal-actions{opacity:1}' +
+			/* sem mouse (toque) nao ha' "passar por cima": as acoes ficam sempre a' vista */
+			'@media (hover:none){.nous-gal-actions{opacity:1}.nous-gal-card .nous-gal-overlay{background:rgba(0,0,0,.45)}}' +
+			'.nous-gal-btn{flex:1;padding:5px;border:none;border-radius:6px;font-size:12px;' +
 			'font-weight:600;cursor:pointer;transition:background .15s}' +
 			'.nous-gal-btn-trash{background:rgba(240,120,60,.25);color:var(--nd-perigo)}' +
 			'.nous-gal-btn-trash:hover{background:rgba(240,120,60,.5)}' +
 			'.nous-gal-btn-del{background:rgba(220,50,50,.25);color:var(--nd-perigo)}' +
 			'.nous-gal-btn-del:hover{background:rgba(220,50,50,.5)}' +
-			'.nous-gal-date{font-size:10px;color:var(--nd-mut);padding:0 8px 6px;' +
+			'.nous-gal-date{font-size:12px;color:var(--nd-mut);padding:0 8px 6px;' +
 			'overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
 			'.nous-gal-empty{grid-column:1/-1;text-align:center;padding:40px 20px;' +
 			'color:var(--nd-mut);font-size:13px;line-height:1.6}' +
@@ -448,10 +503,10 @@
 			'#nous-gal-lb-edit{position:absolute;top:16px;left:20px;padding:7px 13px;border-radius:9px;cursor:pointer;' +
 			'border:1px solid rgba(var(--nous-acc-rgb),.6);background:var(--nd-bg);color:var(--nd-texto-ouro);font-weight:600;font-size:13px}' +
 			'#nous-gal-filter{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 8px}' +
-			'.nous-gal-chip{padding:4px 10px;border-radius:99px;border:1px solid rgba(var(--nous-acc-rgb),.35);background:transparent;' +
-			'color:var(--nd-texto-ouro);font-size:11px;cursor:pointer}.nous-gal-chip.on{background:rgba(var(--nous-acc-rgb),.25)}' +
+			'.nous-gal-chip{min-height:28px;padding:4px 10px;border-radius:99px;border:1px solid rgba(var(--nous-acc-rgb),.35);background:transparent;' +
+			'color:var(--nd-texto-ouro);font-size:12px;cursor:pointer}.nous-gal-chip.on{background:rgba(var(--nous-acc-rgb),.25)}' +
 			'#nous-gal-lb-hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);' +
-			'color:rgba(255,255,255,.55);font-size:11px;pointer-events:none;font-family:var(--nous-letra)}';
+			'color:rgba(255,255,255,.55);font-size:12px;pointer-events:none;font-family:var(--nous-letra)}';
 		var st = document.createElement('style');
 		st.id = 'nous-monitor-style';
 		st.textContent = css;
@@ -549,7 +604,7 @@
 	/* ====================== Painel "O que o Nous sabe" ====================== */
 	var MEM_URL    = window.NousUrl(8993);
 	var memBtnEl   = null;
-	var memPanelEl = null;
+	var memPanelEl = null, memOrigem = null;
 	var memOpen    = false;
 	var _nousUid   = null;   /* user_id do Open WebUI (carregado uma vez) */
 	var _activePer = 'default';
@@ -582,7 +637,7 @@
 			'#nous-mem-btn:hover{background:rgba(var(--nous-acc-rgb),.18)}' +
 			'#nous-mem-btn svg{width:20px;height:20px}' +
 			/* painel */
-			'#nous-mem-panel{position:fixed;right:14px;bottom:140px;z-index:9998;width:300px;' +
+			'#nous-mem-panel{position:fixed;right:14px;bottom:140px;z-index:9998;width:340px;max-width:calc(100vw - 28px);' +
 			'max-height:520px;display:flex;flex-direction:column;' +
 			'font-family:var(--nous-letra);font-size:13px;color:var(--nd-txt);' +
 			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);' +
@@ -599,11 +654,11 @@
 			/* seletor de persona */
 			'#nous-per-row{display:flex;align-items:center;gap:7px;padding:8px 12px;' +
 			'border-bottom:1px solid rgba(var(--nd-tom),.07)}' +
-			'#nous-per-row label{font-size:11px;color:var(--nd-mut);white-space:nowrap}' +
+			'#nous-per-row label{font-size:12px;color:var(--nd-mut);white-space:nowrap}' +
 			'#nous-per-sel{flex:1;background:rgba(var(--nd-tom),.07);border:1px solid rgba(var(--nd-tom),.15);' +
 			'border-radius:7px;color:var(--nd-txt);padding:4px 7px;font-size:12px;cursor:pointer}' +
 			'#nous-per-new{background:rgba(var(--nous-acc-rgb),.15);border:1px solid rgba(var(--nous-acc-rgb),.4);' +
-			'color:var(--nd-texto-ouro);border-radius:7px;padding:4px 8px;font-size:11px;cursor:pointer;white-space:nowrap}' +
+			'color:var(--nd-texto-ouro);border-radius:7px;padding:4px 8px;font-size:12px;cursor:pointer;white-space:nowrap}' +
 			'#nous-per-new:hover{background:rgba(var(--nous-acc-rgb),.28)}' +
 			/* formulario nova persona */
 			'#nous-per-form{padding:0 12px 8px;display:none;flex-direction:column;gap:5px;' +
@@ -625,16 +680,16 @@
 			'.nous-mem-item{display:flex;align-items:flex-start;gap:6px;padding:6px 4px;' +
 			'border-bottom:1px solid rgba(var(--nd-tom),.05)}' +
 			'.nous-mem-item:last-child{border-bottom:none}' +
-			'.nous-mem-text{flex:1;font-size:12px;line-height:1.4;word-break:break-word}' +
-			'.nous-mem-acts{display:flex;flex-direction:column;gap:3px;flex-shrink:0}' +
-			'.nous-mem-edit,.nous-mem-del{background:none;border:none;cursor:pointer;' +
-			'font-size:13px;padding:1px 3px;border-radius:4px;transition:background .1s}' +
-			'.nous-mem-edit:hover{background:rgba(var(--nous-acc-rgb),.2)}' +
+			'.nous-mem-text{flex:1;padding-top:4px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}' +
+			'.nous-mem-acts{display:flex;gap:0;flex-shrink:0}' +
+			'.nous-mem-acts button{display:grid;place-items:center;width:28px;height:28px;padding:0;background:none;border:none;' +
+			'color:var(--nd-mut);cursor:pointer;font-size:14px;border-radius:7px;transition:background .1s}' +
+			'.nous-mem-edit:hover,.nous-mem-pin:hover{background:rgba(var(--nous-acc-rgb),.2)}' +
 			'.nous-mem-del:hover{background:rgba(220,60,60,.2)}' +
 			'.nous-mem-edit-row{display:flex;gap:5px;flex:1}' +
 			'.nous-mem-edit-inp{flex:1;background:rgba(var(--nd-tom),.1);border:1px solid rgba(var(--nous-acc-rgb),.4);' +
 			'border-radius:6px;color:var(--nd-txt);padding:3px 6px;font-size:12px}' +
-			'.nous-mem-save-btn,.nous-mem-cancel-btn{background:none;border:none;cursor:pointer;font-size:13px;padding:2px 5px}' +
+			'.nous-mem-save-btn,.nous-mem-cancel-btn{width:28px;height:28px;background:none;border:none;border-radius:7px;color:inherit;cursor:pointer;font-size:14px;padding:0}' +
 			'.nous-mem-empty{color:var(--nd-mut);font-style:italic;padding:10px;text-align:center;font-size:12px}' +
 			'.nous-mem-loading{color:var(--nd-mut);padding:10px;text-align:center;font-size:12px}' +
 			/* rodape / adicionar */
@@ -648,7 +703,7 @@
 			'color:var(--nd-texto-ouro);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;' +
 			'font-weight:600;white-space:nowrap}' +
 			'#nous-mem-add:hover{background:rgba(var(--nous-acc-rgb),.32)}' +
-			'.nous-mem-pin{opacity:.3;filter:grayscale(1)}.nous-mem-pin.on{opacity:1;filter:none}' +
+			'.nous-mem-acts .nous-mem-pin.on{color:var(--nd-texto-ouro)}.nous-mem-pin.on svg{fill:currentColor}' +
 			'#nous-mem-tidy{width:100%;margin-top:8px;padding:6px;border:1px dashed rgba(var(--nous-acc-rgb),.4);border-radius:8px;' +
 			'background:transparent;color:var(--nd-texto-ouro);cursor:pointer;font-size:12px}' +
 			'#nous-mem-tidy:hover{background:rgba(var(--nous-acc-rgb),.12)}' +
@@ -703,13 +758,23 @@
 		memPanelEl = document.createElement('div');
 		memPanelEl.id = 'nous-mem-panel';
 		memPanelEl.classList.add('nous-hidden');
+		/* nao prende o foco: da' para conversar com ele aberto. Esc fecha de dentro dele */
+		memPanelEl.setAttribute('role', 'dialog');
+		memPanelEl.setAttribute('aria-label', 'O que o Nous sabe');
+		memPanelEl.tabIndex = -1;
+		document.addEventListener('keydown', function (e) {
+			if (e.key !== 'Escape' || e.defaultPrevented || !memOpen || window.NousUI.janelaAberta()) return;
+			/* a lista se refaz depois de salvar ou apagar, e o foco cai no body */
+			var a = document.activeElement;
+			if (a === document.body || memPanelEl.contains(a)) closeMemPanel();
+		});
 		memPanelEl.innerHTML =
 			'<div id="nous-mem-head">' +
 			'<span>O que o Nous sabe</span>' +
 			'<button id="nous-mem-close" type="button" aria-label="Fechar">&#x2715;</button>' +
 			'</div>' +
 			'<div id="nous-per-row">' +
-			'<label>Persona</label>' +
+			'<label for="nous-per-sel">Persona</label>' +
 			'<select id="nous-per-sel"></select>' +
 			'<button id="nous-per-new" type="button">+ Nova</button>' +
 			'</div>' +
@@ -751,7 +816,9 @@
 		memOpen = !memOpen;
 		if (!memPanelEl) buildMemPanel();
 		if (memOpen) {
+			memOrigem = document.activeElement;
 			memPanelEl.classList.remove('nous-hidden');
+			memPanelEl.focus();
 			loadUserId(function(uid) {
 				if (!uid) {
 					memPanelEl.querySelector('#nous-mem-list').innerHTML =
@@ -768,7 +835,11 @@
 	function closeMemPanel() {
 		memOpen = false;
 		_memBusy = false;
-		if (memPanelEl) memPanelEl.classList.add('nous-hidden');
+		if (!memPanelEl || memPanelEl.classList.contains('nous-hidden')) return;
+		var dentro = memPanelEl.contains(document.activeElement);
+		memPanelEl.classList.add('nous-hidden');
+		if (dentro) window.NousUI.devolver(memOrigem);
+		memOrigem = null;
 	}
 
 	/* ---- Personas ---- */
@@ -847,7 +918,7 @@
 			.then(function(r) { return r.json(); })
 			.then(function(mems) { if (!_memBusy) renderMemories(mems); })
 			.catch(function() {
-				if (!_memBusy) list.innerHTML = '<div class="nous-mem-empty">API offline — inicie o Nous normalmente.</div>';
+				if (!_memBusy) list.innerHTML = '<div class="nous-mem-empty">A memória não respondeu. Abra o Nous pelo atalho e tente de novo.</div>';
 			});
 	}
 
@@ -894,9 +965,9 @@
 				'<div class="nous-mem-acts">' +
 				'<button class="nous-mem-pin' + (m.pinned ? ' on' : '') + '" type="button" title="' +
 				(m.pinned ? 'Fixada: entra em toda conversa. Clique para soltar' : 'Fixar: entra em toda conversa') +
-				'">&#x1F4CC;</button>' +
-				'<button class="nous-mem-edit" title="Editar" type="button">&#x270F;</button>' +
-				'<button class="nous-mem-del" title="Deletar" type="button">&#x1F5D1;</button>' +
+				'" aria-pressed="' + !!m.pinned + '">' + NousIcone('pino') + '</button>' +
+				'<button class="nous-mem-edit" title="Editar" type="button">' + NousIcone('lapis') + '</button>' +
+				'<button class="nous-mem-del" title="Apagar" type="button">' + NousIcone('lixo') + '</button>' +
 				'</div>';
 			item.querySelector('.nous-mem-pin').addEventListener('click', function() { pinMem(m.id, !m.pinned); });
 			item.querySelector('.nous-mem-edit').addEventListener('click', function() { startEdit(item, m); });
@@ -933,7 +1004,7 @@
 			.then(function(blob) { return blob.text().then(function(t) { return [blob, JSON.parse(t).memorias.length]; }); })
 			.then(function(par) {
 				var blob = par[0];
-				if (window.NousUI && window.NousUI.toast) window.NousUI.toast(par[1] ? par[1] + ' memória(s) exportada(s).' : 'Nenhuma memória para exportar.');
+				if (window.NousUI && window.NousUI.toast) window.NousUI.toast(par[1] ? window.NousUI.qtd(par[1], 'memória exportada.', 'memórias exportadas.') : 'Nenhuma memória para exportar.');
 				if (!par[1]) return;
 				var a = document.createElement('a');
 				a.href = URL.createObjectURL(blob);
@@ -978,7 +1049,7 @@
 			if (!fs.length) throw new Error('Não achei nada sobre você neste texto.');
 			if (!novos) throw new Error('Nada novo: o Nous já sabe tudo o que está neste texto.');
 			list.innerHTML = '<div class="nous-mem-empty" style="text-align:left">' +
-				(d.origem === 'backup' ? 'Backup do Nous: ' : 'O Nous encontrou: ') + novos + ' fato(s) novo(s). Desmarque o que estiver errado.' +
+				(d.origem === 'backup' ? 'Backup do Nous: ' : 'O Nous encontrou: ') + window.NousUI.qtd(novos, 'fato novo', 'fatos novos') + '. Desmarque o que estiver errado.' +
 				(d.truncado ? '<br>O texto era longo: li só o começo.' : '') + '</div>' +
 				fs.map(function(f, i) {
 					return '<label class="nous-tidy-g"><input type="checkbox" data-f="' + i + '"' + (f.ja ? ' disabled' : ' checked') + '>' +
@@ -1012,7 +1083,7 @@
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ user_id: _nousUid, persona: _activePer, fatos: sel })
 				}).then(function(r) { return r.json(); }).then(function(d) {
-					if (window.NousUI && window.NousUI.toast) window.NousUI.toast((d.salvas || 0) + ' memória(s) guardada(s).' + (d.recusadas ? ' ' + d.recusadas + ' recusada(s): pareciam ordens escondidas para a IA.' : ''));
+					if (window.NousUI && window.NousUI.toast) window.NousUI.toast(window.NousUI.qtd(d.salvas || 0, 'memória guardada.', 'memórias guardadas.') + (d.recusadas ? ' ' + window.NousUI.qtd(d.recusadas, 'recusada: parecia uma ordem escondida', 'recusadas: pareciam ordens escondidas') + ' para a IA.' : ''));
 					memDone();
 				}, memDone);
 			});
@@ -1102,7 +1173,7 @@
 		cancelBtn.addEventListener('click', loadMemories);
 		inp.addEventListener('keydown', function(e) {
 			if (e.key === 'Enter') saveMem(m.id, inp.value);
-			if (e.key === 'Escape') loadMemories();
+			if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); loadMemories(); memPanelEl.focus(); }
 		});
 	}
 
@@ -1160,7 +1231,7 @@
 	 * progresso real. O estado do download vive no monitor — pode fechar
 	 * e reabrir o painel sem perder nada.
 	 * ==================================================================== */
-	var storeEl = null, storeOpen = false, storeTimer = null;
+	var storeJan = null, storeEl = null, storeOpen = false, storeTimer = null;
 	var storeSim = null;   /* {vram_gb, ram_gb, gpu}: "e se eu tivesse outra maquina?" */
 	var storeFilt = '', storeData = null, _pullPrev = {};   /* filtro escolhido, ultimo /catalog, status anterior dos downloads */
 	var CAT_LABEL = {
@@ -1192,24 +1263,24 @@
 			'.nous-store-card.nous-rec{border-color:rgba(var(--nous-acc-rgb),.55);background:rgba(var(--nous-acc-rgb),.07)}' +
 			'.nous-store-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +
 			'.nous-store-name{font-weight:700;font-size:13px}' +
-			'.nous-store-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;white-space:nowrap}' +
+			'.nous-store-badge{font-size:12px;font-weight:600;padding:2px 7px;border-radius:99px;white-space:nowrap}' +
 			'.nous-b-rec{background:rgba(var(--nous-acc-rgb),.22);color:var(--nd-texto-ouro);border:1px solid rgba(var(--nous-acc-rgb),.5)}' +
 			'.nous-b-ok{background:rgba(var(--nd-tom),.08);color:var(--nd-txt);border:1px solid rgba(var(--nd-tom),.15)}' +
 			'.nous-b-heavy{background:rgba(220,60,60,.12);color:var(--nd-perigo);border:1px solid rgba(220,60,60,.35)}' +
 			'.nous-b-inst{background:rgba(58,208,122,.14);color:var(--nd-ok);border:1px solid rgba(58,208,122,.4)}' +
 			'.nous-b-vis{background:rgba(110,150,230,.14);color:var(--nd-azul);border:1px solid rgba(110,150,230,.35)}' +
 			'.nous-store-desc{margin:5px 0 7px;font-size:12px;line-height:1.45;opacity:.8}' +
-			'.nous-store-speed{margin:-3px 0 7px;font-size:11px;color:var(--nd-mut)}' +
+			'.nous-store-speed{margin:-3px 0 7px;font-size:12px;color:var(--nd-mut)}' +
 			'.nous-store-speed b{color:var(--nd-texto-ouro);font-weight:600}' +
 			'.nous-store-row{display:flex;align-items:center;gap:10px}' +
-			'.nous-store-size{font-size:11px;color:var(--nd-mut);flex:1}' +
+			'.nous-store-size{font-size:12px;color:var(--nd-mut);flex:1}' +
 			'.nous-store-btn{background:rgba(var(--nous-acc-rgb),.18);border:1px solid rgba(var(--nous-acc-rgb),.45);' +
 			'color:var(--nd-texto-ouro);border-radius:8px;padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;' +
 			'transition:background .15s}' +
 			'.nous-store-btn:hover{background:rgba(var(--nous-acc-rgb),.32)}' +
 			'.nous-store-prog{flex:1;display:flex;flex-direction:column;gap:4px}' +
-			'.nous-store-ptxt{font-size:11px;color:var(--nd-mut);font-variant-numeric:tabular-nums}' +
-			'.nous-store-err{font-size:11px;color:var(--nd-perigo);flex:1}' +
+			'.nous-store-ptxt{font-size:12px;color:var(--nd-mut);font-variant-numeric:tabular-nums}' +
+			'.nous-store-err{font-size:12px;color:var(--nd-perigo);flex:1}' +
 			'.nous-store-empty{color:var(--nd-mut);text-align:center;padding:22px 10px;font-size:12px;line-height:1.5}' +
 			/* v2.9: qualquer modelo + simulacao */
 			'#nous-store-tools{padding:10px 12px 4px;border-bottom:1px solid rgba(var(--nd-tom),.07)}' +
@@ -1218,19 +1289,19 @@
 			'border:1px solid rgba(var(--nous-acc-rgb),.28);border-radius:8px;color:var(--nd-txt);font-size:12px;outline:none;color-scheme:var(--nd-esquema)}' +
 			'#nous-store-name{flex:1;min-width:0}#nous-store-name:focus{border-color:var(--nous-acc)}' +
 			'#nous-store-res{margin-top:8px}#nous-store-res .nous-store-card{margin-bottom:4px}' +
-			'.nous-store-note{font-size:11px;color:var(--nd-mut);margin:2px 0 6px}.nous-store-res .nous-store-err{display:block}' +
+			'.nous-store-note{font-size:12px;color:var(--nd-mut);margin:2px 0 6px}.nous-store-res .nous-store-err{display:block}' +
 			'.nous-store-links{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 0 4px}' +
-			'#nous-store-simbtn,#nous-store-anybtn{background:none;border:none;color:var(--nd-texto-ouro);cursor:pointer;font-size:11px;padding:2px 0}' +
+			'#nous-store-simbtn,#nous-store-anybtn{background:none;border:none;color:var(--nd-texto-ouro);cursor:pointer;font-size:12px;min-height:28px;padding:2px 0}' +
 			'#nous-store-simbtn:hover,#nous-store-anybtn:hover{text-decoration:underline}' +
 			'#nous-store-anybox{padding:2px 0 4px}#nous-store-anybox.nous-hidden{display:none}#nous-store-anybox .nous-store-note{margin-top:5px}' +
 			'#nous-store-chips{display:flex;flex-wrap:wrap;gap:5px}' +
-			'.nous-store-chip{padding:3px 10px;border-radius:99px;border:1px solid rgba(var(--nous-acc-rgb),.35);background:transparent;' +
-			'color:var(--nd-texto-ouro);font-size:11px;cursor:pointer}.nous-store-chip small{color:inherit}' +
+			'.nous-store-chip{min-height:28px;padding:3px 10px;border-radius:99px;border:1px solid rgba(var(--nous-acc-rgb),.35);background:transparent;' +
+			'color:var(--nd-texto-ouro);font-size:12px;cursor:pointer}.nous-store-chip small{font-size:12px;color:inherit}' +
 			'.nous-store-chip:hover{background:rgba(var(--nous-acc-rgb),.14)}.nous-store-chip.on{background:rgba(var(--nous-acc-rgb),.3);border-color:rgba(var(--nous-acc-rgb),.7)}' +
-			'.nous-store-mem{margin:-4px 0 7px;font-size:11px;color:var(--nd-mut)}.nous-store-mem b{color:var(--nd-perigo)}' +
+			'.nous-store-mem{margin:-4px 0 7px;font-size:12px;color:var(--nd-mut)}.nous-store-mem b{color:var(--nd-perigo)}' +
 			'.nous-store-warn{color:var(--nd-texto-ouro);opacity:1}' +
 			'#nous-store-head span{font-family:var(--nous-letra);letter-spacing:-.01em}' +
-			'#nous-store-sim{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0 8px;font-size:11px}' +
+			'#nous-store-sim{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0 8px;font-size:12px}' +
 			'#nous-store-sim.nous-hidden{display:none}#nous-store-sim label{display:flex;gap:5px;align-items:center;opacity:.9}' +
 			'#nous-sim-gpu{flex:1;min-width:140px}' +
 			'#nous-store-hw.nous-store-simon{color:var(--nd-texto-ouro);opacity:1}' +
@@ -1278,6 +1349,7 @@
 			'<div id="nous-store-list"><div class="nous-store-empty">Carregando catálogo...</div></div>' +
 			'</div>';
 		document.body.appendChild(storeEl);
+		storeJan = window.NousUI.janela(storeEl.firstChild, { titulo: 'Modelos de IA', esc: closeStore });
 		storeEl.addEventListener('click', function (e) {
 			if (e.target === storeEl) closeStore();
 		});
@@ -1353,18 +1425,21 @@
 			.catch(function () { res.innerHTML = '<div class="nous-store-note nous-store-err">A loja está indisponível. Abra o Nous pelo atalho.</div>'; });
 	}
 
+	function CAT(m) { var c = CAT_LABEL[m.category] || m.category; return c ? ' · ' + c : ''; }
+
 	function openStore() {
 		buildStore();
 		if (!storeEl) return;
 		storeOpen = true;
 		storeEl.classList.remove('nous-hidden');
+		storeJan.abriu();
 		storeRefresh();
 	}
 
 	function closeStore() {
 		storeOpen = false;
 		storeSim = null;  /* reabrir mostra sempre a maquina de verdade */
-		if (storeEl) storeEl.classList.add('nous-hidden');
+		if (storeEl) { storeEl.classList.add('nous-hidden'); storeJan.fechou(); }
 		if (storeTimer) { clearTimeout(storeTimer); storeTimer = null; }
 	}
 
@@ -1442,7 +1517,7 @@
 		(data.models || []).concat(data.outros || []).forEach(function (m) {
 			var tag = m.tag, st = m.pull && m.pull.status;
 			if (_pullPrev[tag] === 'baixando' && st && st !== 'baixando' && window.NousUI && window.NousUI.toast) {
-				if (st === 'pronto') window.NousUI.toast((m.name || tag) + ' pronto. Escolha no seletor de modelos, no topo do chat.');
+				if (st === 'pronto') window.NousUI.toast((m.name || tag) + ' pronto. Escolha no seletor de modelos, dentro do campo de mensagem.');
 				else window.NousUI.toast('O download de ' + (m.name || tag) + ' falhou.', { tipo: 'erro' });
 			}
 			if (st) _pullPrev[tag] = st;
@@ -1456,7 +1531,7 @@
 		if (!data.ollama_online) {
 			list.innerHTML =
 				'<div class="nous-store-empty">O motor de IA (Ollama) não está no ar.<br>' +
-				'Abra o Nous pelo atalho da área de trabalho — ele inicia tudo sozinho.</div>';
+				'Abra o Nous pelo atalho da área de trabalho: ele inicia tudo sozinho.</div>';
 			/* tenta de novo sozinho: o Ollama costuma subir alguns segundos depois */
 			if (storeTimer) clearTimeout(storeTimer);
 			storeTimer = setTimeout(storeRefresh, 3000);
@@ -1494,7 +1569,7 @@
 			} else if (p.status === 'erro') {
 				row = '<span class="nous-store-err">' + _esc(p.error || 'O download falhou.') + '</span>';
 			} else {
-				row = '<span class="nous-store-size">pronto para usar — selecione no topo da tela</span>';
+				row = '<span class="nous-store-size">pronto para usar: escolha no campo de mensagem</span>';
 			}
 			var c = document.createElement('div');
 			c.className = 'nous-store-card';
@@ -1529,14 +1604,12 @@
 					'<button class="nous-store-btn" type="button" data-pull="' + _esc(m.tag) + '">Tentar de novo</button>';
 			} else if (m.installed) {
 				rowHtml = '<span class="nous-store-size">~' + m.download_gb +
-					' GB · pronto para usar — selecione no topo da tela</span>';
+					' GB · pronto para usar: escolha no campo de mensagem</span>';
 			} else if (sim) {
 				/* simulacao: so' mostra; baixar e' para a maquina de verdade */
-				rowHtml = '<span class="nous-store-size">~' + m.download_gb + ' GB de download · ' +
-					(CAT_LABEL[m.category] || m.category) + '</span>';
+				rowHtml = '<span class="nous-store-size">~' + m.download_gb + ' GB de download' + CAT(m) + '</span>';
 			} else {
-				rowHtml = '<span class="nous-store-size">~' + m.download_gb + ' GB de download · ' +
-					(CAT_LABEL[m.category] || m.category) + '</span>' +
+				rowHtml = '<span class="nous-store-size">~' + m.download_gb + ' GB de download' + CAT(m) + '</span>' +
 					'<button class="nous-store-btn" type="button" data-pull="' + _esc(m.tag) + '">Baixar</button>';
 			}
 			card.innerHTML =
@@ -1581,7 +1654,7 @@
 	 * Se a voz ja esta instalada: mostra status e instrucao de uso.
 	 * Se nao esta: botao "Ativar" dispara o download via /voice/install.
 	 * ======================================================================= */
-	var voiceEl = null, voiceOpen = false, voiceTimer = null;
+	var voiceEl = null, voiceJan = null, voiceOpen = false, voiceTimer = null;
 
 	function buildVoice() {
 		if (voiceEl && document.body && document.body.contains(voiceEl)) return;
@@ -1594,13 +1667,14 @@
 			'<div id="nous-voice-head"><span>' + NousIcone('mic') + ' Conversa por Voz</span>' +
 			'<button id="nous-voice-close" type="button" aria-label="Fechar">&#x2715;</button></div>' +
 			'<div id="nous-voice-body">' +
-			'<div id="nous-voice-desc">Fale com o Nous e ouça a resposta — tudo em português, 100% local, sem internet.<br><br>' +
-			'O download inclui o motor de voz Piper (~30 MB) e o modelo de voz pt_BR (~60 MB). ' +
-			'O modelo Whisper para entender o que você fala (~150 MB) é baixado automaticamente na primeira vez que usar.</div>' +
+			'<div id="nous-voice-desc">Fale com o Nous e ouça a resposta em português. Sua voz não sai deste computador.<br><br>' +
+			'Ativar baixa cerca de 90 MB, uma vez só. Na primeira conversa são mais 150 MB, para o Nous entender o que você fala. ' +
+			'Depois disso funciona sem internet.</div>' +
 			'<div id="nous-voice-status"></div>' +
 			'<button id="nous-voice-btn" type="button">Ativar conversa por voz</button>' +
 			'</div></div>';
 		document.body.appendChild(voiceEl);
+		voiceJan = window.NousUI.janela(voiceEl.firstChild, { titulo: 'Conversa por voz', esc: closeVoice });
 		voiceEl.addEventListener('click', function (e) {
 			if (e.target === voiceEl) closeVoice();
 		});
@@ -1613,12 +1687,13 @@
 		if (!voiceEl) return;
 		voiceOpen = true;
 		voiceEl.classList.remove('nous-hidden');
+		voiceJan.abriu();
 		voiceRefresh();
 	}
 
 	function closeVoice() {
 		voiceOpen = false;
-		if (voiceEl) voiceEl.classList.add('nous-hidden');
+		if (voiceEl) { voiceEl.classList.add('nous-hidden'); voiceJan.fechou(); }
 		if (voiceTimer) { clearTimeout(voiceTimer); voiceTimer = null; }
 	}
 
@@ -1629,7 +1704,7 @@
 			.then(renderVoice)
 			.catch(function () {
 				var st = voiceEl.querySelector('#nous-voice-status');
-				if (st) st.textContent = 'Monitor offline — abra o Nous pelo atalho.';
+				if (st) st.textContent = 'O Nous não respondeu. Abra-o pelo atalho e tente de novo.';
 			});
 	}
 
@@ -2177,7 +2252,7 @@
 		link.addEventListener('click', function (ev) { ev.preventDefault(); openGallery(ev); });
 	}
 
-	var galEl = null, galLbEl = null, galOpen = false;
+	var galEl = null, galLbEl = null, galJan = null, galLbJan = null, galOpen = false;
 
 	function buildGallery() {
 		if (galEl && document.body && document.body.contains(galEl)) return;
@@ -2195,6 +2270,7 @@
 			'<div id="nous-gal-grid"><div class="nous-gal-empty">Carregando...</div></div>' +
 			'</div>';
 		document.body.appendChild(galEl);
+		galJan = window.NousUI.janela(galEl.firstChild, { titulo: 'Galeria de imagens', esc: closeGallery });
 		galEl.addEventListener('click', function (e) { if (e.target === galEl) closeGallery(); });
 		galEl.querySelector('#nous-gal-close').addEventListener('click', closeGallery);
 
@@ -2203,11 +2279,12 @@
 		galLbEl.id = 'nous-gal-lightbox';
 		galLbEl.classList.add('nous-hidden');
 		galLbEl.innerHTML =
-			'<button id="nous-gal-lb-close" type="button">&#x2715;</button>' +
-			'<img id="nous-gal-lb-img" src="" alt="">' +
+			'<button id="nous-gal-lb-close" type="button" aria-label="Fechar">&#x2715;</button>' +
+			'<img id="nous-gal-lb-img" src="" alt="Imagem ampliada">' +
 			'<button id="nous-gal-lb-edit" type="button">' + NousIcone('lapis') + ' Editar esta imagem</button>' +
-			'<div id="nous-gal-lb-hint">Scroll para ampliar · Esc para fechar</div>';
+			'<div id="nous-gal-lb-hint">Clique ou gire a roda do mouse para ampliar · Esc para fechar</div>';
 		document.body.appendChild(galLbEl);
+		galLbJan = window.NousUI.janela(galLbEl, { titulo: 'Imagem ampliada', esc: closeLightbox, foco: '#nous-gal-lb-close' });
 		galLbEl.addEventListener('click', function (e) { if (e.target === galLbEl) closeLightbox(); });
 		galLbEl.querySelector('#nous-gal-lb-close').addEventListener('click', closeLightbox);
 		galLbEl.querySelector('#nous-gal-lb-edit').addEventListener('click', function (e) {
@@ -2232,10 +2309,6 @@
 			e.stopPropagation();
 			_lbApplyZoom(lbScale > 1 ? lbMinScale : 2);
 		});
-		/* Esc fecha */
-		document.addEventListener('keydown', function (e) {
-			if (e.key === 'Escape' && galLbEl && !galLbEl.classList.contains('nous-hidden')) closeLightbox();
-		});
 		galLbEl._resetZoom = function () { lbScale = 1; lbImg.style.transform = ''; lbImg.classList.remove('zoomed'); };
 	}
 
@@ -2244,19 +2317,21 @@
 		if (!galEl) return;
 		galOpen = true;
 		galEl.classList.remove('nous-hidden');
+		galJan.abriu();
 		loadGallery();
 	}
 
 	function closeGallery() {
 		galOpen = false;
-		if (galEl) galEl.classList.add('nous-hidden');
 		closeLightbox();
+		if (galEl) { galEl.classList.add('nous-hidden'); galJan.fechou(); }
 	}
 
 	function closeLightbox() {
 		if (galLbEl) {
 			galLbEl.classList.add('nous-hidden');
 			if (galLbEl._resetZoom) galLbEl._resetZoom();
+			galLbJan.fechou();
 		}
 	}
 
@@ -2268,6 +2343,7 @@
 		if (img) img.src = MON_URL + '/gallery/image/' + encodeURIComponent(id);
 		galLbEl.dataset.id = id;
 		galLbEl.classList.remove('nous-hidden');
+		galLbJan.abriu();
 	}
 
 	function _galFmt(ts) {
@@ -2294,7 +2370,7 @@
 			.then(renderGallery)
 			.catch(function () {
 				if (grid) grid.innerHTML =
-					'<div class="nous-gal-empty">Monitor offline.<br>Abra o Nous pelo atalho e tente de novo.</div>';
+					'<div class="nous-gal-empty">A galeria não respondeu.<br>Abra o Nous pelo atalho e tente de novo.</div>';
 			});
 	}
 
@@ -2313,6 +2389,13 @@
 	}
 
 	var galFilter = '';  /* '' = todas, '*' = favoritas, outro = nome do album */
+
+	/* vazia por causa do filtro nao e' o mesmo que nao ter imagem nenhuma */
+	function galVazia() {
+		return '<div class="nous-gal-empty">' + (galFilter === '*' ? 'Nenhuma favorita ainda.<br>Passe o mouse numa imagem e clique na estrela.'
+			: galFilter ? 'Nenhuma imagem neste álbum.'
+			: 'Nenhuma imagem gerada ainda.<br>Diga ao Nous: <em>"crie uma imagem de..."</em>') + '</div>';
+	}
 
 	function renderFilter(data) {
 		var bar = galEl.querySelector('#nous-gal-filter');
@@ -2336,8 +2419,7 @@
 		});
 		if (count) count.textContent = images.length ? '(' + images.length + ')' : '';
 		if (!images.length) {
-			grid.innerHTML = '<div class="nous-gal-empty">Nenhuma imagem gerada ainda.<br>' +
-				'Diga ao Nous: <em>"crie uma imagem de..."</em></div>';
+			grid.innerHTML = galVazia();
 			return;
 		}
 		grid.innerHTML = '';
@@ -2355,10 +2437,10 @@
 				thumbHtml +
 				'<div class="nous-gal-overlay">' +
 				'<div class="nous-gal-actions">' +
-				'<button class="nous-gal-btn nous-gal-btn-fav" type="button" title="Favorita">' + (img.fav ? '★' : '☆') + '</button>' +
+				'<button class="nous-gal-btn nous-gal-btn-fav" type="button" title="' + (img.fav ? 'Tirar das favoritas' : 'Marcar como favorita') + '" aria-pressed="' + !!img.fav + '">' + (img.fav ? '★' : '☆') + '</button>' +
 				'<button class="nous-gal-btn nous-gal-btn-alb" type="button" title="Pôr num álbum">' + NousIcone('pasta') + '</button>' +
 				'<button class="nous-gal-btn nous-gal-btn-edit" type="button" title="Editar">' + NousIcone('lapis') + '</button>' +
-				'<button class="nous-gal-btn nous-gal-btn-trash" type="button" title="Mover para Lixeira">' + NousIcone('lixo') + ' Lixeira</button>' +
+				'<button class="nous-gal-btn nous-gal-btn-trash" type="button" title="Mover para a lixeira">' + NousIcone('lixo') + ' Lixeira</button>' +
 				'<button class="nous-gal-btn nous-gal-btn-del" type="button" title="Apagar definitivamente">✕ Apagar</button>' +
 				'</div>' +
 				'<div class="nous-gal-date">' + _galFmt(img.created_at) +
@@ -2366,10 +2448,18 @@
 				'</div>';
 
 			/* clique no card (exceto botões) abre lightbox */
-			if (img.exists) card.addEventListener('click', function (e) {
-				if (e.target.closest('.nous-gal-btn')) return;
-				openLightbox(img.id);
-			});
+			if (img.exists) {
+				card.tabIndex = 0;
+				card.setAttribute('role', 'group');
+				card.setAttribute('aria-label', 'Imagem de ' + _galFmt(img.created_at) + '. Enter amplia');
+				card.addEventListener('click', function (e) {
+					if (e.target.closest('.nous-gal-btn')) return;
+					openLightbox(img.id);
+				});
+				card.addEventListener('keydown', function (e) {
+					if (e.key === 'Enter' && e.target === card) { e.preventDefault(); openLightbox(img.id); }
+				});
+			}
 
 			card.querySelector('.nous-gal-btn-fav').addEventListener('click', function (e) {
 				e.stopPropagation();
@@ -2377,8 +2467,9 @@
 			});
 			card.querySelector('.nous-gal-btn-alb').addEventListener('click', function (e) {
 				e.stopPropagation();
-				var nome = prompt('Nome do álbum (vazio tira do álbum):', img.album || '');
-				if (nome !== null) galMeta(img.id, { album: nome });
+				window.NousUI.pergunta('Pôr num álbum', { valor: img.album, sugestoes: (data && data.albums) || [],
+					dica: 'Escreva o nome de um álbum novo ou de um que já existe. Vazio tira a imagem do álbum.' })
+					.then(function (nome) { if (nome !== null) galMeta(img.id, { album: nome }); });
 			});
 			card.querySelector('.nous-gal-btn-edit').addEventListener('click', function (e) {
 				e.stopPropagation();
@@ -2418,8 +2509,7 @@
 					var remaining = grid.querySelectorAll('.nous-gal-card').length;
 					count.textContent = remaining ? '(' + remaining + ')' : '';
 					if (!remaining) {
-						grid.innerHTML = '<div class="nous-gal-empty">Nenhuma imagem gerada ainda.<br>' +
-							'Diga ao Nous: <em>"crie uma imagem de..."</em></div>';
+						grid.innerHTML = galVazia();
 					}
 				}
 			} else {

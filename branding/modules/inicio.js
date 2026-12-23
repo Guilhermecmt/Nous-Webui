@@ -13,12 +13,12 @@
 		'escreva <b>"abre meus documentos"</b> para escrever com a IA ao lado.',
 		'diga <b>"me lembre de pagar a luz sexta às 9h"</b> e o Windows avisa na hora.',
 		'solte um PDF, foto ou boleto aqui e pergunte sobre ele.',
-		'escolha <b>Pesquisa Profunda (Nous)</b> no topo para um relatório com fontes.',
+		'escolha <b>Pesquisa Profunda (Nous)</b> no seletor de modelos, dentro do campo, para um relatório com fontes.',
 		'embaixo de cada resposta: <b>Mais curto</b> e <b>Mais simples</b>.',
 		'diga <b>"aprenda isso"</b> e o Nous guarda o passo a passo para a próxima vez.',
 		'escreva <b>"abre a loja"</b> para ver os modelos que rodam melhor na sua máquina.',
 		'escreva <b>"abre minhas memórias"</b> para ver, corrigir ou apagar o que o Nous sabe de você.',
-		'<b>"tema escuro"</b> ou <b>"tema claro"</b> muda o fundo na hora.',
+		'<b>Claro</b>, <b>Escuro</b> e os 11 fundos ficam no alto do painel <b>Seu Nous</b>.',
 		'<b>Conversa privada</b> não fica no histórico nem vira memória.'
 	];
 	var dica = DICAS[Math.floor(Math.random() * DICAS.length)];
@@ -33,9 +33,9 @@
 			'#nous-ini{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 16px 6px;' +
 			'font-family:var(--nous-letra);text-align:center;max-width:600px;color:var(--nous-txt)}' +
 			'#nous-ini h2{margin:0;font:560 38px/1.16 var(--nous-letra);letter-spacing:-.028em;text-wrap:balance;' +
-			'text-shadow:0 0 6px rgba(var(--nous-bg-rgb),.9),0 0 16px rgba(var(--nous-bg-rgb),.95),0 0 34px rgba(var(--nous-bg-rgb),.8)}' +
+			'text-shadow:0 0 4px rgba(var(--nous-bg-rgb),.95),0 0 12px rgba(var(--nous-bg-rgb),.95),0 0 24px rgba(var(--nous-bg-rgb),.95),0 0 44px rgba(var(--nous-bg-rgb),.8)}' +
 			/* o ceu do Fundo do mar e' claro demais para letra clara solta: a saudacao vai no vidro */
-			'[data-nous-paleta=mar] #nous-ini h2{padding:4px 22px 7px;border-radius:22px;text-shadow:none;' +
+			':is([data-nous-paleta=mar],[data-nous-paleta=aurora]) #nous-ini h2{padding:4px 22px 7px;border-radius:22px;text-shadow:none;' +
 			'background:var(--nous-folha)}' +
 			/* letra miuda nao fica direto na paisagem: vai numa pilula de vidro */
 			'#nous-ini .nous-ini-nota{padding:7px 16px;border-radius:18px;font-size:14px;line-height:1.45;text-wrap:pretty;' +

@@ -102,7 +102,7 @@
 			'background:var(--nous-vidro-janela);-webkit-backdrop-filter:var(--nous-desfoque);backdrop-filter:var(--nous-desfoque);border:1px solid rgba(var(--nous-acc-rgb),.6);color:var(--nd-txt);font:13px/1.5 var(--nous-letra);' +
 			'box-shadow:0 12px 32px var(--nd-sombra)}' +
 			'#nous-tour-card b{color:var(--nd-texto-ouro)}#nous-tour-card .r{display:flex;gap:6px;margin-top:10px;align-items:center}' +
-			'#nous-tour-card .r span{flex:1;font-size:11px;color:var(--nd-mut)}' +
+			'#nous-tour-card .r span{flex:1;font-size:12px;color:var(--nd-mut)}' +
 			'#nous-tour-card button{padding:6px 12px;border-radius:8px;border:1px solid rgba(var(--nous-acc-rgb),.5);cursor:pointer;' +
 			'background:rgba(var(--nous-acc-rgb),.2);color:var(--nd-texto-ouro);font-weight:600;font-size:12px}' +
 			'#nous-tour-card button.g{background:transparent;color:var(--nd-mut);border-color:rgba(var(--nd-tom),.2)}' +
@@ -157,7 +157,7 @@
 
 	/* a barra lateral e o painel abrem e fecham com animacao: o destaque segue o elemento */
 	function acompanhar() {
-		if (!active || !atual) return;
+		if (!active || !atual || recua()) return;
 		var el = achar(passos(atual.k)[atual.i][0]);
 		var halo = document.getElementById('nous-tour-halo'), card = document.getElementById('nous-tour-card');
 		if (!el || !halo || !card) return;
@@ -174,10 +174,17 @@
 		return false;
 	}
 
+	/* o contexto da dica sumiu (abriu um painel por cima, fechou o painel): recua
+	   sem marcar como vista; ela volta quando o contexto voltar */
+	function recua() {
+		if (!active || TOURS[active].when()) return false;
+		hide();
+		active = null; atual = null; forcado = false;
+		return true;
+	}
+
 	function tick() {
-		// o contexto da dica sumiu (abriu um painel por cima, fechou o painel): recua
-		// sem marcar como vista; ela volta quando o contexto voltar
-		if (active && !TOURS[active].when()) { hide(); active = null; atual = null; forcado = false; return; }
+		if (recua()) return;
 		if (active || !pronto() || (window.NousUI && window.NousUI.onAuth && window.NousUI.onAuth())) return;
 		if (window.NousPrimeiros && window.NousPrimeiros.ocupado()) return;   /* aviso da primeira conversa na tela */
 		var ordem = Object.keys(TOURS).sort(function (a, b) { return (TOURS[b].ordem || 0) - (TOURS[a].ordem || 0); });
@@ -185,7 +192,7 @@
 			var k = ordem[j];
 			if (!TOURS[k].manual && deste(k) && !done(k) && TOURS[k].when()) {
 				active = k;
-				setTimeout(function () { if (active) show(active, 0); }, 600);  /* deixa o painel terminar de abrir */
+				setTimeout(function () { if (active && !atual && !recua()) show(active, 0); }, 600);  /* deixa o painel terminar de abrir */
 				return;
 			}
 		}

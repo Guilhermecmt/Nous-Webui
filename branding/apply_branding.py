@@ -64,7 +64,8 @@ def _fundo_files():
 def _loader_js():
     if not os.path.exists(JS_SRC):
         return ""
-    parts = [open(JS_SRC, encoding="utf-8").read()]
+    # a tela aberta compara isto com /static/nous/versao.json (modules/versao.js)
+    parts = [f"window.NOUS_VERSAO = '{_versao_tela()}';", open(JS_SRC, encoding="utf-8").read()]
     for p in _module_files():
         parts.append(f"\n/* ---- modulo: {os.path.basename(p)} ---- */\n"
                      + open(p, encoding="utf-8").read())
@@ -118,6 +119,11 @@ def _inputs_hash():
         if os.path.exists(p):
             h.update(_sha256(p).encode())
     return h.hexdigest()
+
+
+def _versao_tela():
+    """O que muda na tela: o branding daqui e o proprio Open WebUI."""
+    return hashlib.sha256((_inputs_hash() + _ow_version()).encode()).hexdigest()[:16]
 
 
 def marker_path(data_dir):
@@ -215,6 +221,9 @@ def apply_favicons_and_css(Image, selo):
         os.makedirs(os.path.join(d, "nous"), exist_ok=True)
         for p in _fundo_files():
             shutil.copyfile(p, os.path.join(d, "nous", os.path.basename(p)))
+        # por ultimo: quem ler a versao nova ja' encontra os arquivos novos
+        with open(os.path.join(d, "nous", "versao.json"), "w", encoding="utf-8") as f:
+            json.dump({"versao": _versao_tela()}, f)
 
 
 def patch_name(app_name="Nous"):

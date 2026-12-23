@@ -217,6 +217,22 @@ html:not(.dark) #main-content :is(.text-gray-300, .text-gray-400, .text-gray-500
    campo de texto pulava de lugar enquanto a pessoa escrevia */
 #chat-pane .max-w-2xl:has(> .mx-5 > .h-36) { display: none; }
 
+/* O bloco da tela inicial fica preso pelo alto: no meio da tela, cada linha nova do texto
+   empurrava a saudacao e o campo para cima. --alto e' a folga que o deixa no meio com o campo
+   vazio (257px = saudacao, dica e campo; --lado = o astro). O campo cresce so' para baixo, ate'
+   a borda da tela, e dai' o texto rola dentro dele. */
+#chat-pane .m-auto:has(> div > div > .justify-center.max-w-xl) {
+    --lado: clamp(84px, 21vh, 190px);
+    --alto: max(12px, calc((100dvh - 257px - var(--lado)) / 2));
+    margin-block: var(--alto) auto;
+    padding-block: 0 24px;
+    translate: none;
+    transform: none;
+}
+#chat-pane .m-auto:has(> div > div > .justify-center.max-w-xl) #chat-input-container {
+    max-height: clamp(72px, calc(var(--alto) + 14px), 24rem);
+}
+
 /* ===== Tela de entrada: a marca no topo ===== */
 body:has(#auth-page)::after {
     content: "Nous";
