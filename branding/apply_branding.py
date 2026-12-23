@@ -36,8 +36,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(REPO, "branding", "assets")
 MASTER = os.path.join(ASSETS, "nous_logo.png")
 CSS_SRC = os.path.join(REPO, "branding", "nous-gold.css")
-# As paletas (variaveis --nous-*) vao na frente do tema no mesmo custom.css.
+# As cores dos fundos (variaveis --nous-*) vao na frente do tema no mesmo custom.css.
 PALETAS_CSS = os.path.join(REPO, "branding", "nous-paletas.css")
+# Paisagens, miniaturas e letra: vao para /static/nous/.
+FUNDOS = os.path.join(REPO, "branding", "fundos")
 # Icone em selo (branding/gerar_icone.py): legivel em aba, atalho e celular.
 SELO = os.path.join(ASSETS, "nous-selo.png")
 ICO = os.path.join(ASSETS, "nous.ico")
@@ -51,6 +53,12 @@ def _module_files():
     if not os.path.isdir(JS_MODULES):
         return []
     return [os.path.join(JS_MODULES, f) for f in sorted(os.listdir(JS_MODULES)) if f.endswith(".js")]
+
+
+def _fundo_files():
+    if not os.path.isdir(FUNDOS):
+        return []
+    return [os.path.join(FUNDOS, f) for f in sorted(os.listdir(FUNDOS)) if f.endswith((".webp", ".png", ".woff2"))]
 
 
 def _loader_js():
@@ -104,9 +112,9 @@ def _sha256(path):
 
 
 def _inputs_hash():
-    """Hash conjunto da logo + css + js: qualquer mudanca reaplica tudo."""
+    """Hash conjunto da logo + css + js + fundos: qualquer mudanca reaplica tudo."""
     h = hashlib.sha256()
-    for p in (MASTER, CSS_SRC, PALETAS_CSS, SELO, ICO, JS_SRC, *_module_files()):
+    for p in (MASTER, CSS_SRC, PALETAS_CSS, SELO, ICO, JS_SRC, *_module_files(), *_fundo_files()):
         if os.path.exists(p):
             h.update(_sha256(p).encode())
     return h.hexdigest()
@@ -123,7 +131,8 @@ def marker_valid(data_dir):
         return (m.get("open_webui_version") == _ow_version()
                 and m.get("inputs_sha256") == _inputs_hash()
                 # se o tema sumiu do pacote (reinstalacao), o marcador nao vale
-                and os.path.exists(os.path.join(OW, "static", "custom.css")))
+                and os.path.exists(os.path.join(OW, "static", "custom.css"))
+                and os.path.exists(os.path.join(OW, "static", "nous", "serra.webp")))
     except Exception:
         return False
 
@@ -203,6 +212,9 @@ def apply_favicons_and_css(Image, selo):
             open(os.path.join(d, "loader.js"), "w", encoding="utf-8").write(js)
         open(os.path.join(d, "favicon.svg"), "w", encoding="utf-8").write(svg)
         shutil.copyfile(ICO, os.path.join(d, "favicon.ico"))
+        os.makedirs(os.path.join(d, "nous"), exist_ok=True)
+        for p in _fundo_files():
+            shutil.copyfile(p, os.path.join(d, "nous", os.path.basename(p)))
 
 
 def patch_name(app_name="Nous"):
@@ -256,7 +268,7 @@ def main():
     selo = Image.open(SELO).convert("RGBA") if os.path.exists(SELO) else master
     print("Open WebUI em:", OW)
     apply_images(Image, master, selo);      print("  [ok] logos/favicons (png)")
-    apply_favicons_and_css(Image, selo);    print("  [ok] favicon.svg/.ico + tema custom.css + loader.js")
+    apply_favicons_and_css(Image, selo);    print("  [ok] favicon.svg/.ico + tema custom.css + loader.js + fundos")
     print("  [nome]", patch_name())
     write_marker(args.data_dir);            print("  [ok] marcador gravado (auto-cura no boot)")
     print("\nIdentidade Nous aplicada. Reinicie o servidor e use Ctrl+Shift+R no navegador.")

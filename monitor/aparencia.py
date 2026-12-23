@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-Nous - escolha da paleta de cores (Aparencia).
+Nous - escolha do fundo (Aparencia).
 
 A escolha e' da instalacao inteira e fica em NousData/aparencia.json
-({"paleta": "pitaya"}). A tela principal le' e grava por aqui (monitor, 8990); o
-Nous Code, a pagina do celular e os relatorios leem o mesmo arquivo. As paletas
-em si estao em branding/paletas.json (ver branding/gerar_paletas.py).
+({"paleta": "galaxia"}; a chave tem o nome antigo de proposito). A tela principal le' e grava por aqui (monitor, 8990); o
+Nous Code, a pagina do celular e os relatorios leem o mesmo arquivo. Os fundos
+em si estao em branding/fundos.json (ver branding/gerar_paletas.py).
 
 Rotas:
-  GET  /aparencia      -> {"paleta": id, "paletas": [{"id", "nome", "tag"}]}
-  POST /aparencia      {"paleta": id} -> o mesmo; 400 se a paleta nao existe
+  GET  /aparencia      -> {"paleta": id, "paletas": [{"id", "nome", "tag", "modo"}]}
+  POST /aparencia      {"paleta": id} -> o mesmo; 400 se o fundo nao existe
   GET  /aparencia.js   -> window.NOUS_PALETA="id";  (tela de carregamento: e' file://,
                           nao passa no CORS; uma tag <script> nao manda Origin)
 """
@@ -21,24 +21,24 @@ from pathlib import Path
 from aiohttp import web
 
 ARQUIVO = "aparencia.json"
-PALETAS_JSON = Path(__file__).resolve().parent.parent / "branding" / "paletas.json"
-PADRAO = "ouro"
+FUNDOS_JSON = Path(__file__).resolve().parent.parent / "branding" / "fundos.json"
+PADRAO = "serra"
 
 
-def _paletas():
+def _fundos():
     try:
-        with open(PALETAS_JSON, encoding="utf-8") as f:
-            return json.load(f).get("paletas", [])
+        with open(FUNDOS_JSON, encoding="utf-8") as f:
+            return json.load(f).get("fundos", [])
     except (OSError, ValueError):
-        return [{"id": PADRAO, "nome": "Ouro", "tag": ""}]
+        return [{"id": PADRAO, "nome": "Serra", "tag": "", "modo": "claro"}]
 
 
 def ids():
-    return [p["id"] for p in _paletas()]
+    return [p["id"] for p in _fundos()]
 
 
 def ler(data_dir):
-    """Paleta escolhida; qualquer problema (sem arquivo, corrompido, id antigo) = ouro."""
+    """Fundo escolhido; qualquer problema (sem arquivo, corrompido, paleta antiga) = serra."""
     try:
         with open(Path(data_dir) / ARQUIVO, encoding="utf-8") as f:
             v = json.load(f)
@@ -60,8 +60,8 @@ def gravar(data_dir, paleta):
 
 
 def marcar_html(html, paleta):
-    """Poe data-nous-paleta no primeiro <html> (relatorios de pesquisa). Ouro e' o padrao
-    e fica sem atributo; paleta desconhecida nao entra."""
+    """Poe data-nous-paleta no primeiro <html> (relatorios de pesquisa). A Serra e' o padrao
+    e fica sem atributo; id desconhecido nao entra."""
     if paleta == PADRAO or paleta not in ids():
         return html
     return re.sub(r"<html\b", '<html data-nous-paleta="%s"' % paleta, html, count=1, flags=re.I)
@@ -69,7 +69,7 @@ def marcar_html(html, paleta):
 
 def _resposta(data_dir):
     return {"paleta": ler(data_dir),
-            "paletas": [{"id": p["id"], "nome": p.get("nome", p["id"]), "tag": p.get("tag", "")} for p in _paletas()]}
+            "paletas": [{"id": p["id"], "nome": p.get("nome", p["id"]), "tag": p.get("tag", ""), "modo": p.get("modo", "claro")} for p in _fundos()]}
 
 
 def add_routes(app, data_dir_fn):

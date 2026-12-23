@@ -1,30 +1,33 @@
 # -*- coding: utf-8 -*-
 """
-Nous - gera as folhas de estilo das paletas a partir de branding/paletas.json.
+Nous - gera branding/nous-paletas.css a partir de branding/fundos.json.
 
-Saidas (versionadas; um teste confere que estao em dia com o JSON):
-  branding/nous-paletas.css       escuro pela classe .dark (Open WebUI, Nous Code)
-  branding/nous-paletas-auto.css  escuro pelo prefers-color-scheme (paginas sem o
-                                  JavaScript de tema: celular, carregamento, relatorios)
+A folha e' versionada (um teste confere que esta' em dia com o JSON) e serve a todas
+as telas: chat, Nous Code, celular, carregamento e relatorios.
 
-Cada paleta vira um bloco [data-nous-paleta="id"] (claro) e outro para o escuro.
-O seletor vale em qualquer elemento, nao so' no <html>: e' assim que os cartoes do
-seletor de cores mostram a previa de cada paleta. Ouro tambem fica em :root, para
-a tela ja' nascer certa antes de qualquer JavaScript.
+Cada fundo vira um bloco [data-nous-paleta="id"], no claro ou escuro que e' dele. As
+telas sempre escuras (classe .dark: Nous Code) pegam o jogo escuro dos fundos claros.
+O seletor vale em qualquer elemento, nao so' no <html>. O fundo padrao tambem fica em
+:root, para a tela ja' nascer certa antes de qualquer JavaScript.
 
 Uso:  python branding/gerar_paletas.py
 """
 import json
+import math
 import os
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-JSON = os.path.join(AQUI, "paletas.json")
-SAIDAS = {"classe": os.path.join(AQUI, "nous-paletas.css"),
-          "auto": os.path.join(AQUI, "nous-paletas-auto.css")}
+JSON = os.path.join(AQUI, "fundos.json")
+SAIDA = os.path.join(AQUI, "nous-paletas.css")
 
-# luminosidade dos cinzas do Open WebUI 0.12 (oklch, croma 0 de fabrica)
-CINZAS = [(50, 98), (100, 94), (200, 92), (300, 85), (400, 77), (500, 69),
-          (600, 51), (700, 42), (800, 32), (850, 27), (900, 20), (950, 16)]
+# luminosidade (oklch) dos cinzas do Open WebUI em cada modo. Os do meio (400 a 600)
+# sao os que ele usa em letra miuda: ficam mais fortes que os de fabrica porque aqui
+# a letra vai em cima de vidro.
+PASSOS = (50, 100, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950)
+CINZAS = {"claro": (98, 95, 91, 84, 50, 45, 40, 34, 27, 24, 20, 16),
+          "escuro": (98, 95, 91, 86, 80, 76, 72, 42, 32, 27, 21, 16)}
+CROMA = {"claro": 0.016, "escuro": 0.035}
+VIDRO = {"claro": ".78", "escuro": ".7"}
 CHAVES = [("bg", "bg"), ("lado", "lado"), ("alto", "alto"), ("linha", "linha"),
           ("txt", "txt"), ("mut", "mut"), ("acc", "acc"), ("on_acc", "on-acc"),
           ("acc_txt", "acc-txt"), ("sec", "sec"), ("det", "det"), ("ok", "ok"),
@@ -59,12 +62,14 @@ def letra_sobre(fundo):
     return LETRA_CLARA if contraste(fundo, LETRA_CLARA) >= contraste(fundo, LETRA_ESCURA) else LETRA_ESCURA
 
 
-def tokens(paleta, modo):
+def tokens(fundo, modo):
     """Valores de um modo, com os calculados (acc-rgb, on-sec, on-det)."""
-    c = paleta[modo]
+    c = fundo[modo]
     t = {nome: c[chave] for chave, nome in CHAVES}
     t["acc-rgb"] = ",".join(str(v) for v in _rgb(c["acc"]))
     t["txt-rgb"] = ",".join(str(v) for v in _rgb(c["txt"]))  # tons translucidos da cor do texto
+    t["bg-rgb"] = ",".join(str(v) for v in _rgb(c["bg"]))    # o vidro
+    t["vidro-a"] = VIDRO[modo]
     t["on-sec"] = letra_sobre(c["sec"])
     t["on-det"] = letra_sobre(c["det"])
     return t
@@ -75,18 +80,26 @@ def _num(x):
     return s or "0"
 
 
-def cinzas(paleta):
-    """Cinzas do Open WebUI tingidos pela paleta. Vao com !important porque o Open
-    WebUI escreve --color-gray-800..950 direto no style do <html> no tema escuro.
-    Paleta sem croma (Ouro) nao declara nada: fica exatamente como o Open WebUI."""
-    matiz, croma = paleta["cinza"]["matiz"], paleta["cinza"]["croma"]
-    if not croma:
-        return []
-    out = []
-    for passo, luz in CINZAS:
-        fator = 0.5 if passo <= 300 else (0.8 if passo <= 600 else 1.0)
-        out.append((f"color-gray-{passo}", f"oklch({luz}% {_num(croma * fator)} {_num(matiz)}) !important"))
-    return out
+def matiz(h):
+    """Matiz oklch de uma cor, em graus: os cinzas do Open WebUI puxam para ela."""
+    def canal(v):
+        v /= 255
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (canal(v) for v in _rgb(h))
+    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    return math.degrees(math.atan2(0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+                                   1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s)) % 360
+
+
+def cinzas(fundo, modo):
+    """Cinzas do Open WebUI tingidos pelo fundo. Vao com !important porque o Open
+    WebUI escreve --color-gray-800..950 direto no style do <html> no tema escuro."""
+    c = fundo[modo]
+    h = matiz(c["bg"] if modo == "escuro" else c["txt"])
+    return [(f"color-gray-{p}", f"oklch({luz}% {_num(CROMA[modo] * (0.4 if p <= 300 else 1))} {round(h)}) !important")
+            for p, luz in zip(PASSOS, CINZAS[modo])]
 
 
 def _decl(pares):
@@ -94,37 +107,40 @@ def _decl(pares):
 
 
 def _nous(t):
-    ordem = ["bg", "lado", "alto", "linha", "txt", "txt-rgb", "mut", "acc", "acc-rgb", "on-acc",
+    ordem = ["bg", "bg-rgb", "vidro-a", "lado", "alto", "linha", "txt", "txt-rgb", "mut", "acc", "acc-rgb", "on-acc",
              "acc-txt", "sec", "on-sec", "det", "on-det", "ok", "perigo"]
     return [(f"nous-{k}", t[k]) for k in ordem]
 
 
-def css(dados, escuro="classe"):
-    paletas = {p["id"]: p for p in dados["paletas"]}
-    padrao = paletas[dados["padrao"]]
-    linhas = ["/* Gerado por branding/gerar_paletas.py a partir de paletas.json: nao edite a mao. */"]
-    linhas.append(":root{" + _decl(_nous(tokens(padrao, "claro")) + cinzas(padrao)) + "}")
-    if escuro == "classe":
-        linhas.append(".dark{" + _decl(_nous(tokens(padrao, "escuro"))) + "}")
-    for p in dados["paletas"]:
-        sel = f'[data-nous-paleta="{p["id"]}"]'
-        linhas.append(sel + "{" + _decl(_nous(tokens(p, "claro")) + cinzas(p)) + "}")
-        if escuro == "classe":
-            linhas.append(f".dark{sel},.dark {sel}" + "{" + _decl(_nous(tokens(p, "escuro"))) + "}")
-    if escuro == "auto":
-        dentro = [":root{" + _decl(_nous(tokens(padrao, "escuro"))) + "}"]
-        for p in dados["paletas"]:
-            dentro.append(f'[data-nous-paleta="{p["id"]}"]' + "{" + _decl(_nous(tokens(p, "escuro"))) + "}")
-        linhas.append("@media (prefers-color-scheme:dark){" + "\n".join(dentro) + "}")
+def _cores(fundo, modo):
+    esquema = "light" if modo == "claro" else "dark"
+    return _decl(_nous(tokens(fundo, modo)) + cinzas(fundo, modo)) + f";color-scheme:{esquema}"
+
+
+def _paisagem(fundo):
+    i = fundo["id"]
+    return _decl([("nous-fundo", f"url(/static/nous/{i}.webp)"), ("nous-mini", f"url(/static/nous/mini-{i}.webp)"),
+                  ("nous-ceu", fundo["ceu"]), ("nous-astro", fundo["astro"]), ("nous-halo", fundo["halo"]),
+                  ("nous-coruja", fundo["coruja"])])
+
+
+def css(dados):
+    padrao = next(f for f in dados["fundos"] if f["id"] == dados["padrao"])
+    linhas = ["/* Gerado por branding/gerar_paletas.py a partir de fundos.json: nao edite a mao. */",
+              ":root{" + _cores(padrao, padrao["modo"]) + ";" + _paisagem(padrao) + "}",
+              ".dark{" + _cores(padrao, "escuro") + "}"]
+    for f in dados["fundos"]:
+        sel = f'[data-nous-paleta="{f["id"]}"]'
+        linhas.append(sel + "{" + _cores(f, f["modo"]) + ";" + _paisagem(f) + "}")
+        if f["modo"] == "claro":
+            linhas.append(f".dark{sel}" + "{" + _cores(f, "escuro") + "}")
     return "\n".join(linhas) + "\n"
 
 
 def main():
-    dados = carregar()
-    for modo, caminho in SAIDAS.items():
-        with open(caminho, "w", encoding="utf-8", newline="\n") as f:
-            f.write(css(dados, escuro=modo))
-        print("gerado:", os.path.relpath(caminho, os.path.dirname(AQUI)))
+    with open(SAIDA, "w", encoding="utf-8", newline="\n") as f:
+        f.write(css(carregar()))
+    print("gerado:", os.path.relpath(SAIDA, os.path.dirname(AQUI)))
 
 
 if __name__ == "__main__":

@@ -92,10 +92,10 @@ def _toc(body_html):
     return f'<nav class="toc"><b>Neste relatorio</b><ol>{lis}</ol></nav>'
 
 
-# As paletas do Nous (branding/nous-paletas-auto.css) vao embutidas: o relatorio salvo ou
+# As cores do Nous (branding/nous-paletas.css) vao embutidas: o relatorio salvo ou
 # exportado se abre sozinho; o monitor so' marca a escolhida no <html> ao mostrar.
 _FOLHA_PALETAS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                              "branding", "nous-paletas-auto.css")
+                              "branding", "nous-paletas.css")
 
 
 def _paletas():
@@ -142,7 +142,8 @@ aside{position:sticky;top:20px;align-self:start;font:13px/1.5 Inter,system-ui,sa
 .src .t{font-weight:600}.src .d{color:var(--mut);margin:4px 0}.src p{margin:6px 0 0;color:var(--mut)}
 footer{grid-column:1/-1;color:var(--mut);font:12px Inter,system-ui,sans-serif;text-align:center;margin-top:30px}
 @media (max-width:820px){.wrap{grid-template-columns:1fr}aside{position:static}}
-@media print{aside{display:none}.wrap{display:block}body{background:#fff;color:#000}a.cite{border:0;background:none}}
+@media print{html[lang]{--bg:#fff;--fg:#000;--mut:#444;--card:#fff;--line:#ccc;--gold:#222;--gold2:#444;--chip:#fff;--nous-on-acc:#fff}
+aside{display:none}.wrap{display:block}body{background:#fff;color:#000}a.cite{border:0;background:none}}
 """
 
 

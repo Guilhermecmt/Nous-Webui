@@ -1,6 +1,6 @@
-/* Nous Code: o IDE. Mesmas cores do resto do Nous (a paleta escolhida em Aparencia). */
+/* Nous Code: o IDE. Mesmas cores do resto do Nous (o fundo escolhido em Aparencia). */
 :root {
-  /* cores da paleta escolhida no Nous, sempre na versao escura (/tema/nous-paletas.css) */
+  /* cores do fundo escolhido no Nous, sempre no jogo escuro (/tema/nous-paletas.css) */
   --noite: var(--nous-bg); --noite2: var(--nous-lado); --alto: var(--nous-alto);
   --alto2: color-mix(in srgb, var(--nous-alto) 94%, #fff);
   --linha: var(--nous-linha); --linha2: rgba(var(--nous-acc-rgb), .22);

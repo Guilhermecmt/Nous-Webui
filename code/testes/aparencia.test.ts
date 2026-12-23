@@ -1,4 +1,4 @@
-// A janela do Nous Code segue a paleta de cores escolhida no Nous (NousData/aparencia.json).
+// A janela do Nous Code segue o fundo escolhido no Nous (NousData/aparencia.json).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,24 +10,24 @@ import { paletaEscolhida } from '../aparencia.ts';
 
 const dir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nc-aparencia-'));
 
-test('sem arquivo = ouro', () => {
-  assert.equal(paletaEscolhida(dir()), 'ouro');
+test('sem arquivo = serra', () => {
+  assert.equal(paletaEscolhida(dir()), 'serra');
 });
 
 test('le a escolha do arquivo', () => {
   const d = dir();
-  fs.writeFileSync(path.join(d, 'aparencia.json'), JSON.stringify({ paleta: 'maracuja' }));
-  assert.equal(paletaEscolhida(d), 'maracuja');
+  fs.writeFileSync(path.join(d, 'aparencia.json'), JSON.stringify({ paleta: 'vulcao' }));
+  assert.equal(paletaEscolhida(d), 'vulcao');
 });
 
-test('id desconhecido ou arquivo estragado = ouro', () => {
+test('id desconhecido ou arquivo estragado = serra', () => {
   const d = dir();
-  fs.writeFileSync(path.join(d, 'aparencia.json'), JSON.stringify({ paleta: 'abacaxi' }));
-  assert.equal(paletaEscolhida(d), 'ouro');
+  fs.writeFileSync(path.join(d, 'aparencia.json'), JSON.stringify({ paleta: 'melancia' }));
+  assert.equal(paletaEscolhida(d), 'serra');
   fs.writeFileSync(path.join(d, 'aparencia.json'), '{nao e json');
-  assert.equal(paletaEscolhida(d), 'ouro');
-  fs.writeFileSync(path.join(d, 'aparencia.json'), '["ceu"]');
-  assert.equal(paletaEscolhida(d), 'ouro');
+  assert.equal(paletaEscolhida(d), 'serra');
+  fs.writeFileSync(path.join(d, 'aparencia.json'), '["galaxia"]');
+  assert.equal(paletaEscolhida(d), 'serra');
 });
 
 /* ---- o servico de verdade ---- */
@@ -60,17 +60,17 @@ after(() => { proc?.kill(); });
 test('GET /aparencia segue o arquivo do Nous', async () => {
   let r = await fetch(base + '/aparencia');
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { paleta: 'ouro' });
-  fs.writeFileSync(path.join(dados, 'aparencia.json'), JSON.stringify({ paleta: 'ceu' }));
+  assert.deepEqual(await r.json(), { paleta: 'serra' });
+  fs.writeFileSync(path.join(dados, 'aparencia.json'), JSON.stringify({ paleta: 'galaxia' }));
   r = await fetch(base + '/aparencia');
-  assert.deepEqual(await r.json(), { paleta: 'ceu' });
+  assert.deepEqual(await r.json(), { paleta: 'galaxia' });
   assert.equal(r.headers.get('cache-control'), 'no-store');
 });
 
-test('/tema/nous-paletas.css responde text/css com as paletas', async () => {
+test('/tema/nous-paletas.css responde text/css com os fundos', async () => {
   const r = await fetch(base + '/tema/nous-paletas.css');
   assert.equal(r.status, 200);
   assert.match(r.headers.get('content-type') || '', /text\/css/);
-  assert.match(await r.text(), /\[data-nous-paleta="maracuja"\]/);
-  assert.equal((await fetch(base + '/tema/paletas.json')).status, 404);   // so' a folha, nada mais da pasta
+  assert.match(await r.text(), /\[data-nous-paleta="vulcao"\]/);
+  assert.equal((await fetch(base + '/tema/fundos.json')).status, 404);   // so' a folha, nada mais da pasta
 });

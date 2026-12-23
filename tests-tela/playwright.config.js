@@ -16,5 +16,7 @@ module.exports = defineConfig({
     viewport: { width: 1400, height: 860 },
     locale: 'pt-BR',
     screenshot: 'only-on-failure',
+    /* NOUS_TELA_CANAL=chrome usa o Chrome instalado, sem baixar o navegador do Playwright */
+    channel: process.env.NOUS_TELA_CANAL || undefined,
   },
 });

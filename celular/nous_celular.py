@@ -47,13 +47,13 @@ if _HERE not in sys.path:
 
 import pareamento as par  # noqa: E402
 
-# Paleta de cores escolhida no Nous (Aparencia): a mesma leitura do monitor.
+# Fundo escolhido no Nous (Aparencia): a mesma leitura do monitor.
 sys.path.insert(0, os.path.join(os.path.dirname(_HERE), "monitor"))
 try:
     import aparencia  # noqa: E402
-except Exception:  # sem o monitor ao lado (copia parcial): fica a Ouro
+except Exception:  # sem o monitor ao lado (copia parcial): fica a Serra
     aparencia = None
-_FOLHA_PALETAS = os.path.join(os.path.dirname(_HERE), "branding", "nous-paletas-auto.css")
+_FOLHA_PALETAS = os.path.join(os.path.dirname(_HERE), "branding", "nous-paletas.css")
 
 PORTA = 8999
 OWUI = 8080
@@ -71,10 +71,10 @@ log = logging.getLogger("nous-celular")
 PAGINA_PAREAR = """<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark light"><title>Nous - ligar este celular</title>
+<title>Nous - ligar este celular</title>
 <style>
 /*PALETAS*/
-:root{color-scheme:dark light;--fundo:var(--nous-bg);--card:var(--nous-alto);--txt:var(--nous-txt);--mut:var(--nous-mut);
+:root{--fundo:var(--nous-bg);--card:var(--nous-alto);--txt:var(--nous-txt);--mut:var(--nous-mut);
 --ouro:var(--nous-acc);--ouro2:var(--nous-acc-txt);--erro:var(--nous-perigo)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--fundo);color:var(--txt);
 font:16px/1.55 Inter,system-ui,sans-serif;padding:16px}
@@ -129,9 +129,9 @@ def _folha_paletas():
 
 
 def _com_paleta(html, data_dir=None):
-    """Embute as paletas (claro/escuro pelo proprio celular) e marca a escolhida no Nous."""
-    p = aparencia.ler(data_dir) if (aparencia and data_dir) else "ouro"
-    if p != "ouro":
+    """Embute as cores e marca o fundo escolhido no Nous (e' ele que decide claro ou escuro)."""
+    p = aparencia.ler(data_dir) if (aparencia and data_dir) else "serra"
+    if p != "serra":
         html = html.replace('<html lang="pt-BR">', '<html lang="pt-BR" data-nous-paleta="%s">' % p, 1)
     return html.replace("/*PALETAS*/", _folha_paletas(), 1)
 

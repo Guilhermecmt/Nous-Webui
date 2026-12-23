@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Nenhuma tela do Nous pode ficar dourada numa paleta que nao e' a Ouro: as cores do
-ouro so' existem em paletas.json e nas folhas geradas dela (nous-paletas*.css)."""
+"""Nenhuma tela do Nous pode ficar com o dourado antigo: as cores vem do fundo escolhido
+(fundos.json e a folha gerada dele, nous-paletas.css)."""
 import os
 import re
 import unittest
@@ -11,9 +11,9 @@ REPO = os.path.dirname(BRANDING)
 
 OURO = re.compile(r"#(c8962e|e7c069|a87a1c|7f5b10|8a6414|e7c977|a9781f)\b|"
                   r"rgba\(\s*(200\s*,\s*150\s*,\s*46|231\s*,\s*192\s*,\s*105|138\s*,\s*100\s*,\s*20)\s*,", re.I)
-LIVRES = {"paletas.json", "nous-paletas.css", "nous-paletas-auto.css"}
+LIVRES = {"nous-paletas.css"}
 
-# telas fora de branding/ que tambem seguem a paleta
+# telas fora de branding/ que tambem seguem o fundo
 OUTRAS = [os.path.join(REPO, *p) for p in (
     ("code", "ide", "app.css"), ("code", "ide", "app.js"), ("code", "ide", "index.html"),
     ("celular", "nous_celular.py"), ("launchers", "loading.html"),

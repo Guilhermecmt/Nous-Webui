@@ -59,9 +59,9 @@ test('no terminal o padrao e o computador inteiro; --alcance continua valendo', 
   assert.equal(prefsDe(lerArgs(['--alcance', 'projeto'])).alcance, 'projeto');
 });
 
-test('as cores do terminal seguem a paleta escolhida no Nous', () => {
+test('as cores do terminal seguem o fundo escolhido no Nous', () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nc-cores-'));
-  assert.deepEqual(coresMarca(d), { clara: '#e7c069', escura: '#c8962e' });          // sem escolha: Ouro
-  fs.writeFileSync(path.join(d, 'aparencia.json'), JSON.stringify({ paleta: 'maracuja' }));
-  assert.deepEqual(coresMarca(d), CORES);
+  assert.deepEqual(coresMarca(d), { clara: '#ffcf7d', escura: '#ffcf7d' });          // sem escolha: Serra, no jogo escuro
+  fs.writeFileSync(path.join(d, 'aparencia.json'), JSON.stringify({ paleta: 'vulcao' }));
+  assert.deepEqual(coresMarca(d), { clara: '#ff9c55', escura: '#ff9c55' });
 });

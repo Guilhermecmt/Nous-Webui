@@ -55,7 +55,7 @@
   };
 
   /* ------------------------------------------------------------ paleta de cores */
-  /* A mesma escolhida no Nous (Aparencia), sempre na versao escura: o servico le'
+  /* As do fundo escolhido no Nous (Aparencia), sempre no jogo escuro: o servico le'
    * NousData/aparencia.json (GET /aparencia). Aplica ja' a ultima guardada (sem
    * piscar) e confere ao abrir e quando a janela ganha foco. O editor e o terminal
    * nao entendem var(): o tema deles e' montado das variaveis e refeito na troca. */
@@ -108,9 +108,9 @@
     if (st.term) st.term.options.theme = temaTerminal();
   }
   function aplicarPaleta(id) {
-    id = typeof id === 'string' && /^[a-z0-9-]{1,32}$/.test(id) ? id : 'ouro';
-    const antes = document.documentElement.getAttribute('data-nous-paleta') || 'ouro';
-    if (id === 'ouro') document.documentElement.removeAttribute('data-nous-paleta');
+    id = typeof id === 'string' && /^[a-z0-9-]{1,32}$/.test(id) ? id : 'serra';
+    const antes = document.documentElement.getAttribute('data-nous-paleta') || 'serra';
+    if (id === 'serra') document.documentElement.removeAttribute('data-nous-paleta');
     else document.documentElement.setAttribute('data-nous-paleta', id);
     try { localStorage.setItem('nous-paleta', id); } catch { /* sem armazenamento: so' nao lembra */ }
     if (antes !== id) retematizar();
@@ -118,7 +118,7 @@
   function conferirPaleta() {
     fetch('/aparencia', { cache: 'no-store' }).then((r) => r.json()).then((j) => aplicarPaleta(j.paleta)).catch(() => { /* fica a ultima */ });
   }
-  try { aplicarPaleta(localStorage.getItem('nous-paleta') || 'ouro'); } catch { aplicarPaleta('ouro'); }
+  try { aplicarPaleta(localStorage.getItem('nous-paleta') || 'serra'); } catch { aplicarPaleta('serra'); }
   conferirPaleta();
   window.addEventListener('focus', conferirPaleta);
 
